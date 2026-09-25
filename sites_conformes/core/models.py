@@ -146,6 +146,10 @@ class AbstractContentPage(SitesConformesBasePage):
         APIField("categories", serializer=CategorySerializer(many=True)),
     ]
 
+    search_fields = SitesConformesBasePage.search_fields + [
+        index.RelatedFields("categories", [index.SearchField("name")]),
+    ]
+
     class Meta:
         abstract = True
 
