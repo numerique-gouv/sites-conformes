@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:41+0100\n"
+"POT-Creation-Date: 2026-12-02 10:42+0100\n"
 "PO-Revision-Date: 2026-10-19 12:56+0200\n"
 "Last-Translator: Sylvain Boissel <sylvain@boissel.dev>\n"
 "Language-Team: \n"
@@ -1443,6 +1443,14 @@ msgstr "Configuration des filtres"
 
 msgid "Catalog index page"
 msgstr "Index de catalogue"
+
+#, python-format
+msgid "%(title)s, in category %(category)s"
+msgstr "%(title)s, dans la catégorie %(category)s"
+
+#, python-format
+msgid "Pages in category %(category)s"
+msgstr "Pages dans la catégorie %(category)s"
 
 #, python-format
 msgid "Pages tagged with %(tag)s"
