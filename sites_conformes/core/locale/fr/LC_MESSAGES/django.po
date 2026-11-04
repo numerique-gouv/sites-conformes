@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:40+0100\n"
+"POT-Creation-Date: 2026-12-02 10:41+0100\n"
 "PO-Revision-Date: 2026-10-19 12:56+0200\n"
 "Last-Translator: Sylvain Boissel <sylvain@boissel.dev>\n"
 "Language-Team: \n"
@@ -98,6 +98,12 @@ msgstr "Page de base"
 
 msgid "Base pages"
 msgstr "Pages de base"
+
+msgid "Entries per page"
+msgstr "Entrées par page"
+
+msgid "Filter by tag"
+msgstr "Filtrer par étiquette"
 
 msgid "New"
 msgstr "Nouveau"
@@ -1164,9 +1170,6 @@ msgstr "Nombre d’articles"
 msgid "Filter by category"
 msgstr "Filtrer par catégorie"
 
-msgid "Filter by tag"
-msgstr "Filtrer par étiquette"
-
 msgid "Filter by author"
 msgstr "Filtrer par auteur"
 
@@ -1416,9 +1419,6 @@ msgstr "Il est impossible d’avoir des parents circulaires."
 
 msgid "Content page"
 msgstr "Page de contenu"
-
-msgid "Entries per page"
-msgstr "Entrées par page"
 
 msgid "Single filter selection"
 msgstr "Autorise la sélection d’un seul filtre à la fois"
