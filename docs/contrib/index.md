@@ -23,6 +23,7 @@ architecture
 guide-contribution
 publier-une-version
 traductions
+donnees-de-test-multisite
 definition-of-done
 git-blame-ignore-revs
 ```
