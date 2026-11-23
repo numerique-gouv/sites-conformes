@@ -8,6 +8,15 @@ PACKAGE_DIR = Path(__file__).resolve().parent.parent
 PACKAGE_STATIC_DIR = PACKAGE_DIR / "static"
 PAGE_TEMPLATES_ROOT = PACKAGE_DIR / "core" / "page_templates"
 
+# Image collections imported at installation (DSFR pictograms, default illustrations of the blocks).
+# Their images are shared by every site.
+DSFR_PICTOGRAMS_COLLECTION = "Pictogrammes DSFR"
+DEFAULT_ILLUSTRATIONS_COLLECTION = "Illustrations par défaut"
+INSTALLED_IMAGE_COLLECTIONS = [DSFR_PICTOGRAMS_COLLECTION, DEFAULT_ILLUSTRATIONS_COLLECTION]
+# Their files, read from the collected static files
+DSFR_PICTOGRAMS_DIR = PACKAGE_STATIC_DIR / "dsfr/dist/artwork/pictograms"
+DEFAULT_ILLUSTRATIONS_DIR = PACKAGE_STATIC_DIR / "illustration"
+
 HEADER_FIELDS = [
     "header_image",
     "header_with_title",

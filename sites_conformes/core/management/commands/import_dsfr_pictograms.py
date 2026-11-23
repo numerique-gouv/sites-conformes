@@ -4,6 +4,7 @@ from django.contrib.staticfiles import finders
 from django.core.management.base import BaseCommand, CommandError
 from wagtail.images import get_image_model
 
+from sites_conformes.core.constants import DSFR_PICTOGRAMS_COLLECTION, DSFR_PICTOGRAMS_DIR
 from sites_conformes.core.services.accessors import get_or_create_collection
 from sites_conformes.core.utils import import_image, overwrite_image
 
@@ -27,7 +28,7 @@ class Command(BaseCommand):
         force_update = kwargs.get("force")
 
         # Found through the static files finders, as the pictograms are provided by django-dsfr
-        picto_root = finders.find("dsfr/dist/artwork/pictograms")
+        picto_root = finders.find(DSFR_PICTOGRAMS_DIR)
         # find() only returns a list when called with find_all=True
         if not isinstance(picto_root, str):
             raise CommandError("The DSFR pictograms were not found in the static files.")
@@ -37,7 +38,7 @@ class Command(BaseCommand):
         exists_counter = 0
         imported_counter = 0
 
-        collection = get_or_create_collection("Pictogrammes DSFR")
+        collection = get_or_create_collection(DSFR_PICTOGRAMS_COLLECTION)
 
         for folder in picto_folders:
             folder_path = os.path.join(picto_root, folder)
