@@ -10,7 +10,13 @@ from wagtail.admin.ui.components import Component
 from wagtail.rich_text import LinkHandler
 
 from sites_conformes import __version__
-from sites_conformes.dashboard.views import NotificationPanel, SendEmailCodeView, ShortcutsPanel, TutorialsPanel
+from sites_conformes.dashboard.views import (
+    NotificationPanel,
+    SendEmailCodeView,
+    ShortcutsPanel,
+    TutorialsPanel,
+    get_shortcuts_site,
+)
 
 
 @hooks.register("insert_global_admin_css")
@@ -73,15 +79,23 @@ def insert_custom_editor_scripts():
     )
 
 
+class SiteMenuItem(MenuItem):
+    """
+    Display a link to the site targeted by the shortcuts of the dashboard at the first
+    admin menu item. Hidden if SF_SHOW_SITE_MENU_ITEM is false.
+    """
+
+    def is_shown(self, request):
+        return getattr(settings, "SF_SHOW_SITE_MENU_ITEM", True)
+
+    def render_component(self, request):
+        self.url = get_shortcuts_site(request.user).root_page.full_url
+        return super().render_component(request)
+
+
 @hooks.register("register_admin_menu_item")
-def register_site_menu_item():
-    index_url = f"{settings.FORCE_SCRIPT_NAME or ''}/"
-    return MenuItem(
-        _("Visit site"),
-        index_url,
-        icon_name="home",
-        order=0,
-    )
+def register_site_menu_item() -> MenuItem | None:
+    return SiteMenuItem(_("Visit site"), "index_url", icon_name="home", order=0)
 
 
 class UserbarPageAPILinkItem(Component):
