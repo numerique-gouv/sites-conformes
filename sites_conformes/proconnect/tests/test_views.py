@@ -59,6 +59,7 @@ class OIDCLogoutViewTestCase(TestCase):
         query = parse_qs(urlparse(response["Location"]).query)
         self.assertTrue(query["post_logout_redirect_uri"][0].startswith("https://"))
 
+    @override_settings(SECURE_PROXY_SSL_HEADER=None)
     def test_post_logout_redirect_uri_ignores_forwarded_proto_by_default(self):
         self.login_with_id_token()
 
