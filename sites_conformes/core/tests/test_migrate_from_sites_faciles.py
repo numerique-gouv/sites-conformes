@@ -121,3 +121,13 @@ class LegacySchemaTestCase(TestCase):
         output = self.call_command("--no-input")
 
         self.assertIn("Nothing to do", output)
+
+
+class DeprecatedCommandAliasTestCase(TestCase):
+    def test_old_command_name_warns_and_delegates(self):
+        out, err = StringIO(), StringIO()
+        with self.assertWarns(DeprecationWarning):
+            call_command("migrate_from_sites_faciles", "--no-input", stdout=out, stderr=err)
+
+        self.assertIn("deprecated", err.getvalue())
+        self.assertIn("Fresh database", out.getvalue())

@@ -74,6 +74,10 @@ La commande `python manage.py migrate_to_packaged_version` doit s’exécuter
 renommées avec leur nouveau préfixe avant que Django n’essaie d’appliquer ses
 migrations sur le nouveau schéma.
 
+Cette commande s’appelait auparavant `migrate_from_sites_faciles`. L’ancien
+nom fonctionne toujours, mais il est déprécié et affiche un avertissement : il
+sera retiré dans une version ultérieure.
+
 **Déploiement Scalingo :** le `Procfile` de cette version appelle déjà
 `just scalingo-postdeploy`, et cette recette enchaîne automatiquement
 `migrate_to_packaged_version` puis `migrate`. Rien à faire.
