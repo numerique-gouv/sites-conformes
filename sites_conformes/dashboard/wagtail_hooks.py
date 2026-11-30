@@ -82,11 +82,11 @@ def insert_custom_editor_scripts():
 class SiteMenuItem(MenuItem):
     """
     Display a link to the site targeted by the shortcuts of the dashboard at the first
-    admin menu item. Hidden if SF_SHOW_SITE_MENU_ITEM is false.
+    admin menu item. Hidden if SF_SHOW_SITE_MENU_ITEM is false, or if the user has no site.
     """
 
     def is_shown(self, request):
-        return getattr(settings, "SF_SHOW_SITE_MENU_ITEM", True)
+        return getattr(settings, "SF_SHOW_SITE_MENU_ITEM", True) and get_shortcuts_site(request.user) is not None
 
     def render_component(self, request):
         self.url = get_shortcuts_site(request.user).root_page.full_url
@@ -94,7 +94,7 @@ class SiteMenuItem(MenuItem):
 
 
 @hooks.register("register_admin_menu_item")
-def register_site_menu_item() -> MenuItem | None:
+def register_site_menu_item() -> MenuItem:
     return SiteMenuItem(_("Visit site"), "index_url", icon_name="home", order=0)
 
 
