@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 11:04+0100\n"
-"PO-Revision-Date: 2026-11-17 11:04+0100\n"
+"POT-Creation-Date: 2026-12-01 14:59+0100\n"
+"PO-Revision-Date: 2026-12-01 15:00+0100\n"
 "Last-Translator: Sylvain Boissel <sylvain@boissel.dev>\n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -115,6 +115,12 @@ msgstr "Gestion des cookies"
 msgid "Display settings"
 msgstr "Paramètres d’affichage"
 
+msgid "Opens a new window"
+msgstr "Ouvre une nouvelle fenêtre"
+
+msgid "This website is made with"
+msgstr "Ce site est fait avec"
+
 msgid "Home page"
 msgstr "Accueil"
 
@@ -135,9 +141,6 @@ msgstr "Masquer le message"
 
 msgid "Consultation link"
 msgstr "Lien de consultation"
-
-msgid "Opens a new window"
-msgstr "Ouvre une nouvelle fenêtre"
 
 msgid "Share this page"
 msgstr "Partager cette page"
