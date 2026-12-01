@@ -42,7 +42,7 @@ dependencies = [
     "mozilla-django-oidc>=4.0.1",
     "wand>=0.6.13",
     "wagtail-honeypot>=1.2.1",
-    "sentry-sdk[django]>=2.61.0",
+    "sentry-sdk[django]>=2.61.0,<3",
     "wagtail-2fa==1.8.0",
     "packaging>=26.3",
     "requests>=2.34.2",
