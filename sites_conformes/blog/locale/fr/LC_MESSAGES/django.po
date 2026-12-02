@@ -60,6 +60,14 @@ msgstr "La catégorie ne peut être sa propre parente."
 msgid "Cannot have circular Parents."
 msgstr "Il est impossible d’avoir des parents circulaires."
 
+#, python-format
+msgid ""
+"Cannot generate a slug from the category name “%(name)s”: it contains no "
+"letters or digits. Please set the slug manually."
+msgstr ""
+"Impossible de générer un slug à partir du nom de catégorie « %(name)s » : il "
+"ne contient ni lettre ni chiffre. Veuillez saisir le slug manuellement."
+
 msgid "Category"
 msgstr "Catégorie"
 

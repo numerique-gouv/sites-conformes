@@ -161,6 +161,16 @@ class Category(TranslatableMixin, index.Indexed, Orderable):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name, allow_unicode=getattr(settings, "WAGTAIL_ALLOW_UNICODE_SLUGS", True))
+            if not self.slug:
+                raise ValidationError(
+                    {
+                        "slug": _(
+                            "Cannot generate a slug from the category name “%(name)s”: "
+                            "it contains no letters or digits. Please set the slug manually."
+                        )
+                        % {"name": self.name}
+                    }
+                )
         return super(Category, self).save(*args, **kwargs)
 
     class Meta:
