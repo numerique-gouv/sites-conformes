@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -7,8 +8,8 @@ from django.db.models import BooleanField, Count, QuerySet
 from django.db.models.expressions import F
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
-from django.template.defaultfilters import slugify
 from django.utils import feedgenerator, timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from modelcluster.tags import ClusterTaggableManager
@@ -38,7 +39,7 @@ User = get_user_model()
 @register_snippet
 class Organization(Orderable):
     name = models.CharField(_("Name"), max_length=255)
-    slug = models.SlugField(max_length=80)
+    slug = models.SlugField(max_length=80, allow_unicode=True)
 
     panels = [
         TitleFieldPanel("name"),
@@ -106,7 +107,7 @@ class PersonSerializer(serializers.ModelSerializer):
 @register_snippet
 class Category(TranslatableMixin, index.Indexed, Orderable):
     name = models.CharField(max_length=80, unique=True, verbose_name=_("Category name"))
-    slug = models.SlugField(unique=True, max_length=80)
+    slug = models.SlugField(unique=True, max_length=80, allow_unicode=True)
     parent = models.ForeignKey(
         "self",
         blank=True,
@@ -159,7 +160,17 @@ class Category(TranslatableMixin, index.Indexed, Orderable):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = slugify(self.name, allow_unicode=getattr(settings, "WAGTAIL_ALLOW_UNICODE_SLUGS", True))
+            if not self.slug:
+                raise ValidationError(
+                    {
+                        "slug": _(
+                            "Cannot generate a slug from the category name “%(name)s”: "
+                            "it contains no letters or digits. Please set the slug manually."
+                        )
+                        % {"name": self.name}
+                    }
+                )
         return super(Category, self).save(*args, **kwargs)
 
     class Meta:
