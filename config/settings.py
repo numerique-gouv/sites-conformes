@@ -326,6 +326,11 @@ if os.getenv("S3_HOST"):
         "location": os.getenv("S3_LOCATION", ""),
     }
 
+    # "virtual" (bucket.host/key) or "path" (host/bucket/key). Unset lets botocore choose.
+    addressing_style = os.getenv("S3_ADDRESSING_STYLE", "")
+    if addressing_style:
+        options["addressing_style"] = addressing_style
+
     if public_host:
         # Presigned URLs bind the signature to the endpoint hostname, so when the
         # internal endpoint differs from the public one, signing must be disabled.

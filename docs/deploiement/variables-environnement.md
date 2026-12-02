@@ -90,6 +90,7 @@ il a alors la priorité sur les autres modes de stockage.
 | `S3_LOCATION` | Sous-dossier dans le bucket (permet de partager un bucket entre plusieurs sites). | *(vide)* | ⚪ |
 | `S3_PROTOCOL` | Protocole de connexion au service S3. | `https` | ⚪ |
 | `S3_PUBLIC_HOST` | Hôte public distinct de l’hôte interne (cas d’un MinIO derrière un proxy). | *(vide)* | ⚪ |
+| `S3_ADDRESSING_STYLE` | Format des URL S3 : `virtual` (`bucket.hôte/fichier`) ou `path` (`hôte/bucket/fichier`). Vide : choix automatique. | *(vide)* | ⚪ |
 | `S3_PUBLIC_RENDITIONS` | Rend publics les rendus d’images (voir ci-dessous). | `False` | ⚪ |
 
 ### Rendus d’images publics
@@ -108,6 +109,14 @@ leurs URL n’expirent plus. Les images originales et les documents restent
 privés et signés. Cette option ne nécessite pas de *bucket policy* : elle
 fonctionne aussi chez les fournisseurs qui ne les gèrent pas, à condition
 qu’ils acceptent les ACL par objet.
+
+:::{note}
+Certains fournisseurs refusent les requêtes non signées au format
+`hôte/bucket/fichier`. C’est le cas d’OVH pour les adresses en
+`*.io.cloud.ovh.net`, qui répond alors `400 Bad Request`. Chez eux, ajoutez
+`S3_ADDRESSING_STYLE=virtual` pour que les URL prennent la forme
+`bucket.hôte/fichier`.
+:::
 
 :::{warning}
 Une fois l’option activée, toute personne qui connaît l’URL d’un rendu peut
