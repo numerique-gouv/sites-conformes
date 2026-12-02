@@ -4,15 +4,14 @@ from django.core.management import call_command
 from wagtail.models import Page
 from wagtail.test.utils import WagtailPageTestCase
 
+from sites_conformes.core.constants import EXAMPLE_IMAGE_MAN_PATH
 from sites_conformes.core.models import ContentPage
 from sites_conformes.core.utils import import_image
 
 
 class RenditionsCommandsTestCase(WagtailPageTestCase):
     def setUp(self):
-        self.image = import_image(
-            "sites_conformes/static/illustration/illustration-sites-faciles-homme-nuages.png", "Homme nuages"
-        )
+        self.image = import_image(EXAMPLE_IMAGE_MAN_PATH, "Homme nuages")
         value = {"image": {"image": self.image, "alt_text": "", "decorative": True}, "width": "", "image_ratio": ""}
         Page.objects.get(slug="home").add_child(
             instance=ContentPage(title="Image", slug="image", body=[("image", value)])

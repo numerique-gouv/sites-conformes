@@ -19,7 +19,7 @@ from wagtail_localize.models import (
 from wagtail_localize.strings import StringValue
 
 from sites_conformes.core.blocks.utils import HELP_ICON, help_text_with_details
-from sites_conformes.core.constants import EXAMPLE_IMAGE_ERROR_PATH
+from sites_conformes.core.constants import EXAMPLE_IMAGE_ERROR_PATH, EXAMPLE_IMAGE_MAN_PATH
 from sites_conformes.core.models import ContentPage
 from sites_conformes.core.utils import import_image
 
@@ -363,9 +363,7 @@ class ImageAndTextSvgAltTestCase(WagtailPageTestCase):
 class PictureTagTestCase(WagtailPageTestCase):
     def setUp(self):
         self.home = Page.objects.get(slug="home")
-        self.image = import_image(
-            "sites_conformes/static/illustration/illustration-sites-faciles-homme-nuages.png", "Homme nuages"
-        )
+        self.image = import_image(EXAMPLE_IMAGE_MAN_PATH, "Homme nuages")
         self.image_value = {"image": self.image, "alt_text": "Un homme dans les nuages", "decorative": False}
 
     def get_soup(self, page):

@@ -5,6 +5,8 @@ from django.core.management import call_command
 from wagtail.images import get_image_model
 from wagtail.test.utils import WagtailPageTestCase
 
+from sites_conformes.core.constants import EXAMPLE_IMAGE_ERROR_PATH
+
 Image = get_image_model()
 
 
@@ -14,7 +16,7 @@ class FixSvgImagesExtensionsTestCase(WagtailPageTestCase):
             return Image.objects.create(title=name, file=ImageFile(BytesIO(f.read()), name=name))
 
     def test_svg_without_extension_is_renamed(self):
-        image = self.create_image("sites_conformes/static/artwork/technical-error.svg", "pictogram")
+        image = self.create_image(EXAMPLE_IMAGE_ERROR_PATH, "pictogram")
         old_name = image.file.name
 
         call_command("fix_svg_images_extensions", stdout=StringIO())
@@ -26,7 +28,7 @@ class FixSvgImagesExtensionsTestCase(WagtailPageTestCase):
         self.assertFalse(image.file.storage.exists(old_name))
 
     def test_dry_run_keeps_the_file(self):
-        image = self.create_image("sites_conformes/static/artwork/technical-error.svg", "pictogram")
+        image = self.create_image(EXAMPLE_IMAGE_ERROR_PATH, "pictogram")
         old_name = image.file.name
 
         call_command("fix_svg_images_extensions", "--dry-run", stdout=StringIO())
@@ -35,9 +37,9 @@ class FixSvgImagesExtensionsTestCase(WagtailPageTestCase):
         self.assertEqual(image.file.name, old_name)
 
     def test_missing_file_does_not_abort(self):
-        broken = self.create_image("sites_conformes/static/artwork/technical-error.svg", "broken")
+        broken = self.create_image(EXAMPLE_IMAGE_ERROR_PATH, "broken")
         broken.file.storage.delete(broken.file.name)
-        image = self.create_image("sites_conformes/static/artwork/technical-error.svg", "pictogram")
+        image = self.create_image(EXAMPLE_IMAGE_ERROR_PATH, "pictogram")
 
         call_command("fix_svg_images_extensions", stdout=StringIO(), stderr=StringIO())
 

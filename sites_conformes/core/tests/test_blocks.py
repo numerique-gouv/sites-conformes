@@ -958,7 +958,7 @@ class HeroImageAndTextBlockTestCase(WagtailPageTestCase):
         self.assertEqual(img.find_parent("div")["class"], ["cmsfr-hero-media", "cmsfr-hero-media--sm"])  # type: ignore
 
     def test_svg_images_are_not_converted(self):
-        self.image = import_image("sites_conformes/static/artwork/technical-error.svg", "Hero svg")
+        self.image = import_image(EXAMPLE_IMAGE_ERROR_PATH, "Hero svg")
 
         img = BeautifulSoup(self.block.render(self.get_value()), "html.parser").select_one("picture img")
         self.assertTrue(img["src"].endswith(".svg"))
@@ -1014,13 +1014,13 @@ class ImageUrlFormatTestCase(TestCase):
         return {name: block.render(block.to_python(value)) for name, (block, value) in blocks_and_values.items()}
 
     def test_raster_images_are_converted_to_webp(self):
-        image = import_image("sites_conformes/static/illustration/illustration-sites-faciles-homme-nuages.png", "png")
+        image = import_image(EXAMPLE_IMAGE_MAN_PATH, "png")
         for name, html in self.render_all(image).items():
             with self.subTest(name):
                 self.assertRegex(html, r"/images/[^\s\"')]+\.webp")
 
     def test_svg_images_are_kept(self):
-        image = import_image("sites_conformes/static/artwork/technical-error.svg", "svg")
+        image = import_image(EXAMPLE_IMAGE_ERROR_PATH, "svg")
         for name, html in self.render_all(image).items():
             with self.subTest(name):
                 self.assertRegex(html, r"/images/[^\s\"')]+\.svg")

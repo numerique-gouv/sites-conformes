@@ -18,8 +18,6 @@ class UtilsTestCase(WagtailPageTestCase):
 
     def test_import_image_names_the_file_after_its_title(self):
         # Exports detect pictograms by "Pictogrammes_DSFR" in their file name
-        image = import_image(
-            "sites_conformes/static/artwork/technical-error.svg", "Pictogrammes DSFR — System — Technical Error"
-        )
+        image = import_image(EXAMPLE_IMAGE_ERROR_PATH, "Pictogrammes DSFR — System — Technical Error")
 
         self.assertRegex(image.file.name, r"^original_images/Pictogrammes_DSFR__System__Technical_Error[^/]*\.svg$")
