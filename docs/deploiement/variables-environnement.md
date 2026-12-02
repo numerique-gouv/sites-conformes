@@ -90,74 +90,12 @@ il a alors la priorité sur les autres modes de stockage.
 | `S3_LOCATION` | Sous-dossier dans le bucket (permet de partager un bucket entre plusieurs sites). | *(vide)* | ⚪ |
 | `S3_PROTOCOL` | Protocole de connexion au service S3. | `https` | ⚪ |
 | `S3_PUBLIC_HOST` | Hôte public distinct de l’hôte interne (cas d’un MinIO derrière un proxy). | *(vide)* | ⚪ |
-| `S3_ADDRESSING_STYLE` | Format des URL S3 : `virtual` (`bucket.hôte/fichier`) ou `path` (`hôte/bucket/fichier`). Vide : choix automatique. | *(vide)* | ⚪ |
-| `S3_PUBLIC_RENDITIONS` | Rend publics les rendus d’images (voir ci-dessous). | `False` | ⚪ |
-| `S3_PUBLIC_RENDITIONS_DOMAIN` | Nom de domaine (CDN ou proxy) qui sert les rendus publics, sans `https://` (voir ci-dessous). | *(vide)* | ⚪ |
+| `S3_ADDRESSING_STYLE` | Format des URL S3 : `virtual` (`bucket.hôte/fichier`) ou `path` (`hôte/bucket/fichier`). Vide : choix automatique (voir {doc}`stockage-s3`). | *(vide)* | ⚪ |
+| `S3_PUBLIC_RENDITIONS` | Rend publics les rendus d’images (voir {ref}`s3-rendus-publics`). | `False` | ⚪ |
+| `S3_PUBLIC_RENDITIONS_DOMAIN` | Nom de domaine (CDN ou proxy) qui sert les rendus publics, sans `https://` (voir {ref}`s3-domaine-rendus`). | *(vide)* | ⚪ |
 
-### Rendus d’images publics
-
-Par défaut, les fichiers du bucket sont privés et leurs URL sont signées :
-elles expirent au bout d’une heure. C’est sans effet pour les visiteurs, car
-chaque affichage de page génère de nouvelles URL, mais tout ce qui garde une
-URL d’image plus longtemps tombe ensuite sur une erreur 403 : les aperçus de
-partage sur les réseaux sociaux (`og:image`), qui récupèrent l’image plus tard,
-ou un cache placé devant le site.
-
-Avec `S3_PUBLIC_RENDITIONS=True`, les **rendus** d’images (les versions
-redimensionnées, utilisées dans les pages et les aperçus de partage) sont
-déposés en lecture publique (ACL `public-read`) et servis sans signature :
-leurs URL n’expirent plus. Les images originales et les documents restent
-privés et signés. Cette option ne nécessite pas de *bucket policy* : elle
-fonctionne aussi chez les fournisseurs qui ne les gèrent pas, à condition
-qu’ils acceptent les ACL par objet.
-
-:::{note}
-Certains fournisseurs refusent les requêtes non signées au format
-`hôte/bucket/fichier`. C’est le cas d’OVH pour les adresses en
-`*.io.cloud.ovh.net`, qui répond alors `400 Bad Request`. Chez eux, ajoutez
-`S3_ADDRESSING_STYLE=virtual` pour que les URL prennent la forme
-`bucket.hôte/fichier`.
-:::
-
-Vous pouvez aussi servir les rendus depuis un nom de domaine que vous
-contrôlez (par exemple `medias.mon-site.gouv.fr`) en indiquant ce domaine dans
-`S3_PUBLIC_RENDITIONS_DOMAIN`. Les URL des rendus ne dépendent alors plus du
-fournisseur S3. Vous devez placer devant le bucket un CDN ou un proxy inverse
-qui sert ce domaine en HTTPS et le relie à la **racine** du bucket : le rendu
-rangé sous `<S3_LOCATION>/images/photo.jpg` doit répondre à
-`https://medias.mon-site.gouv.fr/<S3_LOCATION>/images/photo.jpg`. Chez OVH, ce
-proxy doit lui-même s’adresser au bucket au format `bucket.hôte`. Les images
-originales et les documents continuent d’utiliser l’adresse du fournisseur, avec
-des URL signées.
-
-:::{warning}
-Une fois l’option activée, toute personne qui connaît l’URL d’un rendu peut
-l’afficher, y compris pour une image utilisée uniquement sur une page à accès
-restreint.
-:::
-
-Les rendus déjà créés restent privés. Après avoir activé l’option, supprimez-les
-pour qu’ils soient recréés en public à la prochaine visite :
-
-```sh
-python manage.py wagtail_update_image_renditions --purge-only
-```
-
-Pour vérifier la configuration, la commande suivante dépose un fichier de test
-dans le stockage des rendus, le télécharge sans authentification, puis le
-supprime. En cas d’échec, elle indique la piste à suivre :
-
-```sh
-just check-public-renditions
-```
-
-Sur Scalingo, vous pouvez tester une configuration avant de l’activer, en
-passant les variables au conteneur ponctuel :
-
-```sh
-scalingo --app mon-site run -e S3_PUBLIC_RENDITIONS=True -e S3_ADDRESSING_STYLE=virtual \
-  just check-public-renditions
-```
+Pour l’exemple d’OVH, les rendus d’images publics (`S3_PUBLIC_RENDITIONS`) et
+leur nom de domaine (`S3_PUBLIC_RENDITIONS_DOMAIN`), voir {doc}`stockage-s3`.
 
 ## Envoi d’e-mails
 
