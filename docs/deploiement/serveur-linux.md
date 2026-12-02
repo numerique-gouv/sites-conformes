@@ -205,6 +205,9 @@ l’en-tête reçu avec `proxy_set_header X-Forwarded-Proto $http_x_forwarded_pr
 à condition que Nginx n’accepte que le trafic de ce service.
 :::
 
+Une fois le HTTPS vérifié, activez aussi l’en-tête HSTS avec
+`SECURE_HSTS_SECONDS` (voir {ref}`hsts`).
+
 Activez le site et rechargez Nginx :
 
 ```sh
