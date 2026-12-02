@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:43+0100\n"
+"POT-Creation-Date: 2026-12-02 10:44+0100\n"
 "PO-Revision-Date: 2026-10-19 12:56+0200\n"
 "Last-Translator: Sylvain Boissel <sylvain@boissel.dev>\n"
 "Language-Team: \n"
@@ -1830,6 +1830,12 @@ msgstr "Dans cette rubrique"
 msgid "Go to page"
 msgstr "Aller à la page"
 
+msgid "selected"
+msgstr "étiquette sélectionnée"
+
+msgid "unselected"
+msgstr "étiquette non-sélectionnée"
+
 msgid "Page visibility restricted to logged in users only"
 msgstr "Visibilité de la page restreinte aux utilisateurs connectés"
 
@@ -1870,12 +1876,6 @@ msgstr "Source :"
 #, python-format
 msgid "- Page %(current)s / %(total)s"
 msgstr "- Page %(current)s / %(total)s"
-
-msgid "selected"
-msgstr "étiquette sélectionnée"
-
-msgid "unselected"
-msgstr "étiquette non-sélectionnée"
 
 msgid "Filters"
 msgstr "Filtres"
