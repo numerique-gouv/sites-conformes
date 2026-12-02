@@ -25,5 +25,6 @@ migrer-hebergement
 changer-nom-de-domaine
 gunicorn
 sentry
+flux-reseau
 variables-environnement
 ```
