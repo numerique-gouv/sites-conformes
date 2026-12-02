@@ -92,6 +92,7 @@ il a alors la priorité sur les autres modes de stockage.
 | `S3_PUBLIC_HOST` | Hôte public distinct de l’hôte interne (cas d’un MinIO derrière un proxy). | *(vide)* | ⚪ |
 | `S3_ADDRESSING_STYLE` | Format des URL S3 : `virtual` (`bucket.hôte/fichier`) ou `path` (`hôte/bucket/fichier`). Vide : choix automatique. | *(vide)* | ⚪ |
 | `S3_PUBLIC_RENDITIONS` | Rend publics les rendus d’images (voir ci-dessous). | `False` | ⚪ |
+| `S3_PUBLIC_RENDITIONS_DOMAIN` | Nom de domaine (CDN ou proxy) qui sert les rendus publics, sans `https://` (voir ci-dessous). | *(vide)* | ⚪ |
 
 ### Rendus d’images publics
 
@@ -118,6 +119,17 @@ Certains fournisseurs refusent les requêtes non signées au format
 `bucket.hôte/fichier`.
 :::
 
+Vous pouvez aussi servir les rendus depuis un nom de domaine que vous
+contrôlez (par exemple `medias.mon-site.gouv.fr`) en indiquant ce domaine dans
+`S3_PUBLIC_RENDITIONS_DOMAIN`. Les URL des rendus ne dépendent alors plus du
+fournisseur S3. Vous devez placer devant le bucket un CDN ou un proxy inverse
+qui sert ce domaine en HTTPS et le relie à la **racine** du bucket : le rendu
+rangé sous `<S3_LOCATION>/images/photo.jpg` doit répondre à
+`https://medias.mon-site.gouv.fr/<S3_LOCATION>/images/photo.jpg`. Chez OVH, ce
+proxy doit lui-même s’adresser au bucket au format `bucket.hôte`. Les images
+originales et les documents continuent d’utiliser l’adresse du fournisseur, avec
+des URL signées.
+
 :::{warning}
 Une fois l’option activée, toute personne qui connaît l’URL d’un rendu peut
 l’afficher, y compris pour une image utilisée uniquement sur une page à accès
@@ -129,6 +141,22 @@ pour qu’ils soient recréés en public à la prochaine visite :
 
 ```sh
 python manage.py wagtail_update_image_renditions --purge-only
+```
+
+Pour vérifier la configuration, la commande suivante dépose un fichier de test
+dans le stockage des rendus, le télécharge sans authentification, puis le
+supprime. En cas d’échec, elle indique la piste à suivre :
+
+```sh
+just check-public-renditions
+```
+
+Sur Scalingo, vous pouvez tester une configuration avant de l’activer, en
+passant les variables au conteneur ponctuel :
+
+```sh
+scalingo --app mon-site run -e S3_PUBLIC_RENDITIONS=True -e S3_ADDRESSING_STYLE=virtual \
+  just check-public-renditions
 ```
 
 ## Envoi d’e-mails

@@ -17,6 +17,7 @@ S3_ENV = {
     "S3_PUBLIC_HOST": "",
     "S3_ADDRESSING_STYLE": "",
     "S3_PUBLIC_RENDITIONS": "False",
+    "S3_PUBLIC_RENDITIONS_DOMAIN": "",
 }
 
 
@@ -55,4 +56,29 @@ class S3AddressingStyleTestCase(SimpleTestCase):
         url = storage_url(loaded_settings, "default")
 
         self.assertTrue(url.startswith("https://my-bucket.s3.eu-west-par.io.cloud.ovh.net/medias/images/photo.jpg?"))
+        self.assertIn("X-Amz-Signature=", url)
+
+
+class S3PublicRenditionsDomainTestCase(SimpleTestCase):
+    def test_renditions_served_from_custom_domain(self):
+        loaded_settings = load_settings(
+            S3_PUBLIC_RENDITIONS="True",
+            S3_PUBLIC_RENDITIONS_DOMAIN="medias.example.gouv.fr",
+            S3_ADDRESSING_STYLE="virtual",
+        )
+
+        self.assertEqual(
+            storage_url(loaded_settings, "renditions"),
+            "https://medias.example.gouv.fr/medias/images/photo.jpg",
+        )
+
+    def test_original_files_stay_on_the_provider_and_signed(self):
+        loaded_settings = load_settings(
+            S3_PUBLIC_RENDITIONS="True",
+            S3_PUBLIC_RENDITIONS_DOMAIN="medias.example.gouv.fr",
+        )
+
+        url = storage_url(loaded_settings, "default")
+
+        self.assertTrue(url.startswith("https://s3.eu-west-par.io.cloud.ovh.net/my-bucket/medias/images/photo.jpg?"))
         self.assertIn("X-Amz-Signature=", url)
