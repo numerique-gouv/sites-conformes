@@ -212,7 +212,7 @@ class EventEntryPage(RoutablePageMixin, SitesConformesBasePage):
     subpage_types = []
 
     search_fields = SitesConformesBasePage.search_fields + [
-        index.SearchField("categories"),
+        index.RelatedFields("categories", [index.SearchField("name")]),
         index.SearchField("event_date_start"),
         index.SearchField("event_date_end"),
         index.SearchField("location"),

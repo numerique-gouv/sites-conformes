@@ -332,6 +332,7 @@ class BlogEntryPage(SitesConformesBasePage):
 
     search_fields = SitesConformesBasePage.search_fields + [
         index.FilterField("date"),
+        index.RelatedFields("categories", [index.SearchField("name")]),
     ]
 
     parent_page_types = ["sites_conformes_blog.BlogIndexPage"]
