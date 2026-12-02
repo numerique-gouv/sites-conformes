@@ -50,6 +50,7 @@ dependencies = [
     "django-modelcluster>=6.5",
     "djangorestframework>=3.18.0",
     "swapper>=1.4,<2",
+    "django-axes>=9.0,<10",
 ]
 
 [dependency-groups]
@@ -221,6 +222,7 @@ extend_exclude = ["^demo/", ".*/migrations/", ".*/tests/"]
 DEP002 = [
     "gunicorn",         # WSGI server, run as a subprocess (Procfile), never imported
     "whitenoise",       # referenced by string in MIDDLEWARE/STORAGES/INSTALLED_APPS
+    "django-axes",      # referenced by string in INSTALLED_APPS/MIDDLEWARE/AUTHENTICATION_BACKENDS
     "django-storages",  # referenced by string as "storages" in the STORAGES setting
     "psycopg2-binary",  # DB driver loaded by Django from DATABASE_URL, not imported directly
     "rust-just",        # installs the `just` CLI binary, no Python import
