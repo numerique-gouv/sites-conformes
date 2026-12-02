@@ -350,13 +350,9 @@ class SettingsValueTagTestCase(SimpleTestCase):
     @override_settings(SF_TEST_SETTING="value")
     def test_returns_defined_setting(self):
         self.assertEqual(settings_value("SF_TEST_SETTING"), "value")
-        self.assertEqual(settings_value("SF_TEST_SETTING", "default"), "value")
 
     def test_missing_setting_returns_empty_string(self):
         self.assertEqual(settings_value("SF_UNDEFINED_SETTING"), "")
-
-    def test_missing_setting_returns_default(self):
-        self.assertEqual(settings_value("SF_UNDEFINED_SETTING", "default"), "default")
 
 
 class MetaGeneratorTestCase(WagtailPageTestCase):

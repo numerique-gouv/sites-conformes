@@ -25,9 +25,9 @@ FILTERS: list[FilterSpec] = [
 
 
 @register.simple_tag
-def settings_value(name, default=""):
-    """Return the Django setting `name`, or `default` if it is not defined."""
-    return getattr(settings, name, default)
+def settings_value(name):
+    """Return the Django setting `name`"""
+    return getattr(settings, name, "")
 
 
 @register.simple_tag

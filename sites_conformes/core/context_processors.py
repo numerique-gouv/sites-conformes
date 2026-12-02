@@ -1,3 +1,6 @@
+from django.conf import settings
+
+
 def skiplinks(request) -> dict:
     return {
         "skiplinks": [
@@ -16,3 +19,9 @@ def mega_menus(request) -> dict:
 
 def iframe(request) -> dict:
     return {"iframe": getattr(request, "iframe", False)}
+
+
+def meta_generator(request) -> dict:
+    meta_generator_value = getattr(settings, "SF_META_GENERATOR_NAME", "Sites Conformes")
+
+    return {"meta_generator": meta_generator_value}

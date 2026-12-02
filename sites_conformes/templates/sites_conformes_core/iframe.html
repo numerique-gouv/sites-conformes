@@ -7,9 +7,8 @@
     <meta charset="utf-8" />
     <meta name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    {% settings_value 'SF_META_GENERATOR_NAME' 'Sites Conformes' as generator_name %}
-    {% if generator_name %}
-      <meta name="generator" content="{{ generator_name }} — Embedded mode" />
+    {% if meta_generator %}
+      <meta name="generator" content="{{ meta_generator }} — Embedded mode" />
     {% endif %}
 
     {% block title %}
