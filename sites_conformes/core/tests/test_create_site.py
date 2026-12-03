@@ -430,6 +430,8 @@ class CreateSiteTestsMixin:
                 self.assertEqual(page.get_site(), setup.site)
         self.assertIsInstance(home.get_children().get(slug="contact").specific, FormPage)
 
+        footer_menu = FooterBottomMenu.objects.get(site=setup.site)
+        self.assertEqual(len(footer_menu.items), 2)
         main_menu = MainMenu.objects.get(site=setup.site)
         self.assertEqual([item.value["page"].slug for item in main_menu.items], [home.slug, "contact"])
 
@@ -566,6 +568,7 @@ class CreateStarterPagesTestCase(ClearSiteRootPathsCacheMixin, WagtailPageTestCa
             sorted(home.get_children().values_list("slug", flat=True)),
             ["accessibilite", "contact", "mentions-legales"],
         )
+        self.assertEqual(len(FooterBottomMenu.objects.get(site=site).items), 2)
         self.assertEqual(
             [item.value["page"].slug for item in MainMenu.objects.get(site=site).items], ["home", "contact"]
         )

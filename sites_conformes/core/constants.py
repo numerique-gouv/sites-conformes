@@ -13,8 +13,9 @@ PAGE_TEMPLATES_ROOT = PACKAGE_DIR / "core" / "page_templates"
 DSFR_PICTOGRAMS_COLLECTION = "Pictogrammes DSFR"
 DEFAULT_ILLUSTRATIONS_COLLECTION = "Illustrations par défaut"
 BUILTIN_IMAGE_COLLECTIONS = [DSFR_PICTOGRAMS_COLLECTION, DEFAULT_ILLUSTRATIONS_COLLECTION]
-# Their files, read from the collected static files
-DSFR_PICTOGRAMS_DIR = PACKAGE_STATIC_DIR / "dsfr/dist/artwork/pictograms"
+# Their files: the pictograms are provided by django-dsfr and found through the static files finders,
+# the illustrations are read from the package
+DSFR_PICTOGRAMS_DIR = "dsfr/dist/artwork/pictograms"
 DEFAULT_ILLUSTRATIONS_DIR = PACKAGE_STATIC_DIR / "illustration"
 
 HEADER_FIELDS = [
