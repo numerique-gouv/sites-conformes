@@ -1,6 +1,6 @@
 {% extends "sites_conformes_blog/blog_index_page.html" %}
 
-{% load static dsfr_tags wagtailcore_tags wagtailimages_tags wagtail_dsfr_tags i18n %}
+{% load static dsfr_tags wagtailcore_tags wagtailimages_tags wagtail_dsfr_tags i18n numerique_filters %}
 
 {% block content %}
   {% include "sites_conformes_core/blocks/heading.html" %}
@@ -36,7 +36,7 @@
                       {% for major_area in major_areas %}
                         <li>
                           <a class="fr-tag"
-                             href="{% pageurl page %}{% toggle_url_filter major_area=major_area %}"
+                             href="{% pageurl page %}{% numerique_toggle_url_filter major_area=major_area %}"
                              {% if major_area.id == current_major_area.id %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>
                             {{ major_area }}
                           </a>
@@ -52,7 +52,7 @@
                       {% for page_tag in page_tags %}
                         <li>
                           <a class="fr-tag"
-                             href="{% pageurl page %}{% toggle_url_filter page_tag=page_tag %}"
+                             href="{% pageurl page %}{% numerique_toggle_url_filter page_tag=page_tag %}"
                              {% if page_tag.id == current_page_tag.id %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>
                             {{ page_tag }}
                           </a>
@@ -68,7 +68,7 @@
                       {% for organization in organizations %}
                         <li>
                           <a class="fr-tag"
-                             href="{% pageurl page %}{% toggle_url_filter organization=organization %}"
+                             href="{% pageurl page %}{% numerique_toggle_url_filter organization=organization %}"
                              {% if organization.id == current_organization.id %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>
                             {{ organization }}
                           </a>

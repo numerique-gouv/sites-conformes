@@ -182,9 +182,9 @@ prek run --all-files
 
 Quelques recettes du groupe « Code audit » de `just` :
 
-* `just check` lance le [framework de vérification système](https://docs.djangoproject.com/fr/stable/topics/checks/) de Django (il est possible de cibler des applications : `just check blog events`) ;
-* `just cloc` compte les lignes de code par application. Il nécessite [cloc](https://github.com/AlDanial/cloc) (`sudo apt install cloc`) ;
-* `just routes-count` donne une estimation du nombre de routes internes et externes.
+- `just check` lance le [framework de vérification système](https://docs.djangoproject.com/fr/stable/topics/checks/) de Django (il est possible de cibler des applications : `just check blog events`) ;
+- `just cloc` compte les lignes de code par application. Il nécessite [cloc](https://github.com/AlDanial/cloc) (`sudo apt install cloc`) ;
+- `just routes-count` donne une estimation du nombre de routes internes et externes.
 
 ## Déploiement
 
@@ -209,9 +209,9 @@ Sans la variable `S3_PUBLIC_HOST`, les URLs des médias sont signées (`X-Amz-Si
 
 Si `S3_PUBLIC_HOST` est définie (en général avec la même valeur que `S3_HOST`) :
 
-* les URLs ne sont plus signées et restent stables. Chez OVHcloud, il faut aussi définir `S3_ADDRESSING_STYLE=virtual` (URLs `bucket.hôte/clé`) : OVHcloud refuse les requêtes anonymes au format `hôte/bucket/clé` (erreur 400 « Not S3 request »), qui est la valeur par défaut (`path`) ;
-* les images (`original_images/` et `images/`) sont envoyées avec une ACL `public-read`, objet par objet. OVHcloud ne gère pas les politiques de bucket, et une ACL publique sur le bucket permettrait d’en lister le contenu : le bucket reste donc privé ;
-* les documents restent privés sur S3. Ils sont servis par Wagtail (`WAGTAILDOCS_SERVE_METHOD = "serve_view"`), qui vérifie les restrictions des collections privées avant d’envoyer le fichier.
+- les URLs ne sont plus signées et restent stables. Chez OVHcloud, il faut aussi définir `S3_ADDRESSING_STYLE=virtual` (URLs `bucket.hôte/clé`) : OVHcloud refuse les requêtes anonymes au format `hôte/bucket/clé` (erreur 400 « Not S3 request »), qui est la valeur par défaut (`path`) ;
+- les images (`original_images/` et `images/`) sont envoyées avec une ACL `public-read`, objet par objet. OVHcloud ne gère pas les politiques de bucket, et une ACL publique sur le bucket permettrait d’en lister le contenu : le bucket reste donc privé ;
+- les documents restent privés sur S3. Ils sont servis par Wagtail (`WAGTAILDOCS_SERVE_METHOD = "serve_view"`), qui vérifie les restrictions des collections privées avant d’envoyer le fichier.
 
 Tous les fichiers envoyés reçoivent un en-tête `Cache-Control`, défini par `S3_CACHE_CONTROL`, ou à défaut `MEDIA_CACHE_CONTROL` (par défaut `public, max-age=3600`). Les noms de fichiers sont uniques (`file_overwrite=False`), on peut donc choisir une durée longue, par exemple `public, max-age=2592000`.
 

@@ -31,7 +31,7 @@ PARIS_TZ = zoneinfo.ZoneInfo("Europe/Paris")
 
 class Command(BaseCommand):
     help = """
-    Creates the numerique_gouv pages used by the end-to-end tests (offers, products, news, hub, sitemap,
+    Creates the numerique_gouv pages used by the end-to-end tests (offers, products, news, hub,
     pages with a slider and an item grid), mirroring the content used on numerique.gouv.fr.
     The contact form comes from `create_starter_pages`.
     The content is fixed (no random data, fixed dates) so that visual regression screenshots stay stable.

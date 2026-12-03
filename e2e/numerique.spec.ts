@@ -137,7 +137,7 @@ test.describe("Sitemap", () => {
     "the sitemap lists the published pages",
     { tag: "@regression" },
     async ({ page }) => {
-      const response = await page.goto("/a-propos-numerique/carte-du-site/")
+      const response = await page.goto("/plan-du-site/")
       expect(response?.status()).toBe(200)
       const main = page.locator("main")
       await expect(main.locator(`a[href="/actualites/"]`)).toHaveText("Actualités")

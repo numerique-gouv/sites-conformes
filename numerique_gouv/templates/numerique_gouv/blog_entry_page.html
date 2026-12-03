@@ -1,6 +1,6 @@
 {% extends "sites_conformes_blog/blog_entry_page.html" %}
 
-{% load i18n static dsfr_tags wagtailcore_tags wagtailimages_tags wagtail_dsfr_tags %}
+{% load i18n static dsfr_tags wagtailcore_tags wagtailimages_tags wagtail_dsfr_tags numerique_filters %}
 
 {% block content %}
   {% include "sites_conformes_core/blocks/messages.html" %}
@@ -25,11 +25,11 @@
             </h1>
           {% endif %}
           <p>
-            Publié le <a href="{% pageurl page.get_parent %}{% toggle_url_filter year=page.date.year %}">{{ page.date |date:'l j F Y' }}</a>
+            Publié le <a href="{% pageurl page.get_parent %}{% numerique_toggle_url_filter year=page.date.year %}">{{ page.date |date:'l j F Y' }}</a>
             {% if organizations %}
               |
               {% for organization in organizations %}
-                <a href="{% pageurl page.get_parent %}{% toggle_url_filter organization=organization %}">{{ organization.name }}</a>
+                <a href="{% pageurl page.get_parent %}{% numerique_toggle_url_filter organization=organization %}">{{ organization.name }}</a>
                 {% if not forloop.last %},{% endif %}
               {% endfor %}
             {% endif %}

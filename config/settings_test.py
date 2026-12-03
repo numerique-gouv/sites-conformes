@@ -11,3 +11,6 @@ STORAGES = {
 
 FORCE_SCRIPT_NAME = ""
 WAGTAILADMIN_BASE_URL = "http://localhost"
+
+# The end-to-end tests run with DEBUG off: serve the uploaded media files anyway (see config/urls.py)
+SERVE_MEDIA = True
