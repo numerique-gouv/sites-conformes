@@ -16,7 +16,7 @@ from sites_conformes.core.constants import (
     LIMITED_RICHTEXTFIELD_FEATURES_WITH_HEADINGS,
     TEMPLATE_EXAMPLE_TAG_BADGE_LIST,
 )
-from sites_conformes.core.utils import get_installed_image
+from sites_conformes.core.utils import get_builtin_image
 
 from .basics import AccordionsBlock
 from .buttons_links import ButtonBlock, LinkBlock
@@ -167,7 +167,7 @@ class ImageAndTextListBlock(blocks.ListBlock):
 
         items = []
         for index, image_title in enumerate(images_titles, start=1):
-            image = get_installed_image(image_title)
+            image = get_builtin_image(image_title)
             items.append(
                 {
                     "image": {
@@ -285,7 +285,7 @@ class SpotLightItem(blocks.StreamBlock):
     card = VerticalCardBlock()
 
     def get_default(self):
-        image_placeholder = get_installed_image("Placeholder Sites Faciles")
+        image_placeholder = get_builtin_image("Placeholder Sites Faciles")
 
         default_card_data = {
             "title": "Titre de l'article",

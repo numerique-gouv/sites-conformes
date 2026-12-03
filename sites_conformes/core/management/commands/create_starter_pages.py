@@ -6,8 +6,8 @@ from wagtail.models import Page, Site
 from wagtail.rich_text import RichText
 
 from sites_conformes.core.services.accessors import get_or_create_footer_bottom_menu, get_or_create_main_menu
-from sites_conformes.core.services.sites import import_installed_images
-from sites_conformes.core.utils import get_default_site, get_installed_image
+from sites_conformes.core.services.sites import import_builtin_images
+from sites_conformes.core.utils import get_builtin_image, get_default_site
 from sites_conformes.forms.models import FormField, FormPage
 
 ContentPage = swapper.load_model("sites_conformes_core", "ContentPage")
@@ -47,7 +47,7 @@ class Command(BaseCommand):
                 raise CommandError("La page d’accueil d’un site est créée avec le site, par la commande create_site.")
 
             # These images are shared by all the sites: they are only imported if missing
-            import_installed_images()
+            import_builtin_images()
             self.create_pages(slugs or SITE_SLUGS, site)
             return
 
@@ -143,7 +143,7 @@ class Command(BaseCommand):
         body = []
         title = "Votre nouveau site avec Sites Conformes"
 
-        image = get_installed_image("Pictogrammes DSFR — Digital — Coding")
+        image = get_builtin_image("Pictogrammes DSFR — Digital — Coding")
         text_raw = """<p>Bienvenue !</p>
 
         <p>Vous venez de créer un site utilisant le gestionnaire de contenus de l’État.</p>

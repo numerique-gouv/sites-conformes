@@ -127,8 +127,8 @@ class SearchDescriptionTestCase(SimpleTestCase):
 
         self.assertEqual(result, "Hero heading. Body paragraph.")
 
-    @patch("sites_conformes.core.blocks.medias.get_installed_image", return_value=None)
-    def test_hero_text_is_extracted(self, _mock_get_installed_image):
+    @patch("sites_conformes.core.blocks.medias.get_builtin_image", return_value=None)
+    def test_hero_text_is_extracted(self, _mock_get_builtin_image):
         hero = _hero(
             [
                 {
@@ -156,8 +156,8 @@ class SearchDescriptionTestCase(SimpleTestCase):
         self.assertEqual(result, "Hero heading. Hero description of the organisation. Click this button")
         self.assertNotIn("https://example.com", result)
 
-    @patch("sites_conformes.core.blocks.medias.get_installed_image", return_value=None)
-    def test_hero_text_comes_before_body(self, _mock_get_installed_image):
+    @patch("sites_conformes.core.blocks.medias.get_builtin_image", return_value=None)
+    def test_hero_text_comes_before_body(self, _mock_get_builtin_image):
         hero = _hero(
             [
                 {

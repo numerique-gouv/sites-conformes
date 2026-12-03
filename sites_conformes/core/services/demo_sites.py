@@ -31,7 +31,7 @@ from sites_conformes.core.services.sites import (
     get_or_create_site_groups,
     get_or_create_site_workflow,
     get_site_group_name,
-    import_installed_images,
+    import_builtin_images,
 )
 from sites_conformes.core.utils import get_closest_image_ratio, import_image
 from sites_conformes.events.models import EventEntryPage, EventsIndexPage
@@ -175,7 +175,7 @@ class DemoSitesBuilder:
         collections = {spec["key"]: self.create_collection(spec) for spec in site_specs}
 
         if self.with_media:
-            import_installed_images()
+            import_builtin_images()
             self.import_images(collections)
 
         self.create_categories()

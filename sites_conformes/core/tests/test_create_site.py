@@ -41,7 +41,7 @@ from sites_conformes.core.services.sites import (
     create_site,
 )
 from sites_conformes.core.tests.base import ClearSiteRootPathsCacheMixin, MonositeTestCase, MultisiteTestCase
-from sites_conformes.core.utils import get_default_site, get_installed_image
+from sites_conformes.core.utils import get_builtin_image, get_default_site
 from sites_conformes.forms.models import FormPage
 from sites_conformes.menus.models import FooterBottomMenu, MainMenu
 
@@ -52,9 +52,9 @@ PICTOGRAM_TITLE = "Pictogrammes DSFR — Digital — Coding"
 ILLUSTRATION_TITLE = "Illustration Sites Faciles Femme Ordinateur"
 
 
-def create_installed_images() -> list:
+def create_sample_builtin_images() -> list:
     """
-    Creates the collections imported at installation, with one image each, so that
+    Creates the collections provided with Sites Conformes, with one image each, so that
     create_site doesn't import the static files.
     """
     pictogram = Image.objects.create(
@@ -117,11 +117,11 @@ class CreateSiteTestsMixin:
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.installed_images = create_installed_images()
+        cls.builtin_images = create_sample_builtin_images()
         cls.other_sites = [site for site in [cls.site_a, cls.site_b] if site]
         cls.other_sites_state = {site.pk: get_site_state(site) for site in cls.other_sites}
         cls.groups_state = get_groups_state()
-        cls.installed_image_count = Image.objects.filter(collection__name__in=cls.installed_collection_names()).count()
+        cls.builtin_image_count = Image.objects.filter(collection__name__in=cls.builtin_collection_names()).count()
 
         cls.setup = create_site(hostname="site-c.localhost", name="Site C", language_codes=["fr", "en"])
         cls.site_c = cls.setup.site
@@ -135,7 +135,7 @@ class CreateSiteTestsMixin:
             cls.users_c[username] = user
 
     @staticmethod
-    def installed_collection_names() -> list:
+    def builtin_collection_names() -> list:
         return [DSFR_PICTOGRAMS_COLLECTION, DEFAULT_ILLUSTRATIONS_COLLECTION]
 
     def get_user(self, username: str):
@@ -331,18 +331,18 @@ class CreateSiteTestsMixin:
                 )
                 self.assertEqual(list(collections), [self.setup.collection])
 
-    def test_installed_images_can_be_chosen_but_not_modified(self):
+    def test_builtin_images_can_be_chosen_but_not_modified(self):
         for username in self.users_c:
             user = self.get_user(username)
-            for image in self.installed_images:
+            for image in self.builtin_images:
                 with self.subTest(username=username, image=image.title):
                     choosable = image_permission_policy.instances_user_has_permission_for(user, "choose")
                     self.assertIn(image, choosable)
                     for action in ["change", "delete"]:
                         self.assertFalse(image_permission_policy.user_has_permission_for_instance(user, action, image))
 
-    def test_installed_images_cannot_be_modified_through_their_url(self):
-        image = self.installed_images[0]
+    def test_builtin_images_cannot_be_modified_through_their_url(self):
+        image = self.builtin_images[0]
         for username in self.users_c:
             with self.subTest(username=username):
                 self.client.force_login(self.get_user(username))
@@ -354,9 +354,9 @@ class CreateSiteTestsMixin:
         self.client.force_login(self.users["superadmin"])
         self.assertEqual(self.client.get(reverse("wagtailimages:edit", args=[image.pk])).status_code, 200)
 
-    def test_installed_images_are_not_imported_again(self):
-        count = Image.objects.filter(collection__name__in=self.installed_collection_names()).count()
-        self.assertEqual(count, self.installed_image_count)
+    def test_builtin_images_are_not_imported_again(self):
+        count = Image.objects.filter(collection__name__in=self.builtin_collection_names()).count()
+        self.assertEqual(count, self.builtin_image_count)
 
     # Workflow
 
@@ -523,19 +523,19 @@ class MultisiteCreateSiteTestCase(CreateSiteTestsMixin, MultisiteTestCase):
             collection=Collection.objects.get(name=self.site_a.site_name),
         )
         block = ImageBlockWithDefault(default_image_title=ILLUSTRATION_TITLE)
-        self.assertEqual(block.get_default().pk, self.installed_images[1].pk)
-        self.assertEqual(get_installed_image(ILLUSTRATION_TITLE).pk, self.installed_images[1].pk)
+        self.assertEqual(block.get_default().pk, self.builtin_images[1].pk)
+        self.assertEqual(get_builtin_image(ILLUSTRATION_TITLE).pk, self.builtin_images[1].pk)
 
 
-class InstalledImagesTestCase(ClearSiteRootPathsCacheMixin, WagtailPageTestCase):
+class BuiltinImagesTestCase(ClearSiteRootPathsCacheMixin, WagtailPageTestCase):
     def test_site_image_is_never_a_default_image(self):
         Image.objects.create(title=ILLUSTRATION_TITLE, file=get_test_image_file())
-        self.assertIsNone(get_installed_image(ILLUSTRATION_TITLE))
+        self.assertIsNone(get_builtin_image(ILLUSTRATION_TITLE))
         self.assertIsNone(ImageBlockWithDefault(default_image_title=ILLUSTRATION_TITLE).get_default())
 
-    def test_installed_images_are_imported_only_if_missing(self):
+    def test_builtin_images_are_imported_only_if_missing(self):
         with mock.patch("sites_conformes.core.services.sites.call_command") as call_command_mock:
-            create_installed_images()
+            create_sample_builtin_images()
             create_site(hostname="site-c.localhost", name="Site C")
         call_command_mock.assert_not_called()
 
@@ -584,7 +584,7 @@ class CreateStarterPagesTestCase(ClearSiteRootPathsCacheMixin, WagtailPageTestCa
         default_site = get_default_site()
         default_pages = list(Page.objects.values_list("pk", "title", "slug"))
         default_footer_items = get_menu_items(FooterBottomMenu.objects.get(site=default_site))
-        create_installed_images()
+        create_sample_builtin_images()
         site = create_site(hostname="site-c.localhost", name="Site C").site
 
         call_command("create_starter_pages", site=site.pk, stdout=StringIO())
@@ -609,7 +609,7 @@ class CreateStarterPagesTestCase(ClearSiteRootPathsCacheMixin, WagtailPageTestCa
 class AccessorsSiteParameterTestCase(ClearSiteRootPathsCacheMixin, WagtailPageTestCase):
     def test_pages_and_menus_are_looked_up_in_the_given_site(self):
         default_page = get_or_create_content_page("actualites", title="Actualités", body=[])
-        create_installed_images()
+        create_sample_builtin_images()
         site = create_site(hostname="site-c.localhost", name="Site C").site
 
         page = get_or_create_content_page("actualites", title="Actualités C", body=[], site=site)
