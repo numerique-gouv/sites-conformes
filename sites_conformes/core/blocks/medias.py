@@ -6,7 +6,7 @@ from wagtail.images.blocks import ImageBlock
 from sites_conformes.core.constants import (
     MEDIA_WIDTH_CHOICES,
 )
-from sites_conformes.core.utils import get_installed_image
+from sites_conformes.core.utils import get_builtin_image
 
 ## Image
 
@@ -38,7 +38,7 @@ class ImageBlockWithDefault(CustomImageBlock):
 
     def get_default(self):
         if self._default_image_title:
-            image = get_installed_image(self._default_image_title)
+            image = get_builtin_image(self._default_image_title)
             if image:
                 # ImageBlock represents its value as an Image instance with
                 # contextual_alt_text and decorative attached, not as a dict.

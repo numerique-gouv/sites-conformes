@@ -39,11 +39,11 @@ from wagtail.models import (
 )
 
 from sites_conformes.core.constants import (
+    BUILTIN_IMAGE_COLLECTIONS,
     DEFAULT_ILLUSTRATIONS_COLLECTION,
     DEFAULT_ILLUSTRATIONS_DIR,
     DSFR_PICTOGRAMS_COLLECTION,
     DSFR_PICTOGRAMS_DIR,
-    INSTALLED_IMAGE_COLLECTIONS,
 )
 from sites_conformes.core.models import CmsDsfrConfig
 from sites_conformes.core.multisite_isolation import is_multisite_isolation_active
@@ -172,7 +172,7 @@ def create_site(
 
     with transaction.atomic():
         locales = get_locales(language_codes)
-        warnings = import_installed_images(stdout)
+        warnings = import_builtin_images(stdout)
 
         site = Site.objects.filter(hostname=hostname, port=port).first()
         created = site is None
@@ -290,7 +290,7 @@ def get_or_create_site_collection(name: str) -> Collection:
     return root_collection.get_children().filter(name=name).first() or root_collection.add_child(name=name)
 
 
-def import_installed_images(stdout=None) -> list:
+def import_builtin_images(stdout=None) -> list:
     """
     Imports the DSFR pictograms and the default illustrations, only if their collections
     don't exist yet: these images are shared by all the sites, so a new site must not
@@ -357,17 +357,17 @@ def get_or_create_site_groups(site: Site, collection: Collection, name: str) -> 
 
         groups[role] = group
 
-    grant_installed_images(groups.values())
+    allow_choosing_builtin_images(groups.values())
     return groups
 
 
-def grant_installed_images(groups) -> None:
+def allow_choosing_builtin_images(groups) -> None:
     """
-    Lets the groups choose the images imported at installation, without modifying or
+    Lets the groups choose the images provided with Sites Conformes, without modifying or
     deleting them: only a superadmin can.
     """
     choose_image = get_permission("wagtailimages.choose_image")
-    for collection in Collection.objects.filter(depth=2, name__in=INSTALLED_IMAGE_COLLECTIONS):
+    for collection in Collection.objects.filter(depth=2, name__in=BUILTIN_IMAGE_COLLECTIONS):
         for group in groups:
             GroupCollectionPermission.objects.get_or_create(
                 group=group, collection=collection, permission=choose_image

@@ -71,13 +71,13 @@ just create-site --hostname site-c.example.org --name "Site C" --locales fr,en
 `just create-site` lance `python manage.py create_site` avec les mêmes options.
 Sur Scalingo, voir {ref}`scalingo-plusieurs-sites`.
 
-| Option | Rôle |
-| --- | --- |
-| `--hostname` | Nom de domaine du site, sans protocole ni port. Obligatoire. |
-| `--name` | Nom du site, repris par ses groupes, sa collection et son workflow. Obligatoire. |
-| `--port` | Port du site. Par défaut : `HOST_PORT`, ou 80. |
-| `--locales` | Langues du site, séparées par des virgules. La première est celle de la page d’accueil. Par défaut : la langue par défaut de l’instance. |
-| `--with-starter-pages` | Crée aussi les pages « Mentions légales », « Déclaration d’accessibilité » et « Contact », avec leurs liens dans les menus. |
+| Option | Rôle | Défaut | Niveau |
+| --- | --- | --- | --- |
+| `--hostname` | Nom de domaine du site, sans protocole ni port. | *(aucun)* | 🔴 obligatoire |
+| `--name` | Nom du site, repris par ses groupes, sa collection et son workflow. | *(aucun)* | 🔴 obligatoire |
+| `--port` | Port du site. | `HOST_PORT`, ou 80 | ⚪ optionnel |
+| `--locales` | Langues du site, séparées par des virgules. La première est celle de la page d’accueil. | Langue par défaut de l’instance | ⚪ optionnel |
+| `--with-starter-pages` | Crée aussi les pages « Mentions légales », « Déclaration d’accessibilité » et « Contact », avec leurs liens dans les menus. | Désactivé | ⚪ optionnel |
 
 La commande crée :
 
@@ -133,7 +133,7 @@ comptes permettrait de modifier tous les comptes de l’instance, y compris
 ceux des superadministrateurs. Seul un superadministrateur ajoute une
 personne aux groupes d’un site.
 
-### Images installées
+### Images fournies avec Sites Conformes
 
 Les pictogrammes du DSFR et les illustrations par défaut des blocs sont
 partagés par tous les sites : les groupes de chaque site peuvent les choisir,
