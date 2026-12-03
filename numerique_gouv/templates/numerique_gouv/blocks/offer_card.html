@@ -5,9 +5,11 @@
     <div class="fr-card__content">
       <h3 class="fr-card__title">
         {% if page.external_link %}
-        <a href="{{ page.external_link }}" target="_blank" title="{{ page.title }} - Ouvre une nouvelle fenêtre">{{ page.title }}</a>
+          <a href="{{ page.external_link }}"
+             target="_blank"
+             title="{{ page.title }} - Ouvre une nouvelle fenêtre">{{ page.title }}</a>
         {% else %}
-        <a href="{{ page.get_absolute_url }}">{{ page.title }}</a>
+          <a href="{{ page.get_absolute_url }}">{{ page.title }}</a>
         {% endif %}
       </h3>
       <p class="fr-card__desc">{{ page.card_text }}</p>
@@ -19,9 +21,9 @@
     </div>
     <ul class="fr-badges-group">
       {% for organization in page.organizations.all %}
-      <li>
-        <p class="fr-badge fr-badge--{{ organization.color }} fr-my-5v">{{ organization.name }}</p>
-      </li>
+        <li>
+          <p class="fr-badge fr-badge--{{ organization.color }} fr-my-5v">{{ organization.name }}</p>
+        </li>
       {% endfor %}
     </ul>
   </div>

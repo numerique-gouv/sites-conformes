@@ -99,7 +99,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "widget_tweaks",
     "dsfr",
-    "numerique_gouv.overrides",
     "sites_conformes",
     "sites_conformes.customimages",
     "sites_conformes.core",
@@ -531,6 +530,23 @@ if len(trusted_origins):
 DSFR_USE_INTEGRITY_CHECKSUMS = True if os.getenv("DSFR_USE_INTEGRITY_CHECKSUMS") in ["1", "True"] else False
 
 SF_DISABLE_TUTORIALS = True if os.getenv("SF_DISABLE_TUTORIALS") in ["1", "True"] else False
+
+# Sentry config
+if sentry_dsn := os.getenv("SENTRY_DSN"):
+    import sentry_sdk  # noqa: E402
+
+    # Share of requests traced for performance monitoring; tracing is
+    # disabled while unset.
+    traces_sample_rate = os.getenv("SENTRY_TRACES_SAMPLE_RATE")
+    sentry_sdk.init(
+        dsn=sentry_dsn,
+        send_default_pii=getenv_bool("SENTRY_SEND_DEFAULT_PII", False),
+        environment=os.getenv("SENTRY_ENVIRONMENT", "production"),
+        traces_sample_rate=float(traces_sample_rate) if traces_sample_rate else None,
+    )
+
+SENTRY_USE_DEBUG_URL = getenv_bool("SENTRY_USE_DEBUG_URL", False)
+
 
 # Site-specific content models
 

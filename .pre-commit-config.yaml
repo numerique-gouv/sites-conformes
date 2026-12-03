@@ -2,7 +2,7 @@
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.5
+    rev: v0.17.6
     hooks:
       - id: ruff
         args: [ --fix, --exit-non-zero-on-fix ]
@@ -12,6 +12,11 @@ repos:
     - id: black
   - repo: https://github.com/astral-sh/uv-pre-commit
     # uv version.
-    rev: 0.13.9
+    rev: 0.13.10
     hooks:
       - id: uv-lock
+  - repo: https://github.com/djlint/djLint
+    rev: v1.54.0
+    hooks:
+      - id: djlint-reformat-django
+      - id: djlint-django

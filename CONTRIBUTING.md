@@ -115,8 +115,8 @@ Le projet utilise [django-dotenv](https://github.com/jpadilla/django-dotenv) pou
 
 Typiquement :
 
-* configuration locale spécifique à chaque intervenant·e sur le projet, e.g paramètres de connexion à la base de données ;
-* configuration de production.
+- configuration locale spécifique à chaque intervenant·e sur le projet, e.g paramètres de connexion à la base de données ;
+- configuration de production.
 
 Pour surcharger la configuration locale de développement, il est nécessaire de créer un fichier `.env` à la racine du projet Django.
 Cf. [le fichier .env.example](./src/.env.example) pour l’exemple.
@@ -155,6 +155,7 @@ compiler manuellement.
 
 ## Linter de code / Code Style
 
+Nous utilisons `ruff` et `black` pour le code Python, et `djlint` pour les templates Django, afin d’assurer un formatage cohérent sur l’ensemble du projet.
 Nous utilisons `ruff` et `black` pour assurer un formatage cohérent du code sur l’ensemble du projet.
 
 Pour vérifier son code, on peut intégrer le linter adapté à son IDE et ou lancer la commande suivante :

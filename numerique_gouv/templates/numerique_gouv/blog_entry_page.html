@@ -8,16 +8,14 @@
   {% with organizations=page.organizations.all %}
     <div class="fr-container fr-mt-6w">
       <div class="fr-grid-row fr-grid-row--gutters">
-        <div class="fr-col-12">
-          {% include "sites_conformes_core/blocks/breadcrumbs.html" %}
-        </div>
+        <div class="fr-col-12">{% include "sites_conformes_core/blocks/breadcrumbs.html" %}</div>
       </div>
       <div class="fr-grid-row fr-grid-row--center fr-mb-3w">
         <div class="fr-col fr-col-md-8">
           <div>
             {% if page.header_image %}
               {% image page.header_image width-450 as header_image %}
-              <img class="ng-image-max-100" src="{{ header_image.full_url }}" alt=""/>
+              <img class="ng-image-max-100" src="{{ header_image.full_url }}" alt="" />
             {% endif %}
           </div>
           {% if not page.header_with_title %}
@@ -64,14 +62,14 @@
                 </li>
               {% endif %}
             </ul>
-         {% endif %}
+          {% endif %}
         </div>
         {% include "sites_conformes_core/blocks/blocks_stream.html" with stream=page.body %}
-        </div>
-      {% endwith %}
+      </div>
+  {% endwith %}
 
-      {% if settings.sites_conformes_core.CmsDsfrConfig.show_share_links and settings.sites_conformes_core.CmsDsfrConfig.share_links_blog_posts %}
-        {% include "sites_conformes_core/blocks/share.html" %}
-      {% endif %}
-    </div>
+  {% if settings.sites_conformes_core.CmsDsfrConfig.show_share_links and settings.sites_conformes_core.CmsDsfrConfig.share_links_blog_posts %}
+    {% include "sites_conformes_core/blocks/share.html" %}
+  {% endif %}
+  </div>
 {% endblock content %}

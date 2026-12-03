@@ -1,5 +1,3 @@
-import unittest
-
 from django.contrib.auth import get_user_model
 from sites_conformes.core.models import CmsDsfrConfig
 from sites_conformes.forms.models import FormField, FormPage
@@ -36,9 +34,7 @@ class LayoutTestCase(WagtailPageTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, NUMERIQUE_CSS)
 
-    # The Sites Conformes form page overrides extra_css without {{ block.super }}.
-    # Remove this decorator once the Sites Conformes release adding it is installed.
-    @unittest.expectedFailure
+    # Regression: before 4.5.0, the Sites Conformes form page overrode extra_css without {{ block.super }}
     def test_site_stylesheet_is_loaded_on_form_page(self):
         response = self.client.get(self.form_page.url)
         self.assertEqual(response.status_code, 200)

@@ -8,7 +8,8 @@
     {% if not page.header_with_title %}{% endif %}
   </div>
 
-  <div class="fr-py-5w fr-my-5w" style="background: var(--background-alt-blue-ecume) ;">
+  <div class="fr-py-5w fr-my-5w"
+       style="background: var(--background-alt-blue-ecume)">
     <div class="fr-container">
       <div class="fr-grid-row fr-grid-row--gutters">
         <div class="{% if page.organization_title %}fr-col-md-8{% endif %}">
@@ -26,7 +27,7 @@
             {% endif %}
             {% for target_audience in page.target_audiences.all %}
               <li class="fr-mr-1w">
-                  <span class="fr-badge fr-badge--{{ target_audience.color }}">{{ target_audience }}</span>
+                <span class="fr-badge fr-badge--{{ target_audience.color }}">{{ target_audience }}</span>
               </li>
             {% endfor %}
             {% for theme in page.themes.all %}
@@ -36,22 +37,18 @@
             {% endfor %}
             {% for category in page.categories.all %}
               <li class="fr-mr-1w">
-                 <span class="fr-badge fr-badge--{{ category.color }}">{{ category }}</span>
+                <span class="fr-badge fr-badge--{{ category.color }}">{{ category }}</span>
               </li>
             {% endfor %}
           </ul>
 
           {% if page.text_and_cta %}
-            <div class="fr-mt-6w">
-              {{ page.text_and_cta }}
-            </div>
+            <div class="fr-mt-6w">{{ page.text_and_cta }}</div>
           {% endif %}
         </div>
 
         {% if page.organization_title %}
-          <div class="fr-col-md-4">
-            {% include "numerique_gouv/blocks/offers_organization.html" with page=page %}
-          </div>
+          <div class="fr-col-md-4">{% include "numerique_gouv/blocks/offers_organization.html" with page=page %}</div>
         {% endif %}
       </div>
     </div>
@@ -67,4 +64,3 @@
     {% endfor %}
   </div>
 {% endblock content %}
-

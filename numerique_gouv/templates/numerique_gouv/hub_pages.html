@@ -8,68 +8,68 @@
     {% include "sites_conformes_core/blocks/breadcrumbs.html" %}
     {% if not page.header_with_title %}<h1>{{ page.title }}</h1>{% endif %}
   </div>
-  
+
   {% include "sites_conformes_core/blocks/messages.html" %}
 
   {% if news %}
-  <div class="fr-container">
-    <h2 class="fr-h2">{{ _('News') }}</h2>
-    <div class="fr-grid-row fr-grid-row--gutters">
-      {% for subpage in news %}
-      <div class="fr-col-12 fr-col-md-4">
-        {% include "numerique_gouv/blocks/card_vertical.html" with page=subpage %}
+    <div class="fr-container">
+      <h2 class="fr-h2">{{ _("News") }}</h2>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        {% for subpage in news %}
+          <div class="fr-col-12 fr-col-md-4">
+            {% include "numerique_gouv/blocks/card_vertical.html" with page=subpage %}
+          </div>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mt-4w">
-      <div class="fr-col-4 ng-text-center">
-        {% if news|length == 3 %}
-        <a href="/actualites/?{{ page.content_source }}={{ page.get_content_source_slug }}" class="fr-btn">{{ _("See more news") }}</a>
-        {% else %}
-        <a href="/actualites/" class="fr-btn">{{ _("See all news") }}</a>
-        {% endif %}
+      <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mt-4w">
+        <div class="fr-col-4 ng-text-center">
+          {% if news|length == 3 %}
+            <a href="/actualites/?{{ page.content_source }}={{ page.get_content_source_slug }}"
+               class="fr-btn">{{ _("See more news") }}</a>
+          {% else %}
+            <a href="/actualites/" class="fr-btn">{{ _("See all news") }}</a>
+          {% endif %}
+        </div>
       </div>
     </div>
-  </div>
   {% endif %}
 
   {% if offers %}
-  <div class="fr-container fr-my-6w">
-    <h2 class="fr-h2">{{ _('Offers') }}</h2>
-    <div class="fr-grid-row fr-grid-row--gutters">
-      {% for subpage in offers %}
-      <div class="fr-col-12 fr-col-md-4">
-        {% include "numerique_gouv/blocks/offer_card.html" with page=subpage %}
+    <div class="fr-container fr-my-6w">
+      <h2 class="fr-h2">{{ _("Offers") }}</h2>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        {% for subpage in offers %}
+          <div class="fr-col-12 fr-col-md-4">
+            {% include "numerique_gouv/blocks/offer_card.html" with page=subpage %}
+          </div>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mt-4w">
-      <div class="fr-col-4 ng-text-center">
-        <a href="/offre-accompagnement/" class="fr-btn">{{ _("See all offers") }}</a>
+      <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mt-4w">
+        <div class="fr-col-4 ng-text-center">
+          <a href="/offre-accompagnement/" class="fr-btn">{{ _("See all offers") }}</a>
+        </div>
       </div>
     </div>
-  </div>
   {% endif %}
 
   {% if products %}
-  <div class="fr-container fr-my-6w">
-    <h2 class="fr-h2">{{ _('Products') }}</h2>
-    <div class="fr-grid-row fr-grid-row--gutters">
-      {% for subpage in products %}
-      <div class="fr-col-12 fr-col-md-4">
-        {% include "numerique_gouv/blocks/product_card.html" with page=subpage %}
+    <div class="fr-container fr-my-6w">
+      <h2 class="fr-h2">{{ _("Products") }}</h2>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        {% for subpage in products %}
+          <div class="fr-col-12 fr-col-md-4">
+            {% include "numerique_gouv/blocks/product_card.html" with page=subpage %}
+          </div>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mt-4w">
-      <div class="fr-col-4 ng-text-center">
-        <a href="/services-numeriques/" class="fr-btn">{{ _("See all services") }}</a>
+      <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mt-4w">
+        <div class="fr-col-4 ng-text-center">
+          <a href="/services-numeriques/" class="fr-btn">{{ _("See all services") }}</a>
+        </div>
       </div>
     </div>
-  </div>
   {% endif %}
 
   {% include "sites_conformes_core/blocks/blocks_stream.html" with stream=page.body %}
 
-  {% endblock content %}
-
+{% endblock content %}

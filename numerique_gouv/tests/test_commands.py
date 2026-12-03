@@ -1,6 +1,8 @@
 from io import StringIO
 
 from django.core.management import call_command
+from sites_conformes.core.constants import EXAMPLE_IMAGE_ERROR_PATH, EXAMPLE_IMAGE_ERROR_TITLE
+from sites_conformes.core.management.commands.create_demo_pages import Command as CreateDemoPagesCommand
 from sites_conformes.core.models import CmsDsfrConfig
 from wagtail.images import get_image_model
 from wagtail.models import Page
@@ -14,7 +16,6 @@ from numerique_gouv.models import (
     PageTag,
     ProductsEntryPage,
 )
-from numerique_gouv.overrides.management.commands.create_demo_pages import Command as CreateDemoPagesCommand
 
 
 class CreateE2EPagesTestCase(WagtailPageTestCase):
@@ -74,9 +75,8 @@ class CreateE2EPagesTestCase(WagtailPageTestCase):
 
 class CreateDemoPagesTestCase(WagtailPageTestCase):
     def test_imports_images_from_the_installed_package(self):
-        # Regression: upstream resolved image paths from BASE_DIR, which fails with sites_conformes as a package
-        image = CreateDemoPagesCommand().get_or_import_image(
-            "sites_conformes/static/artwork/technical-error.svg", "Technical Error"
-        )
+        # Regression: before 4.5.0, upstream resolved image paths from BASE_DIR, which failed with
+        # sites_conformes installed as a package
+        image = CreateDemoPagesCommand().get_or_import_image(EXAMPLE_IMAGE_ERROR_PATH, EXAMPLE_IMAGE_ERROR_TITLE)
 
-        self.assertTrue(get_image_model().objects.filter(pk=image.pk, title="Technical Error").exists())
+        self.assertTrue(get_image_model().objects.filter(pk=image.pk, title=EXAMPLE_IMAGE_ERROR_TITLE).exists())

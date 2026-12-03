@@ -1,18 +1,14 @@
 {% load dsfr_tags wagtailcore_tags wagtailimages_tags %}
 <div class="fr-container--fluid fr-my-4w">
-    <div class="fr-grid-row fr-grid-row--gutters">
-        <div class="fr-col-12 fr-col-md-8">
-            {% include_block value.main_card %}
-        </div>
-        <div class="fr-col-12 fr-col-md-4" style="display: flex; align-items: stretch">
-            <div class="fr-grid-row fr-grid-row--gutters">
-                <div class="fr-col-12">
-                     {% include_block value.secondary_card %}
-                </div>
-                <div class="fr-col-12">
-                    {% include_block value.tertiary_card %}
-                </div>
-            </div>
-        </div>
+  <div class="fr-grid-row fr-grid-row--gutters">
+    <div class="fr-col-12 fr-col-md-8">{% include_block value.main_card %}</div>
+    <div class="fr-col-12 fr-col-md-4"
+         style="display: flex;
+                align-items: stretch">
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12">{% include_block value.secondary_card %}</div>
+        <div class="fr-col-12">{% include_block value.tertiary_card %}</div>
+      </div>
     </div>
+  </div>
 </div>

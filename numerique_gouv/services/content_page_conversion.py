@@ -4,7 +4,7 @@ Convert the legacy ContentPage pages into numerique_gouv.NumeriquePage pages.
 numerique.gouv.fr swaps the sites_conformes ContentPage for NumeriquePage (SF_CONTENTPAGE_MODEL), so the
 ContentPage model has no manager and its migrations do not touch the database anymore. A few legacy pages
 (legal notice, accessibility statement…) still live in the old table, renamed into
-sites_conformes_core_contentpage by migrate_from_sites_faciles. Both tables share the same columns, so the
+sites_conformes_core_contentpage by migrate_to_packaged_version. Both tables share the same columns, so the
 conversion keeps the page ids, URLs, revisions and history: only the type-specific rows and the content type
 references change.
 

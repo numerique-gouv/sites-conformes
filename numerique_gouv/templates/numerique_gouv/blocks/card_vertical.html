@@ -8,45 +8,45 @@
       </h3>
       <div class="fr-card__desc">
         {% with page.body|first as first_block %}
-          {% if first_block.block_type == 'highlight' or first_block.block_type == 'callout' %}
+          {% if first_block.block_type == "highlight" or first_block.block_type == "callout" %}
             {{ first_block.value.text|striptags|safe|truncatechars:200 }}
           {% else %}
             {{ first_block.value|striptags|safe|truncatechars:200 }}
           {% endif %}
         {% endwith %}
       </div>
-        <div class="fr-card__start">
-          {% if page.major_areas.all or page.dinum_tags.all %}
-            <ul class="fr-badges-group">
-              {% for major_areas in page.major_areas.all %}
-                <li>
-                  <p class="fr-badge fr-badge--{{ major_areas.color }}">{{ major_areas.name }}</p>
-                </li>
-              {% endfor %}
-              {% for dinum_tags in page.dinum_tags.all %}
-                <li>
-                  <p class="fr-badge fr-badge--{{ dinum_tags.color }}">{{ dinum_tags.name }}</p>
-                </li>
-              {% endfor %}
-            </ul>
-          {% endif %}
+      <div class="fr-card__start">
+        {% if page.major_areas.all or page.dinum_tags.all %}
+          <ul class="fr-badges-group">
+            {% for major_areas in page.major_areas.all %}
+              <li>
+                <p class="fr-badge fr-badge--{{ major_areas.color }}">{{ major_areas.name }}</p>
+              </li>
+            {% endfor %}
+            {% for dinum_tags in page.dinum_tags.all %}
+              <li>
+                <p class="fr-badge fr-badge--{{ dinum_tags.color }}">{{ dinum_tags.name }}</p>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
 
-          {% if page|is_numerique_blog_entry_page %}
-            <p class="fr-card__detail">Publié le {{ page.date |date:'l j F Y' }}</p>
-          {% elif page.event_date_start.date %}
-            <p class="fr-card__detail">
-              {% if page.event_date_start.date == page.event_date_end.date %}
-                {{ page.event_date_start.date }}
-              {% elif page.event_date_start.year == page.event_date_end.year and page.event_date_start.month == page.event_date_end.month %}
-                {{ page.event_date_start.day }} – {{ page.event_date_end.date }}
-              {% elif page.event_date_start.year == page.event_date_end.year %}
-                {{ page.event_date_start|date:"j F" }} – {{ page.event_date_end|date:"j F Y" }}
-              {% else %}
-                {{ page.event_date_start.date }} – {{ page.event_date_end.date }}
-              {% endif %}
-            </p>
-          {% endif %}
-        </div>
+        {% if page|is_numerique_blog_entry_page %}
+          <p class="fr-card__detail">Publié le {{ page.date |date:'l j F Y' }}</p>
+        {% elif page.event_date_start.date %}
+          <p class="fr-card__detail">
+            {% if page.event_date_start.date == page.event_date_end.date %}
+              {{ page.event_date_start.date }}
+            {% elif page.event_date_start.year == page.event_date_end.year and page.event_date_start.month == page.event_date_end.month %}
+              {{ page.event_date_start.day }} – {{ page.event_date_end.date }}
+            {% elif page.event_date_start.year == page.event_date_end.year %}
+              {{ page.event_date_start|date:"j F" }} – {{ page.event_date_end|date:"j F Y" }}
+            {% else %}
+              {{ page.event_date_start.date }} – {{ page.event_date_end.date }}
+            {% endif %}
+          </p>
+        {% endif %}
+      </div>
     </div>
   </div>
   {% if page.header_image %}
@@ -56,7 +56,7 @@
              src="{{ page.header_image.file.url }}"
              alt="">
       </div>
-      {%  if page.page_tags.all %}
+      {% if page.page_tags.all %}
         <ul class="fr-badges-group">
           {% for page_tag in page.page_tags.all %}
             <li>
