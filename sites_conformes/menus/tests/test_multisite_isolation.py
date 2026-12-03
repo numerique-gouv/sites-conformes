@@ -6,7 +6,8 @@ from django.test import override_settings
 from django.urls import reverse
 
 from sites_conformes.core.multisite_isolation import check_groups_without_site
-from sites_conformes.core.services.demo_sites import EDITORS, MODERATORS, get_permission, get_site_group
+from sites_conformes.core.services.demo_sites import get_site_group
+from sites_conformes.core.services.sites import EDITORS, MODERATORS, get_permission
 from sites_conformes.core.tests.base import MonositeTestCase, MultisiteTestCase
 from sites_conformes.menus.models import FooterBottomMenu, MainMenu, TopMenu
 

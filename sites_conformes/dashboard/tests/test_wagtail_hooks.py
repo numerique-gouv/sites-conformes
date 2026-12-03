@@ -3,7 +3,7 @@ from django.contrib.auth.models import Group
 from django.test import RequestFactory, override_settings
 from django.utils import translation
 
-from sites_conformes.core.services.demo_sites import get_permission
+from sites_conformes.core.services.sites import get_permission
 from sites_conformes.core.tests.base import MonositeTestCase, MultisiteTestCase
 from sites_conformes.dashboard.wagtail_hooks import register_site_menu_item
 

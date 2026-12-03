@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.urls import reverse
 
-from sites_conformes.core.services.demo_sites import get_permission
+from sites_conformes.core.services.sites import get_permission
 from sites_conformes.core.tests.base import MonositeTestCase, MultisiteTestCase
 from sites_conformes.dashboard.views import get_shortcuts_site
 

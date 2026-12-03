@@ -14,7 +14,7 @@ from sites_conformes.core.multisite_isolation import (
     get_pages_in_scope_filter,
     is_page_in_scope,
 )
-from sites_conformes.core.services.demo_sites import get_permission
+from sites_conformes.core.services.sites import get_permission
 from sites_conformes.core.tests.base import MonositeTestCase, MultisiteTestCase
 from sites_conformes.core.wagtail_hooks import restrict_page_chooser_to_user_sites
 
