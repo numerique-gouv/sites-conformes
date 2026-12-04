@@ -46,7 +46,32 @@ du dépôt fournit un modèle complet et commenté.
 | `ALLOWED_HOSTS` | Domaines autorisés à servir le site, séparés par des virgules. | `127.0.0.1,.localhost` | 🔴 |
 | `DATABASE_URL` | Adresse de connexion à la base PostgreSQL. Rempli automatiquement sur Scalingo. | *(aucun, obligatoire)* | 🔴 |
 | `AUTH_PASSWORD_MINIMUM_LENGTH` | Longueur minimale des mots de passe des comptes. | `15` | ⚪ |
+| `SECURE_HSTS_SECONDS` | Durée (en secondes) pendant laquelle les navigateurs refusent de joindre le site en HTTP (en-tête `Strict-Transport-Security`). `0` n’envoie pas l’en-tête. Voir [HSTS](hsts) ci-dessous. | `0` | 🟠 |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS` | Étend HSTS à tous les sous-domaines du site. | `False` | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
+
+(hsts)=
+
+### HSTS
+
+L’en-tête `Strict-Transport-Security` (HSTS) demande aux navigateurs de toujours
+joindre le site en HTTPS, même si un lien ou une personne utilise `http://`.
+
+- **Sur Scalingo**, l’en-tête peut déjà être ajouté par la plateforme lorsque le
+  HTTPS est forcé. Vérifiez avec `curl -sI https://mon-domaine.gouv.fr` : si
+  `strict-transport-security` est présent, laissez `SECURE_HSTS_SECONDS` à `0`.
+- **Sur les autres hébergements**, commencez par une durée courte
+  (`SECURE_HSTS_SECONDS=3600`), vérifiez que tout le site fonctionne en HTTPS,
+  puis passez à un an (`31536000`).
+
+L’en-tête n’est envoyé que sur les requêtes que l’application reconnaît comme
+HTTPS : derrière un proxy, `USE_X_FORWARDED_PROTO` doit être activé.
+
+:::{warning}
+Un navigateur qui a reçu cet en-tête refuse le HTTP pendant toute la durée
+indiquée : en cas de panne du certificat, le site est inaccessible. N’activez
+`SECURE_HSTS_INCLUDE_SUBDOMAINS` que si **tous** les sous-domaines sont en HTTPS.
+:::
 
 ## Domaine et URL
 
