@@ -9,9 +9,6 @@ host_url := env("HOST_URL", "localhost")
 host_port := env("HOST_PORT", "8000")
 script_name := env("FORCE_SCRIPT_NAME", "")
 
-# Other variables
-repo_url := `git remote get-url origin`
-
 #### Default recipe
 
 # List all recipes
@@ -187,7 +184,7 @@ e2e-setup:
 [group('Tests')]
 e2e-ci-report run_id:
     rm /tmp/pw-report -rf
-    gh run download {{run_id}} -R {{repo_url}} -n playwright-report-compare -D /tmp/pw-report
+    gh run download {{run_id}} -R "$(git remote get-url origin)" -n playwright-report-compare -D /tmp/pw-report
     npx playwright show-report /tmp/pw-report
 
 #### Internationalization-related recipes
