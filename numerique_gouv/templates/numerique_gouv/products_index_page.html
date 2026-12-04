@@ -29,7 +29,7 @@
         {% if citizens_subpages|length > 6 %}
           <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
             <button type="button"
-                    id="voir-plus-citizens"
+                    id="see-more-citizens"
                     class="fr-btn"
                     aria-controls="citizens-section"
                     aria-expanded="false">{{ _("See more services") }}</button>
@@ -52,7 +52,7 @@
       {% if companies_subpages|length > 6 %}
         <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
           <button type="button"
-                  id="voir-plus-companies"
+                  id="see-more-companies"
                   class="fr-btn"
                   aria-controls="companies-section"
                   aria-expanded="false">{{ _("See more services") }}</button>
@@ -77,7 +77,7 @@
         {% if agents_publics_subpages|length > 6 %}
           <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
             <button type="button"
-                    id="voir-plus-agents"
+                    id="see-more-agents"
                     class="fr-btn"
                     aria-controls="agents-section"
                     aria-expanded="false">{{ _("See more services") }}</button>
@@ -108,5 +108,5 @@
 {% endblock content %}
 
 {% block extra_js %}
-  <script src="{% static 'js/voir_plus.js' %}"></script>
+  <script src="{% static 'js/see_more.js' %}"></script>
 {% endblock extra_js %}

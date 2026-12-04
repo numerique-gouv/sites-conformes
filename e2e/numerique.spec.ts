@@ -82,7 +82,7 @@ test.describe("Offers", () => {
   test("the “See more” button reveals the hidden expertises", async ({ page }) => {
     await page.goto("/offre-accompagnement/")
     const expertises = page.locator(".expertise-subpage")
-    const button = page.locator("#voir-plus-expertises")
+    const button = page.locator("#see-more-expertises")
 
     await expect(expertises).toHaveCount(8)
     await expect(expertises.locator("visible=true")).toHaveCount(6)

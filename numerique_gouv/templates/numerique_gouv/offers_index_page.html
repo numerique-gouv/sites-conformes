@@ -264,7 +264,7 @@
       {% if expertise_subpages|length > 6 %}
         <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
           <button type="button"
-                  id="voir-plus-expertises"
+                  id="see-more-expertises"
                   class="fr-btn"
                   aria-controls="expertises-section"
                   aria-expanded="false">{{ _("See more expertises") }}</button>
@@ -288,7 +288,7 @@
       {% if document_subpages|length > 6 %}
         <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
           <button type="button"
-                  id="voir-plus-documents"
+                  id="see-more-documents"
                   class="fr-btn"
                   aria-controls="documents-section"
                   aria-expanded="false">{{ _("See more document") }}</button>
@@ -313,7 +313,7 @@
       {% if financement_subpages|length > 6 %}
         <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
           <button type="button"
-                  id="voir-plus-financements"
+                  id="see-more-financements"
                   class="fr-btn"
                   aria-controls="financements-section"
                   aria-expanded="false">{{ _("See more offers") }}</button>
@@ -335,7 +335,7 @@
       {% if tools_subpages|length > 6 %}
         <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
           <button type="button"
-                  id="voir-plus-outils"
+                  id="see-more-outils"
                   class="fr-btn"
                   aria-controls="tools-section"
                   aria-expanded="false">{{ _("See more tools") }}</button>
@@ -360,7 +360,7 @@
       {% if pilotage_subpages|length > 6 %}
         <div class="fr-grid-row fr-grid-row--center fr-mt-3w">
           <button type="button"
-                  id="voir-plus-pilotages"
+                  id="see-more-pilotages"
                   class="fr-btn"
                   aria-controls="pilotages-section"
                   aria-expanded="false">{{ _("See more tools") }}</button>
@@ -371,5 +371,5 @@
 {% endblock content %}
 
 {% block extra_js %}
-  <script src="{% static 'js/voir_plus.js' %}"></script>
+  <script src="{% static 'js/see_more.js' %}"></script>
 {% endblock extra_js %}

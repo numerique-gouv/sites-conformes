@@ -77,13 +77,6 @@ upgrade:
     {{docker_cmd}} uv lock --upgrade
     {{docker_cmd}} {{uv_run}} prek update --cooldown-days 7
     {{docker_cmd}} npm update
-    just sync-tarteaucitron
-
-# Re-vendor the TarteAuCitron JS library from the installed npm package
-[group('Installation')]
-sync-tarteaucitron:
-    {{docker_cmd}} npm ci
-    cd scripts && bash sync_tarteaucitron.sh
 
 #### Django-related recipes
 

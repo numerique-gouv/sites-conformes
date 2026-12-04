@@ -257,13 +257,3 @@ just descend-prod-to-staging --medias-only
 - La version de la prod est lue dans sa dernière sauvegarde : après une mise à jour de PostgreSQL sur la prod, il faut créer une nouvelle sauvegarde (le script indique la commande) ou attendre la suivante.
 
 ⚠️ Toutes les tables de la base de staging sont supprimées avant la restauration. Le script demande de taper le nom de l’app de staging pour confirmer, refuse de tourner si `PROD_APP` et `STAGING_APP` sont identiques ou si les deux apps partagent le même emplacement S3, et arrête les conteneurs web de la staging pendant la restauration.
-
-## Mise à jour de TarteAuCitron
-
-La bibliothèque [TarteAuCitron](https://tarteaucitron.io/) est embarquée dans `static/lib/tarteaucitronjs/`. Pour la resynchroniser avec la version du paquet npm (définie dans `package-lock.json`) :
-
-```sh
-just sync-tarteaucitron
-```
-
-Cette recette est aussi lancée par `just upgrade`.

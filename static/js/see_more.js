@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const setupVoirPlusButton = (buttonId, subpageClass) => {
+  const setupSeeMoreButton = (buttonId, subpageClass) => {
     const button = document.getElementById(buttonId);
     if (button) {
       button.addEventListener('click', () => {
@@ -17,12 +17,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  setupVoirPlusButton('voir-plus-citizens', 'citizen-subpage');
-  setupVoirPlusButton('voir-plus-companies', 'company-subpage');
-  setupVoirPlusButton('voir-plus-agents', 'agent-subpage');
-  setupVoirPlusButton('voir-plus-expertises', 'expertise-subpage');
-  setupVoirPlusButton('voir-plus-documents', 'document-subpage');
-  setupVoirPlusButton('voir-plus-financements', 'financement-subpage');
-  setupVoirPlusButton('voir-plus-outils', 'outil-subpage');
-  setupVoirPlusButton('voir-plus-pilotages', 'pilotage-subpage');
+  setupSeeMoreButton('see-more-citizens', 'citizen-subpage');
+  setupSeeMoreButton('see-more-companies', 'company-subpage');
+  setupSeeMoreButton('see-more-agents', 'agent-subpage');
+  setupSeeMoreButton('see-more-expertises', 'expertise-subpage');
+  setupSeeMoreButton('see-more-documents', 'document-subpage');
+  setupSeeMoreButton('see-more-financements', 'financement-subpage');
+  setupSeeMoreButton('see-more-outils', 'outil-subpage');
+  setupSeeMoreButton('see-more-pilotages', 'pilotage-subpage');
 });
