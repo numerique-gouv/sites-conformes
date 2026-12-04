@@ -1,10 +1,10 @@
-import { execFileSync } from "child_process";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "./fixtures";
 
 // Display options of #597 (images no longer cropped against the editor's will).
-// The pages are created by image_ratios_fixtures.py, with a 2:1 image.
-const SOURCE_RATIO = 2;
+// The pages are the "image_formats" ones of create_demo_pages, whose image has
+// a ratio no option offers, so a crop always shows.
+const SOURCE_RATIO = 2160 / 959;
 const TOLERANCE = 0.02;
 
 const ratios: Record<string, number> = {
@@ -54,33 +54,18 @@ async function expectImageShape(img: Locator, ratio: number) {
 }
 
 async function open(page: Page, slug: string) {
-  const response = await page.goto(`/e2e-image-ratios/${slug}/`);
+  const response = await page.goto(`/menu_page/image_formats/${slug}/`);
   expect(response?.status()).toBe(200);
 }
 
 test.describe("Formats d’image (#597)", () => {
-  test.beforeAll(() => {
-    execFileSync(
-      "uv",
-      [
-        "run",
-        "python",
-        "manage.py",
-        "shell",
-        "-c",
-        "exec(open('e2e/image_ratios_fixtures.py').read())",
-      ],
-      { stdio: "inherit" },
-    );
-  });
-
   test.describe("En-tête image et texte", () => {
     const heroImage = (page: Page) => page.locator(".cmsfr-hero-media img");
 
     test("Les proportions d’origine ne rognent pas l’image", async ({
       page,
     }) => {
-      await open(page, "hero-original");
+      await open(page, "image-hero-original");
       const image = await expectImageShape(heroImage(page), SOURCE_RATIO);
       expectRatio(image.naturalRatio, SOURCE_RATIO, "delivered image ratio");
     });
@@ -89,7 +74,7 @@ test.describe("Formats d’image (#597)", () => {
       test(`Le format ${format} recadre l’image à ce ratio`, async ({
         page,
       }) => {
-        await open(page, `hero-${format}`);
+        await open(page, `image-hero-${format}`);
         await expectImageShape(heroImage(page), ratio);
       });
     }
@@ -104,7 +89,7 @@ test.describe("Formats d’image (#597)", () => {
       }) => {
         await open(
           page,
-          size === "original" ? "hero-original" : `hero-size-${size}`,
+          size === "original" ? "image-hero-original" : `image-hero-size-${size}`,
         );
         const media = page.locator(".cmsfr-hero-media");
         const widths = await media.evaluate((el) => [
@@ -123,7 +108,7 @@ test.describe("Formats d’image (#597)", () => {
     test("Le format standard garde une hauteur minimale de 650 px", async ({
       page,
     }) => {
-      await open(page, "background-standard");
+      await open(page, "image-background-standard");
       expect((await hero(page).boundingBox())!.height).toBeGreaterThanOrEqual(
         650,
       );
@@ -133,14 +118,14 @@ test.describe("Formats d’image (#597)", () => {
       test(`Le format ${format} donne ce ratio à la bannière`, async ({
         page,
       }) => {
-        await open(page, `background-${format}`);
+        await open(page, `image-background-${format}`);
         const box = (await hero(page).boundingBox())!;
         expectRatio(box.width / box.height, ratios[format], "banner ratio");
       });
     }
 
     test("L’image de fond n’est pas rognée côté serveur", async ({ page }) => {
-      await open(page, "background-16x9");
+      await open(page, "image-background-16x9");
       const naturalRatio = await hero(page).evaluate(async (el) => {
         const url =
           getComputedStyle(el).backgroundImage.match(/url\("?([^")]+)"?\)/)![1];
@@ -162,7 +147,7 @@ test.describe("Formats d’image (#597)", () => {
     test("Les proportions d’origine ne rognent pas l’image, quelle que soit la largeur", async ({
       page,
     }) => {
-      await open(page, "centered-images");
+      await open(page, "image-centered");
       const widths = [];
       for (const width of ["sm", "md", "lg"]) {
         const image = await expectImageShape(
@@ -179,7 +164,7 @@ test.describe("Formats d’image (#597)", () => {
     test("La taille réelle affiche l’image à sa taille en pixels", async ({
       page,
     }) => {
-      await open(page, "centered-images");
+      await open(page, "image-centered");
       const image = await expectImageShape(
         centeredImage(page, "natural"),
         SOURCE_RATIO,
@@ -191,7 +176,7 @@ test.describe("Formats d’image (#597)", () => {
       test(`Le ratio ${format} recadre l’image à ce ratio`, async ({
         page,
       }) => {
-        await open(page, "centered-images");
+        await open(page, "image-centered");
         await expectImageShape(
           centeredImage(page, `fr-ratio-${format}`),
           ratio,

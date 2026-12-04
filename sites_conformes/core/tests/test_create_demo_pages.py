@@ -124,6 +124,18 @@ class CreateDemoPagesCommandTestCase(WagtailPageTestCase):
         self.assertEqual(block_types, expected)
 
     # ------------------------------------------------------------------
+    # image_formats sub-pages
+    # ------------------------------------------------------------------
+
+    def test_image_formats_pages_are_renderable(self):
+        pages = ContentPage.objects.get(slug="image_formats").get_children().specific()
+        # 8 formats + 2 sizes + 3 backgrounds + the centered images
+        self.assertEqual(len(pages), 14)
+        for page in pages:
+            with self.subTest(page.slug):
+                self.assertPageIsRenderable(page)
+
+    # ------------------------------------------------------------------
     # hero_blocks sub-pages
     # ------------------------------------------------------------------
 
