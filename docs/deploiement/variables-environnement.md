@@ -46,7 +46,29 @@ du dépôt fournit un modèle complet et commenté.
 | `ALLOWED_HOSTS` | Domaines autorisés à servir le site, séparés par des virgules. | `127.0.0.1,.localhost` | 🔴 |
 | `DATABASE_URL` | Adresse de connexion à la base PostgreSQL. Rempli automatiquement sur Scalingo. | *(aucun, obligatoire)* | 🔴 |
 | `AUTH_PASSWORD_MINIMUM_LENGTH` | Longueur minimale des mots de passe des comptes. | `15` | ⚪ |
+| `SF_API_EXPOSE_FILES` | Expose les images et les documents dans l’API publique. Voir [API publique](api-publique) ci-dessous. | `False` | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
+
+(api-publique)=
+
+### API publique
+
+L’API de contenu (`/api/v2/`) est accessible sans authentification. Par défaut,
+seules les pages publiées y figurent (`/api/v2/pages/`).
+
+Avec `SF_API_EXPOSE_FILES=True`, les points d’accès `/api/v2/images/` et
+`/api/v2/documents/` sont ajoutés. Ils listent les fichiers téléversés, y compris
+ceux qui ne sont utilisés sur aucune page publiée. Activez cette option :
+
+- si un site *headless* ou un autre service lit les images ou les documents
+  par l’API ;
+- sur le site **source** des commandes `migrate_pages` et
+  `export_page_templates`, le temps de les lancer.
+
+:::{warning}
+Ces deux points d’accès étaient toujours actifs auparavant. Si un service les
+utilise, définissez `SF_API_EXPOSE_FILES=True` **avant** la mise à jour.
+:::
 
 ## Domaine et URL
 
