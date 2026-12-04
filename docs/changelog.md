@@ -77,7 +77,8 @@ et l’API garde ses clés `blog_categories` et `event_categories` :
 - `filter(blog_categories=…)` et `BlogEntryPage(blog_categories=…)` ne passent
   plus par ces alias et doivent utiliser `categories`, tout comme les références
   à ces champs dans vos migrations de données ;
-- `CatalogIndexPage.entries_per_page` devient `posts_per_page`, sans alias.
+- `CatalogIndexPage.entries_per_page` devient `posts_per_page` et
+  `CatalogIndexPage.entries` devient `posts`, sans alias.
 
 ## v4.0.0 - Packagification
 
