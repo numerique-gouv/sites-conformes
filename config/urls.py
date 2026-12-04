@@ -1,16 +1,17 @@
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.defaults import page_not_found, server_error
 from django.views.generic.base import RedirectView, TemplateView
 from django.views.i18n import JavaScriptCatalog
+from django.views.static import serve
+from sites_conformes.proconnect import urls as oidc_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 
 from config.api import api_router
-from proconnect import urls as oidc_urls
 
 urlpatterns = [
     path("sitemap.xml", sitemap, name="xml_sitemap"),
@@ -20,9 +21,16 @@ urlpatterns = [
     path("favicon.ico", RedirectView.as_view(url="/static/dsfr/dist/favicon/favicon.ico", permanent=True)),
     path(
         "robots.txt",
-        TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
+        TemplateView.as_view(template_name="sites_conformes_core/robots.txt", content_type="text/plain"),
     ),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# `static()` only serves media files when DEBUG is on: the end-to-end tests run with DEBUG off
+# but still need the uploaded images (see config/settings_test.py)
+if getattr(settings, "SERVE_MEDIA", False) and not settings.DEBUG:
+    urlpatterns += [
+        re_path(rf"^{settings.MEDIA_URL.lstrip('/')}(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]
 
 # Only add this on a dev machine, outside of tests
 if not settings.TESTING and settings.DEBUG and "localhost" in settings.HOST_URL:
@@ -42,6 +50,6 @@ if settings.DEBUG or settings.TESTING:
 
 urlpatterns += i18n_patterns(
     path("jsi18n/", JavaScriptCatalog.as_view(), name="javascript-catalog"),
-    path("", include("content_manager.urls")),
+    path("", include("sites_conformes.core.urls")),
     prefix_default_language=False,
 )

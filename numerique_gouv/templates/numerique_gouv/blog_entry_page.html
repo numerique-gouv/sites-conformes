@@ -1,39 +1,35 @@
-{% extends "base.html" %}
+{% extends "sites_conformes_blog/blog_entry_page.html" %}
 
-{% load i18n static dsfr_tags wagtailcore_tags wagtailimages_tags wagtail_dsfr_tags %}
-
-{% include "content_manager/blocks/head.html" with stream=page.body %}
+{% load i18n static dsfr_tags wagtailcore_tags wagtailimages_tags wagtail_dsfr_tags numerique_filters %}
 
 {% block content %}
-  {% include "content_manager/blocks/messages.html" %}
+  {% include "sites_conformes_core/blocks/messages.html" %}
 
   {% with organizations=page.organizations.all %}
     <div class="fr-container fr-mt-6w">
       <div class="fr-grid-row fr-grid-row--gutters">
-        <div class="fr-col-12">
-          {% include "content_manager/blocks/breadcrumbs.html" %}
-        </div>
+        <div class="fr-col-12">{% include "sites_conformes_core/blocks/breadcrumbs.html" %}</div>
       </div>
       <div class="fr-grid-row fr-grid-row--center fr-mb-3w">
         <div class="fr-col fr-col-md-8">
           <div>
             {% if page.header_image %}
               {% image page.header_image width-450 as header_image %}
-              <img class="ng-image-max-100" src="{{ header_image.full_url }}" alt=""/>
+              <img class="ng-image-max-100" src="{{ header_image.full_url }}" alt="" />
             {% endif %}
           </div>
           {% if not page.header_with_title %}
             <h1>
               {{ page.title }}
-              {% include "content_manager/blocks/page_visibility.html" %}
+              {% include "sites_conformes_core/blocks/page_visibility.html" %}
             </h1>
           {% endif %}
           <p>
-            Publié le <a href="{% pageurl page.get_parent %}{% toggle_url_filter year=page.date.year %}">{{ page.date |date:'l j F Y' }}</a>
+            Publié le <a href="{% pageurl page.get_parent %}{% numerique_toggle_url_filter year=page.date.year %}">{{ page.date |date:'l j F Y' }}</a>
             {% if organizations %}
               |
               {% for organization in organizations %}
-                <a href="{% pageurl page.get_parent %}{% toggle_url_filter organization=organization %}">{{ organization.name }}</a>
+                <a href="{% pageurl page.get_parent %}{% numerique_toggle_url_filter organization=organization %}">{{ organization.name }}</a>
                 {% if not forloop.last %},{% endif %}
               {% endfor %}
             {% endif %}
@@ -43,7 +39,7 @@
               {% if page.page_tags.all %}
                 <li>
                   <strong>{% translate "Themes :" %}</strong>
-                  <ul class="fr-tags-group" style="display: ruby;}">
+                  <ul class="fr-tags-group">
                     {% for page_tag in page.page_tags.all %}
                       <li>
                         <p class="fr-badge fr-badge--{{ page_tag.color }} fr-mx-1w">{{ page_tag.name }}</p>
@@ -55,7 +51,7 @@
               {% if page.dinum_tags.all %}
                 <li>
                   <strong>{% translate "Categories :" %}</strong>
-                  <ul class="fr-tags-group" style="display: ruby;}">
+                  <ul class="fr-tags-group">
 
                     {% for dinum_tag in page.dinum_tags.all %}
                       <li>
@@ -66,16 +62,14 @@
                 </li>
               {% endif %}
             </ul>
-         {% endif %}
+          {% endif %}
         </div>
-        {% include "content_manager/blocks/blocks_stream.html" with stream=page.body %}
-        </div>
-      {% endwith %}
+        {% include "sites_conformes_core/blocks/blocks_stream.html" with stream=page.body %}
+      </div>
+  {% endwith %}
 
-      {% if settings.content_manager.CmsDsfrConfig.show_share_links and settings.content_manager.CmsDsfrConfig.share_links_blog_posts %}
-        {% include "blocks/share.html" %}
-      {% endif %}
-    </div>
+  {% if settings.sites_conformes_core.CmsDsfrConfig.show_share_links and settings.sites_conformes_core.CmsDsfrConfig.share_links_blog_posts %}
+    {% include "sites_conformes_core/blocks/share.html" %}
+  {% endif %}
   </div>
-
 {% endblock content %}

@@ -60,7 +60,6 @@ deploy:
     just collectstatic
     just migrate
     {{docker_cmd}} {{uv_run}} python manage.py create_starter_pages
-    {{docker_cmd}} {{uv_run}} python manage.py import_page_templates
     just index
 
 # Sync the dependencies (without the dev ones) and deploy
@@ -75,13 +74,6 @@ upgrade:
     {{docker_cmd}} uv lock --upgrade
     {{docker_cmd}} {{uv_run}} prek update --cooldown-days 7
     {{docker_cmd}} npm update
-    just sync-tarteaucitron
-
-# Re-vendor the TarteAuCitron JS library from the installed npm package
-[group('Installation')]
-sync-tarteaucitron:
-    {{docker_cmd}} npm ci
-    cd scripts && bash sync_tarteaucitron.sh
 
 #### Django-related recipes
 
@@ -188,6 +180,13 @@ e2e-setup:
     {{uv_run}} python manage.py create_demo_pages
     {{uv_run}} python manage.py create_e2e_pages
 
+# Download and display the Playwright report from the CI run with the id given as parameter
+[group('Tests')]
+e2e-ci-report run_id:
+    rm /tmp/pw-report -rf
+    gh run download {{run_id}} -R "$(git remote get-url origin)" -n playwright-report-compare -D /tmp/pw-report
+    npx playwright show-report /tmp/pw-report
+
 #### Internationalization-related recipes
 
 # Compile the translation files
@@ -199,17 +198,16 @@ alias messages := makemessages
 # Update the translation files
 [group('Internationalization')]
 makemessages:
-    {{docker_cmd}} {{uv_run}} python manage.py makemessages -l fr --ignore=manage.py --ignore=config --ignore=medias --ignore=__init__.py --ignore=setup.py --ignore=staticfiles --ignore=docs --ignore=node_modules --no-location
-    {{docker_cmd}} {{uv_run}} python manage.py makemessages -d djangojs -l fr --ignore=config --ignore=medias --ignore=staticfiles --ignore=docs --ignore=node_modules --no-location
+    {{docker_cmd}} {{uv_run}} python manage.py makemessages -l fr --ignore=manage.py --ignore=config --ignore=medias --ignore=__init__.py --ignore=staticfiles --ignore=node_modules --no-location
 
 #### Production-related recipes
 
 # Commands run by the Scalingo Procfile
 [group('Production')]
 scalingo-postdeploy:
+    python manage.py migrate_to_packaged_version --no-input
     python manage.py migrate
     python manage.py create_starter_pages
-    python manage.py import_page_templates
     python manage.py update_index
 
 # Roll a Scalingo app back to a DB backup and to the code of a given git ref
@@ -237,7 +235,7 @@ quality:
 # Count lines of code per app. Requires cloc (see CONTRIBUTING.md).
 [group('Code audit')]
 cloc:
-    @for d in "config" "blog" "content_manager" "dashboard" "events" "forms" "numerique_gouv" "proconnect" "templates" ; do \
+    @for d in "config" "numerique_gouv" "templates" ; do \
     (cd "$d" && echo "$d" && cloc --vcs git); \
     done
 

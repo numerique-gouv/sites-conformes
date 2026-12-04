@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 12:20+0100\n"
+"POT-Creation-Date: 2026-12-04 16:38+0100\n"
 "PO-Revision-Date: 2026-11-18 12:22+0100\n"
 "Last-Translator: Sylvain Boissel <sylvain@boissel.dev>\n"
 "Language-Team: \n"
@@ -454,9 +454,6 @@ msgstr "Nom"
 msgid "Color"
 msgstr "Couleur"
 
-msgid "Sitemap"
-msgstr "Plan du site"
-
 msgid "Numerique catalog index page"
 msgstr "Page index de catalogue Numérique Gouv"
 
@@ -647,91 +644,3 @@ msgstr "Autres services en accélération et Startups d’État"
 
 msgid "Discover"
 msgstr "Découvrir"
-
-#~ msgid "Offers by PageTag"
-#~ msgstr "Filtrer par thématique numérique"
-
-#~ msgid "Offers by Target Audience"
-#~ msgstr "Vous êtes ?"
-
-#~ msgid "Offers by Organization"
-#~ msgstr "Filtrer par émetteur"
-
-#, fuzzy
-#~| msgid "See all posts"
-#~ msgid "See all actus"
-#~ msgstr "Voir toutes les actualités"
-
-#~ msgid "Categories"
-#~ msgstr "Catégories"
-
-#~ msgid "Dinum Tag"
-#~ msgstr "Tags DINUM"
-
-#~ msgid "Dinum Tags"
-#~ msgstr "DINUM Tags"
-
-#~ msgid "Theme"
-#~ msgstr "Thèmatique"
-
-#~ msgid "Target audience"
-#~ msgstr "Public cible"
-
-#~ msgid "Target audiences"
-#~ msgstr "Publics cibles"
-
-#~ msgid "Themes"
-#~ msgstr "Thématiques"
-
-#~ msgid "Category"
-#~ msgstr "Catégories"
-
-#~ msgid "Recent entries"
-#~ msgstr "Actualités récentes"
-
-#~ msgid "Catégorie :"
-#~ msgstr "Catégorie :"
-
-#~ msgid "Targets :"
-#~ msgstr "Cibles :"
-
-#~ msgid "Margin bottom"
-#~ msgstr "Marge inférieur"
-
-#, python-format
-#~ msgid "Posts tagged with %(tag)s"
-#~ msgstr "Actualités taguées avec %(tag)s"
-
-#, python-format
-#~ msgid "Posts published in %(year)s"
-#~ msgstr "Actualités publiées en  %(year)s"
-
-#~ msgid "Tags"
-#~ msgstr "Tags"
-
-#~ msgid "Offer Theme"
-#~ msgstr "Offres - Thématique"
-
-#~ msgid "Product Target Audience"
-#~ msgstr "Public cible"
-
-#~ msgid "Offers by Theme"
-#~ msgstr "Filtrer par thématique"
-
-#~ msgid "Leading a major IT project"
-#~ msgstr "Mener un grand projet de SI"
-
-#~ msgid "Observe the quality of digital"
-#~ msgstr "Observer la qualité du numérique"
-
-#~ msgid "Settings"
-#~ msgstr "Configurations"
-
-#~ msgid "General information"
-#~ msgstr "Informations générales"
-
-#~ msgid "card information"
-#~ msgstr "informations sur la carte"
-
-#~ msgid "Link to page"
-#~ msgstr "Utilisez soit ce champ soit le champ URL externe"

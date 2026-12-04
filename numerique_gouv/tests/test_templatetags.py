@@ -2,10 +2,15 @@ import uuid
 from decimal import Decimal
 from types import SimpleNamespace
 
-from django.test import SimpleTestCase, TestCase
+from django.test import RequestFactory, SimpleTestCase, TestCase
 
 from numerique_gouv.models import NumeriqueBlogEntryPage, NumeriquePage
-from numerique_gouv.templatetags.numerique_filters import first_item_id, is_numerique_blog_entry_page, replace
+from numerique_gouv.templatetags.numerique_filters import (
+    first_item_id,
+    is_numerique_blog_entry_page,
+    numerique_toggle_url_filter,
+    replace,
+)
 
 
 class ReplaceFilterTestCase(SimpleTestCase):
@@ -44,3 +49,27 @@ class FirstItemIdFilterTestCase(SimpleTestCase):
 
     def test_works_with_integer_ids(self):
         self.assertEqual(first_item_id([SimpleNamespace(id=42)]), "42")
+
+
+class NumeriqueToggleUrlFilterTestCase(SimpleTestCase):
+    def get_context(self, query="", **extra):
+        return {"request": RequestFactory().get(f"/actualites/{query}"), **extra}
+
+    def test_sets_numerique_specific_filters(self):
+        tag = SimpleNamespace(slug="ia")
+        self.assertEqual(numerique_toggle_url_filter(self.get_context(), page_tag=tag), "?page_tag=ia")
+
+    def test_keeps_other_filters(self):
+        area = SimpleNamespace(slug="cloud")
+        self.assertEqual(
+            numerique_toggle_url_filter(self.get_context("?page_tag=ia"), major_area=area),
+            "?page_tag=ia&major_area=cloud",
+        )
+
+    def test_removes_active_filter(self):
+        tag = SimpleNamespace(slug="ia")
+        context = self.get_context("?page_tag=ia", current_page_tag=tag)
+        self.assertEqual(numerique_toggle_url_filter(context, page_tag=tag), "")
+
+    def test_still_handles_sites_conformes_filters(self):
+        self.assertEqual(numerique_toggle_url_filter(self.get_context(), year=2026), "?year=2026")

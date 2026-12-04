@@ -82,7 +82,7 @@ test.describe("Offers", () => {
   test("the “See more” button reveals the hidden expertises", async ({ page }) => {
     await page.goto("/offre-accompagnement/")
     const expertises = page.locator(".expertise-subpage")
-    const button = page.locator("#voir-plus-expertises")
+    const button = page.locator("#see-more-expertises")
 
     await expect(expertises).toHaveCount(8)
     await expect(expertises.locator("visible=true")).toHaveCount(6)
@@ -137,7 +137,7 @@ test.describe("Sitemap", () => {
     "the sitemap lists the published pages",
     { tag: "@regression" },
     async ({ page }) => {
-      const response = await page.goto("/a-propos-numerique/carte-du-site/")
+      const response = await page.goto("/plan-du-site/")
       expect(response?.status()).toBe(200)
       const main = page.locator("main")
       await expect(main.locator(`a[href="/actualites/"]`)).toHaveText("Actualités")
@@ -149,7 +149,7 @@ test.describe("Sitemap", () => {
 test.describe("Search", () => {
   test("the header search bar finds a published page", async ({ page }) => {
     await page.goto("/")
-    const input = page.locator("header #search-bar-input")
+    const input = page.locator("header #query")
     await input.fill("France transfert")
     await input.press("Enter")
 
