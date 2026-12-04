@@ -90,37 +90,12 @@ il a alors la priorité sur les autres modes de stockage.
 | `S3_LOCATION` | Sous-dossier dans le bucket (permet de partager un bucket entre plusieurs sites). | *(vide)* | ⚪ |
 | `S3_PROTOCOL` | Protocole de connexion au service S3. | `https` | ⚪ |
 | `S3_PUBLIC_HOST` | Hôte public distinct de l’hôte interne (cas d’un MinIO derrière un proxy). | *(vide)* | ⚪ |
-| `S3_PUBLIC_RENDITIONS` | Rend publics les rendus d’images (voir ci-dessous). | `False` | ⚪ |
+| `S3_ADDRESSING_STYLE` | Format des URL S3 : `virtual` (`bucket.hôte/fichier`) ou `path` (`hôte/bucket/fichier`). Vide : choix automatique (voir {doc}`stockage-s3`). | *(vide)* | ⚪ |
+| `S3_PUBLIC_RENDITIONS` | Rend publics les rendus d’images (voir {ref}`s3-rendus-publics`). | `False` | ⚪ |
+| `S3_PUBLIC_RENDITIONS_DOMAIN` | Nom de domaine (CDN ou proxy) qui sert les rendus publics, sans `https://` (voir {ref}`s3-domaine-rendus`). | *(vide)* | ⚪ |
 
-### Rendus d’images publics
-
-Par défaut, les fichiers du bucket sont privés et leurs URL sont signées :
-elles expirent au bout d’une heure. C’est sans effet pour les visiteurs, car
-chaque affichage de page génère de nouvelles URL, mais tout ce qui garde une
-URL d’image plus longtemps tombe ensuite sur une erreur 403 : les aperçus de
-partage sur les réseaux sociaux (`og:image`), qui récupèrent l’image plus tard,
-ou un cache placé devant le site.
-
-Avec `S3_PUBLIC_RENDITIONS=True`, les **rendus** d’images (les versions
-redimensionnées, utilisées dans les pages et les aperçus de partage) sont
-déposés en lecture publique (ACL `public-read`) et servis sans signature :
-leurs URL n’expirent plus. Les images originales et les documents restent
-privés et signés. Cette option ne nécessite pas de *bucket policy* : elle
-fonctionne aussi chez les fournisseurs qui ne les gèrent pas, à condition
-qu’ils acceptent les ACL par objet.
-
-:::{warning}
-Une fois l’option activée, toute personne qui connaît l’URL d’un rendu peut
-l’afficher, y compris pour une image utilisée uniquement sur une page à accès
-restreint.
-:::
-
-Les rendus déjà créés restent privés. Après avoir activé l’option, supprimez-les
-pour qu’ils soient recréés en public à la prochaine visite :
-
-```sh
-python manage.py wagtail_update_image_renditions --purge-only
-```
+Pour l’exemple d’OVH, les rendus d’images publics (`S3_PUBLIC_RENDITIONS`) et
+leur nom de domaine (`S3_PUBLIC_RENDITIONS_DOMAIN`), voir {doc}`stockage-s3`.
 
 ## Envoi d’e-mails
 
