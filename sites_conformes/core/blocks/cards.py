@@ -10,9 +10,15 @@ from sites_conformes.core.blocks.buttons_links import (
     LinksVerticalListBlock,
     LinkWithoutLabelBlock,
 )
-from sites_conformes.core.blocks.medias import CustomImageBlock
-from sites_conformes.core.blocks.utils import help_text_with_details
+from sites_conformes.core.blocks.medias import CustomImageBlock, example_image
+from sites_conformes.core.blocks.utils import (
+    PREVIEW_CARD,
+    PREVIEW_LINK,
+    RawPreviewMixin,
+    help_text_with_details,
+)
 from sites_conformes.core.constants import (
+    EXAMPLE_IMAGE_PLACEHOLDER_TITLE,
     HEADING_CHOICES,
     HORIZONTAL_CARD_IMAGE_RATIOS,
     LIMITED_RICHTEXTFIELD_FEATURES,
@@ -66,7 +72,7 @@ class CardstructValue(StructValue):
         return image_classes
 
 
-class CardBlock(blocks.StructBlock):
+class CardBlock(RawPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"))
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
@@ -135,7 +141,13 @@ class CardBlock(blocks.StructBlock):
     no_border = blocks.BooleanBlock(label=_("Card without border"), required=False)
     shadow = blocks.BooleanBlock(label=_("Card with a shadow"), required=False)
 
+    def get_preview_value(self):
+        value = super().get_preview_value()
+        value["image"] = example_image(EXAMPLE_IMAGE_PLACEHOLDER_TITLE)
+        return value
+
     class Meta:
+        preview_value = PREVIEW_CARD
         icon = "tablet-alt"
         template = "sites_conformes_core/blocks/card.html"
         value_class = CardstructValue
@@ -210,7 +222,7 @@ class VerticalCardBlock(CardBlock):
         value_class = CardstructValue
 
 
-class TileBlock(blocks.StructBlock):
+class TileBlock(RawPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"))
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
@@ -261,6 +273,12 @@ class TileBlock(blocks.StructBlock):
     is_horizontal = blocks.BooleanBlock(label=_("Horizontal tile"), required=False)
 
     class Meta:
+        preview_value = {
+            "title": "Titre de la tuile",
+            "description": "<p>Description de la tuile</p>",
+            "link": PREVIEW_LINK,
+            "detail_text": "Détail",
+        }
         icon = "tablet-alt"
         template = "sites_conformes_core/blocks/tile.html"
         value_class = CardstructValue

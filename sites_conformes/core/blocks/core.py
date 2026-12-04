@@ -36,10 +36,11 @@ from .sections import (
     SpotlightSection,
 )
 from .tables import AdvancedTypedTableBlock
+from .utils import PREVIEW_HTML, PREVIEW_MARKDOWN, PREVIEW_TEXT, with_preview
 
 ## Streamblocks definitions
 STREAMFIELD_COMMON_BLOCKS = [
-    ("paragraph", blocks.RichTextBlock(label=_("Rich text"))),
+    ("paragraph", with_preview(blocks.RichTextBlock(label=_("Rich text")), PREVIEW_TEXT)),
     ("image", CenteredImageBlock(label=_("Centered image"))),
     ("imageandtext", ImageAndTextBlock(label=_("Image and text"))),
     ("table", AdvancedTypedTableBlock(label=_("Table"))),
@@ -108,16 +109,19 @@ STREAMFIELD_COMMON_BLOCKS = [
         "events_recent_entries",
         EventsRecentEntriesBlock(label=_("Event calendar recent entries"), group=_("Website structure")),
     ),
-    ("markdown", MarkdownBlock(label=_("Markdown"), group=_("Expert syntax"))),
+    ("markdown", with_preview(MarkdownBlock(label=_("Markdown"), group=_("Expert syntax")), PREVIEW_MARKDOWN)),
     ("iframe", IframeBlock(label=_("Iframe"), group=_("Expert syntax"))),
     (
         "html",
-        blocks.RawHTMLBlock(
-            readonly=True,
-            help_text=_(
-                "Warning: Use HTML block with caution. Malicious code can compromise the security of the site."
+        with_preview(
+            blocks.RawHTMLBlock(
+                readonly=True,
+                help_text=_(
+                    "Warning: Use HTML block with caution. Malicious code can compromise the security of the site."
+                ),
+                group=_("Expert syntax"),
             ),
-            group=_("Expert syntax"),
+            PREVIEW_HTML,
         ),
     ),
 ]

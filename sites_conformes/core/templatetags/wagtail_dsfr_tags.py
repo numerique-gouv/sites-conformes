@@ -6,6 +6,7 @@ from django.conf import settings
 from django.template.context import Context
 from django.utils.formats import date_format
 from django.utils.html import mark_safe
+from wagtail.blocks import StreamValue
 from wagtail.models import Site
 from wagtail.rich_text import RichText
 
@@ -221,6 +222,12 @@ def filters_query(filters_dict=None):
         return ""
     url_string = urlencode(filters_dict, doseq=True)
     return f"?{url_string}" if url_string else ""
+
+
+@register.simple_tag
+def as_stream(bound_block):
+    """Wrap a single block in a stream, so that blocks_stream.html can render a block preview like a page body."""
+    return [StreamValue.StreamChild(bound_block.block, bound_block.value, id="preview")]
 
 
 @register.filter
