@@ -5,6 +5,10 @@ const pages = [
   "/menu_page/hero_blocks/hero-text-image/",
   "/menu_page/hero_blocks/hero-text-wide-image/",
   "/menu_page/common_blocks/",
+  // Image display options: cropped hero, background image, centered images
+  "/menu_page/image_formats/image-hero-16x9/",
+  "/menu_page/image_formats/image-background-16x9/",
+  "/menu_page/image_formats/image-centered/",
 ]
 
 const debuggingPort = 9222
