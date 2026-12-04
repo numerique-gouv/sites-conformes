@@ -3,6 +3,10 @@
 from django.core.management.color import no_style
 from django.db import connection, migrations
 
+# Rows are read and written in batches so that the memory used does not grow with the
+# number of images (the migration got OOM-killed on small containers otherwise).
+BATCH_SIZE = 500
+
 
 def copy_images(apps, schema_editor):
     OldImage = apps.get_model("wagtailimages", "Image")
@@ -21,18 +25,28 @@ def copy_images(apps, schema_editor):
     old_content_type = ContentType.objects.get_for_model(OldImage)
     new_content_type = ContentType.objects.get_for_model(NewImage)
 
-    for image in OldImage.objects.all():
-        NewImage.objects.update_or_create(
-            id=image.id,
-            defaults={field: getattr(image, field) for field in copy_fields},
-        )
-        old_tags = TaggedItem.objects.filter(content_type=old_content_type, object_id=image.id)
-        for tagged_item in old_tags:
-            TaggedItem.objects.update_or_create(
-                tag_id=tagged_item.tag_id,
-                content_type=new_content_type,
-                object_id=image.id,
-            )
+    # Use attnames (e.g. collection_id) to copy raw values without loading related objects.
+    copy_attnames = [OldImage._meta.get_field(field).attname for field in copy_fields]
+
+    # .iterator() avoids caching every row, and bulk_create avoids one query per row.
+    # ignore_conflicts keeps the copy idempotent: already copied images and tags are skipped.
+    batch = []
+    old_images = OldImage.objects.order_by("id").values_list("id", *copy_attnames)
+    for values in old_images.iterator(chunk_size=BATCH_SIZE):
+        batch.append(NewImage(**dict(zip(["id", *copy_attnames], values))))
+        if len(batch) >= BATCH_SIZE:
+            NewImage.objects.bulk_create(batch, ignore_conflicts=True)
+            batch = []
+    NewImage.objects.bulk_create(batch, ignore_conflicts=True)
+
+    batch = []
+    old_tags = TaggedItem.objects.filter(content_type=old_content_type).values_list("tag_id", "object_id")
+    for tag_id, object_id in old_tags.iterator(chunk_size=BATCH_SIZE):
+        batch.append(TaggedItem(tag_id=tag_id, content_type=new_content_type, object_id=object_id))
+        if len(batch) >= BATCH_SIZE:
+            TaggedItem.objects.bulk_create(batch, ignore_conflicts=True)
+            batch = []
+    TaggedItem.objects.bulk_create(batch, ignore_conflicts=True)
 
     # Images keep their ids, so the id sequence must be moved past the highest copied id.
     # sequence_reset_sql returns the SQL for the current database (nothing for SQLite).

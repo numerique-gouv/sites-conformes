@@ -1,4 +1,5 @@
 from importlib import import_module
+from unittest import mock
 
 from django.apps import apps
 from django.test import TestCase
@@ -55,6 +56,22 @@ class CopyWagtailImagesTest(TestCase):
         copy_migration.copy_images(apps, None)
 
         self.assertEqual(CustomImage.objects.filter(id=old.id).count(), 1)
+
+    def test_copy_spans_several_batches(self):
+        olds = []
+        for i in range(5):
+            old = WagtailImage.objects.create(title=f"Photo {i}", file=get_test_image_file())
+            old.tags.add(f"tag{i}")
+            olds.append(old)
+
+        with mock.patch.object(copy_migration, "BATCH_SIZE", 2):
+            copy_migration.copy_images(apps, None)
+
+        for old in olds:
+            new = CustomImage.objects.get(id=old.id)
+            self.assertEqual(new.title, old.title)
+            self.assertEqual(new.file.name, old.file.name)
+            self.assertEqual(set(new.tags.names()), set(old.tags.names()))
 
     def test_new_image_after_copy_gets_a_free_id(self):
         old = WagtailImage.objects.create(title="Photo", file=get_test_image_file())
