@@ -2,6 +2,7 @@ from pathlib import Path
 
 import swapper
 from django.core.management.base import BaseCommand
+from dsfr.constants import IMAGE_RATIOS
 from faker import Faker
 from taggit.models import slugify
 from wagtail.images import get_image_model
@@ -17,8 +18,11 @@ from sites_conformes.core.constants import (
     EXAMPLE_IMAGE_MAN_TITLE,
     EXAMPLE_IMAGE_PLACEHOLDER_PATH,
     EXAMPLE_IMAGE_PLACEHOLDER_TITLE,
+    EXAMPLE_IMAGE_SMALL_PATH,
+    EXAMPLE_IMAGE_SMALL_TITLE,
     EXAMPLE_IMAGE_WOMAN_PATH,
     EXAMPLE_IMAGE_WOMAN_TITLE,
+    IMAGE_FORMAT_CHOICES,
 )
 from sites_conformes.core.models import AbstractContentPage
 from sites_conformes.core.services.accessors import (
@@ -31,7 +35,15 @@ from sites_conformes.forms.models import FormField, FormPage
 
 ContentPage = swapper.load_model("sites_conformes_core", "ContentPage")
 
-ALL_ALLOWED_SLUGS = ["blog_index", "publications", "menu_page", "form", "common_blocks", "hero_blocks"]
+ALL_ALLOWED_SLUGS = [
+    "blog_index",
+    "publications",
+    "menu_page",
+    "form",
+    "common_blocks",
+    "hero_blocks",
+    "image_formats",
+]
 
 fake = Faker("fr_FR")
 
@@ -101,6 +113,10 @@ class Command(BaseCommand):
                 menu_page = ContentPage.objects.get(slug="menu_page", locale=locale)
                 self.create_hero_blocks_page(home_page=home_page, parent_page=menu_page)
 
+            elif slug == "image_formats":
+                menu_page = ContentPage.objects.get(slug="menu_page", locale=locale)
+                self.create_image_formats_pages(parent_page=menu_page)
+
             else:
                 raise ValueError(f"Valeur inconnue : {slug}")
 
@@ -113,6 +129,74 @@ class Command(BaseCommand):
         if not image:
             image = import_image(path, title)
         return image
+
+    def create_image_formats_pages(self, parent_page: AbstractContentPage) -> None:
+        """
+        Creates one page per image display option (formats, sizes, ratios), from an
+        image whose ratio (2160:959) no option offers, so that a crop always shows.
+        These pages are the ones e2e/image-ratios.spec.ts measures.
+        """
+        img_banner = self.get_or_import_image(EXAMPLE_IMAGE_BANNER_PATH, EXAMPLE_IMAGE_BANNER_TITLE)
+        img_small = self.get_or_import_image(EXAMPLE_IMAGE_SMALL_PATH, EXAMPLE_IMAGE_SMALL_TITLE)
+
+        def image_value(image):
+            return {"image": image, "alt_text": "", "decorative": True}
+
+        def hero_text_image(image_format, image_size=""):
+            return (
+                "hero_text_image",
+                {
+                    "text_content": {"hero_title": "Image et texte", "position": "left"},
+                    "buttons": [],
+                    "image": image_value(img_banner),
+                    "image_format": image_format,
+                    "image_size": image_size,
+                },
+            )
+
+        def hero_background(background_format):
+            return (
+                "hero_text_background_image",
+                {
+                    "text_content": {"hero_title": "Image de fond", "position": "left"},
+                    "buttons": [],
+                    "background_color_or_image": "image",
+                    "image": {"image": image_value(img_banner), "background_format": background_format},
+                },
+            )
+
+        def centered_image(caption, image=img_banner, width="", image_ratio="original"):
+            return (
+                "image",
+                {"image": image_value(image), "width": width, "image_ratio": image_ratio, "caption": caption},
+            )
+
+        # "fr-responsive-img--16x9" -> "16x9", "" -> "original"
+        heroes = {
+            f"image-hero-{value.rsplit('--', 1)[-1] or 'original'}": hero_text_image(value)
+            for value, _ in IMAGE_FORMAT_CHOICES
+        }
+        heroes |= {f"image-hero-size-{size}": hero_text_image("", size) for size in ("sm", "md")}
+        heroes |= {f"image-background-{fmt or 'standard'}": hero_background(fmt) for fmt in ("", "32x9", "16x9")}
+
+        # The captions identify the blocks in the e2e test
+        centered = [
+            centered_image("original-sm", width="fr-content-media--sm"),
+            centered_image("original-md"),
+            centered_image("original-lg", width="fr-content-media--lg"),
+            centered_image("natural", image=img_small, width="natural"),
+            *(centered_image(ratio, image_ratio=ratio) for ratio, _ in IMAGE_RATIOS),
+        ]
+
+        index_page = get_or_create_content_page(
+            "image_formats", title="Formats d’image", body=[("subpageslist", None)], parent_page=parent_page
+        )
+        get_or_create_content_page("image-centered", title="Image centrée", body=centered, parent_page=index_page)
+        for slug, hero in heroes.items():
+            page = get_or_create_content_page(slug, title=slug, body=[], parent_page=index_page)
+            if not page.hero:
+                page.hero = [hero]
+                page.save()
 
     def create_blog_index(self, home_page) -> BlogIndexPage:
         """
