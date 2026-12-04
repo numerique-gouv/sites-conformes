@@ -10,7 +10,7 @@ User = get_user_model()
 
 # templates/sites_conformes_core/ overrides the Sites Conformes standalone.html and blocks/header.html
 
-NUMERIQUE_CSS = "/static/css/numerique_gouv.css"
+NUMERIQUE_CSS = "/static/numerique_gouv/css/numerique_gouv.css"
 
 
 class LayoutTestCase(WagtailPageTestCase):

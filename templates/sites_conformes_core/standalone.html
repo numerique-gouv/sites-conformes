@@ -4,5 +4,6 @@
 {# Adds the numerique.gouv.fr stylesheet on every page #}
 {% block extra_css %}
   {{ block.super }}
-  <link href="{% static 'css/numerique_gouv.css' %}" rel="stylesheet" />
+  <link href="{% static 'numerique_gouv/css/numerique_gouv.css' %}"
+        rel="stylesheet" />
 {% endblock extra_css %}

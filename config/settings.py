@@ -363,12 +363,6 @@ STATIC_URL = os.getenv("STATIC_URL", "static/")
 if FORCE_SCRIPT_NAME and not STATIC_URL.startswith(FORCE_SCRIPT_NAME):
     STATIC_URL = f"{FORCE_SCRIPT_NAME}/{STATIC_URL}"
 
-STATICFILES_DIRS = [
-    PACKAGE_DIR / "static",
-    BASE_DIR / "static",
-]
-
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

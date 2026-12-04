@@ -43,6 +43,7 @@ L’app **numerique_gouv** contient ce qui est propre à numerique.gouv.fr :
 
 - les types de page du site : `NumeriquePage`, `HubPages`, offres (`OffersIndexPage`, `OffersEntryPage`), produits (`ProductsIndexPage`, `ProductsEntryPage`), et les variantes des pages de blog, d’événements et de catalogue de Sites Conformes ;
 - les blocs, templates et templatetags associés ;
+- les fichiers statiques propres au site (CSS, JS, images), dans `numerique_gouv/static/numerique_gouv/`. Les fichiers statiques de base, dont la librairie TarteaucitronJS (gestion des cookies tiers), sont fournis par Sites Conformes ;
 - des commandes de gestion : `import_numerique_pages`, `import_numerique_files`, `create_e2e_pages`, `set_s3_cache_control`.
 
 ### Surcharges
@@ -56,7 +57,6 @@ L’ordre des apps dans `INSTALLED_APPS` compte aussi : `numerique_gouv` est pla
 - **config** : le projet Django (settings, URLs, WSGI)
 - **numerique_gouv** : l’app propre au site (voir plus haut)
 - **templates** : les pages d’erreur (`404.html`, `500.html`) et les surcharges de templates de Sites Conformes
-- **static** : fichiers statiques propres au site (CSS, JS, images).
 - **locale** : traductions des templates de base et du JS global
 - **scripts** : scripts shell utilisés par certaines commandes `just`, et fichiers de configuration associés
 - **e2e** : tests end-to-end Playwright (voir [CONTRIBUTING.md](./CONTRIBUTING.md))
