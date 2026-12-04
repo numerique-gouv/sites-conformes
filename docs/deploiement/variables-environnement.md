@@ -46,7 +46,34 @@ du dépôt fournit un modèle complet et commenté.
 | `ALLOWED_HOSTS` | Domaines autorisés à servir le site, séparés par des virgules. | `127.0.0.1,.localhost` | 🔴 |
 | `DATABASE_URL` | Adresse de connexion à la base PostgreSQL. Rempli automatiquement sur Scalingo. | *(aucun, obligatoire)* | 🔴 |
 | `AUTH_PASSWORD_MINIMUM_LENGTH` | Longueur minimale des mots de passe des comptes. | `15` | ⚪ |
+| `SF_CSP_REPORT_ONLY` | Envoie une politique de sécurité du contenu (CSP) en mode observation sur le site public. Voir [CSP](csp) ci-dessous. | `False` | ⚪ |
+| `SF_CSP_REPORT_URI` | Adresse à laquelle les navigateurs envoient les rapports de violation. | *(vide)* | ⚪ |
+| `SF_CSP_SCRIPT_ORIGINS` | Origines des scripts externes autorisés, séparées par des virgules (ex. `https://stats.mon-domaine.gouv.fr`). | *(vide)* | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
+
+(csp)=
+
+### Politique de sécurité du contenu (CSP)
+
+Une CSP indique au navigateur quels scripts, styles, images et cadres une page a
+le droit de charger. Avec `SF_CSP_REPORT_ONLY=True`, la politique est envoyée en
+mode **observation** (`Content-Security-Policy-Report-Only`) : rien n’est bloqué,
+mais chaque écart est signalé dans la console du navigateur et, si
+`SF_CSP_REPORT_URI` est renseigné, envoyé à cette adresse. Sentry en fournit une
+dans les réglages du projet (*Security Headers*).
+
+L’administration n’est pas concernée.
+
+Des écarts sont attendus, car le site utilise encore des scripts écrits
+directement dans les pages : bandeau de cookies, boutons de partage, bandeau
+d’information, filtres du catalogue et scripts personnalisés. Si un outil de
+mesure d’audience est chargé depuis un autre domaine, ajoutez-le à
+`SF_CSP_SCRIPT_ORIGINS`.
+
+:::{note}
+Les rapports contiennent l’adresse de la page visitée : le service qui les reçoit
+est à mentionner dans votre registre des traitements.
+:::
 
 ## Domaine et URL
 
