@@ -8,7 +8,18 @@ from sites_conformes.core.constants import (
     MEDIA_WIDTH_CHOICES,
 )
 
+from .utils import PREVIEW_TEXT, RawPreviewMixin
+
 Image = get_image_model()
+
+
+def example_image(title):
+    """One of the example images imported by `import_illustration_images`, as a decorative ImageBlock value."""
+    image = Image.objects.filter(title=title).first()
+    if image:
+        image.contextual_alt_text = ""
+        image.decorative = True
+    return image
 
 
 ## Image
@@ -73,12 +84,16 @@ class IframeBlock(blocks.StructBlock):
         icon = "globe"
         template = "sites_conformes_core/blocks/iframe.html"
 
+    # An embed needs a third-party site: nothing to show without one
+    is_previewable = False
 
-class TranscriptionBlock(blocks.StructBlock):
+
+class TranscriptionBlock(RawPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"), default="Transcription", required=False)
     content = blocks.RichTextBlock(label=_("Transcription content"), required=False)
 
     class Meta:
+        preview_value = {"content": PREVIEW_TEXT}
         icon = "media"
         template = "sites_conformes_core/blocks/transcription.html"
 
@@ -112,3 +127,6 @@ class VideoBlock(blocks.StructBlock):
     class Meta:
         icon = "media"
         template = "sites_conformes_core/blocks/video.html"
+
+    # An embed needs a third-party site: nothing to show without one
+    is_previewable = False

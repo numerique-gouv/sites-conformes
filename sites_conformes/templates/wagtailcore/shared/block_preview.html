@@ -1,0 +1,17 @@
+{% extends "wagtailcore/shared/block_preview.html" %}
+{# Preview of a StreamField block in the block picker of the admin: same assets and wrappers as on a page. #}
+{% load static dsfr_tags wagtail_dsfr_tags %}
+
+{% block css %}
+  {% dsfr_css %}
+  <link href="{% static 'css/style.css' %}" rel="stylesheet" />
+{% endblock css %}
+
+{% block content %}
+  {% as_stream bound_block as stream %}
+  {% include "sites_conformes_core/blocks/blocks_stream.html" %}
+{% endblock content %}
+
+{% block js %}
+  {% dsfr_js nonce=request.csp_nonce %}
+{% endblock js %}

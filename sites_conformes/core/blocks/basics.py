@@ -19,13 +19,20 @@ from sites_conformes.core.blocks.buttons_links import (
     LinkWithoutLabelBlock,
     SingleLinkBlock,
 )
-from sites_conformes.core.blocks.medias import CustomImageBlock
-from sites_conformes.core.blocks.utils import help_text_with_details
+from sites_conformes.core.blocks.medias import CustomImageBlock, example_image
+from sites_conformes.core.blocks.utils import (
+    PREVIEW_BUTTON,
+    PREVIEW_TEXT,
+    RawPreviewMixin,
+    help_text_with_details,
+)
 from sites_conformes.core.constants import (
     ALIGN_HORIZONTAL_CHOICES,
     ALIGN_HORIZONTAL_CHOICES_EXTENDED,
     ALIGN_VERTICAL_CHOICES,
     CENTERED_IMAGE_WIDTH_CHOICES,
+    EXAMPLE_IMAGE_BANNER_TITLE,
+    EXAMPLE_IMAGE_WOMAN_TITLE,
     HEADING_CHOICES,
     LEVEL_CHOICES,
     LIMITED_RICHTEXTFIELD_FEATURES,
@@ -96,10 +103,15 @@ class AccordionsBlock(blocks.StreamBlock):
     accordion = AccordionBlock(label=_("Accordion"), min_num=1, max_num=15)
 
     class Meta:
+        preview_value = [
+            {"type": "title", "value": "Titre du groupe d’accordéons"},
+            {"type": "accordion", "value": {"title": "Titre de l’accordéon 1", "content": PREVIEW_TEXT}},
+            {"type": "accordion", "value": {"title": "Titre de l’accordéon 2", "content": PREVIEW_TEXT}},
+        ]
         template = "sites_conformes_core/blocks/accordions.html"
 
 
-class AlertBlock(blocks.StructBlock):
+class AlertBlock(RawPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Message title"), required=False)
     description = blocks.TextBlock(label=_("Message text"), required=False)
     level = blocks.ChoiceBlock(label=_("Message type"), choices=LEVEL_CHOICES)
@@ -111,11 +123,16 @@ class AlertBlock(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {
+            "title": "Titre du message",
+            "description": "Texte du message d’information.",
+            "level": "info",
+        }
         icon = "info-circle"
         template = "sites_conformes_core/blocks/alert.html"
 
 
-class CalloutBlock(blocks.StructBlock):
+class CalloutBlock(RawPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"), required=False)
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
@@ -134,11 +151,12 @@ class CalloutBlock(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {"title": "Titre de la mise en avant", "text": PREVIEW_TEXT}
         icon = "info-circle"
         template = "sites_conformes_core/blocks/callout.html"
 
 
-class HighlightBlock(blocks.StructBlock):
+class HighlightBlock(RawPreviewMixin, blocks.StructBlock):
     text = blocks.RichTextBlock(label=_("Content"), features=LIMITED_RICHTEXTFIELD_FEATURES)
     color = blocks.ChoiceBlock(
         label=_("Color"),
@@ -152,11 +170,12 @@ class HighlightBlock(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {"text": PREVIEW_TEXT}
         icon = "info-circle"
         template = "sites_conformes_core/blocks/highlight.html"
 
 
-class ImageAndTextBlock(blocks.StructBlock):
+class ImageAndTextBlock(RawPreviewMixin, blocks.StructBlock):
     image = CustomImageBlock(
         label=_("Image"),
         help_text=help_text_with_details(
@@ -202,7 +221,13 @@ class ImageAndTextBlock(blocks.StructBlock):
         help_text=_("The link is shown at the bottom of the text block, with an arrow"),
     )
 
+    def get_preview_value(self):
+        value = super().get_preview_value()
+        value["image"] = example_image(EXAMPLE_IMAGE_WOMAN_TITLE)
+        return value
+
     class Meta:
+        preview_value = {"text": f"<h3>Titre</h3>{PREVIEW_TEXT}"}
         icon = "image"
         template = "sites_conformes_core/blocks/image_and_text.html"
 
@@ -229,7 +254,7 @@ class CenteredImageStructValue(StructValue):
         return "fr-responsive-img"
 
 
-class CenteredImageBlock(blocks.StructBlock):
+class CenteredImageBlock(RawPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"), required=False)
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
@@ -290,7 +315,13 @@ class CenteredImageBlock(blocks.StructBlock):
             )
         return value
 
+    def get_preview_value(self):
+        value = super().get_preview_value()
+        value["image"] = example_image(EXAMPLE_IMAGE_BANNER_TITLE)
+        return value
+
     class Meta:
+        preview_value = {"caption": "Légende de l’image"}
         icon = "image"
         template = "sites_conformes_core/blocks/image.html"
         value_class = CenteredImageStructValue
@@ -310,7 +341,7 @@ class CenteredImageBlockAdapter(StructBlockAdapter):
 register(CenteredImageBlockAdapter(), CenteredImageBlock)
 
 
-class QuoteBlock(blocks.StructBlock):
+class QuoteBlock(RawPreviewMixin, blocks.StructBlock):
     image = ImageChooserBlock(
         label=_("Image"),
         required=False,
@@ -326,15 +357,21 @@ class QuoteBlock(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {
+            "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+            "author_name": "Prénom Nom",
+            "author_title": "Fonction",
+        }
         icon = "openquote"
         template = "sites_conformes_core/blocks/quote.html"
 
 
-class SeparatorBlock(blocks.StructBlock):
+class SeparatorBlock(RawPreviewMixin, blocks.StructBlock):
     top_margin = blocks.IntegerBlock(label=_("Top margin"), min_value=0, max_value=15, default=3)
     bottom_margin = blocks.IntegerBlock(label=_("Bottom margin"), min_value=0, max_value=15, default=3)
 
     class Meta:
+        preview_value = {}  # the defaults of the child blocks
         icon = "minus"
         template = "sites_conformes_core/blocks/separator.html"
 
@@ -348,7 +385,7 @@ class StepsListBlock(blocks.StreamBlock):
     step = StepBlock(label=_("Step"))
 
 
-class StepperBlock(blocks.StructBlock):
+class StepperBlock(RawPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"))
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
@@ -361,10 +398,19 @@ class StepperBlock(blocks.StructBlock):
     steps = StepsListBlock(label=_("Steps"))
 
     class Meta:
+        preview_value = {
+            "title": "Titre de l’étape en cours",
+            "total": 3,
+            "current": 1,
+            "steps": [
+                {"type": "step", "value": {"title": f"Étape {number}", "detail": "Détail de l’étape"}}
+                for number in (1, 2, 3)
+            ],
+        }
         template = "sites_conformes_core/blocks/stepper.html"
 
 
-class TextAndCTA(blocks.StructBlock):
+class TextAndCTA(RawPreviewMixin, blocks.StructBlock):
     text = blocks.RichTextBlock(label=_("Rich text"), required=False)
     cta_buttons = blocks.StreamBlock(
         [
@@ -383,6 +429,10 @@ class TextAndCTA(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {
+            "text": PREVIEW_TEXT,
+            "cta_buttons": [{"type": "buttons", "value": [{"type": "button", "value": PREVIEW_BUTTON}]}],
+        }
         icon = "link"
         template = "sites_conformes_core/blocks/text_and_cta.html"
 
@@ -439,7 +489,7 @@ class VerticalContactCardStructValue(blocks.StructValue):
         return enlarge
 
 
-class VerticalContactCardBlock(blocks.StructBlock):
+class VerticalContactCardBlock(RawPreviewMixin, blocks.StructBlock):
     contact = SnippetChooserBlock(
         "sites_conformes_blog.Person",
         label=_("Person"),
@@ -465,6 +515,7 @@ class VerticalContactCardBlock(blocks.StructBlock):
     tags = TagListBlock(label=_("Tags"), required=False)
 
     class Meta:
+        preview_value = {"name": "Prénom Nom", "role": "Fonction", "organization": "Organisation"}
         icon = "user"
         value_class = VerticalContactCardStructValue
         template = ("sites_conformes_core/blocks/contact_card_vertical.html",)
