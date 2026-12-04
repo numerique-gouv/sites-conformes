@@ -57,7 +57,6 @@ L’ordre des apps dans `INSTALLED_APPS` compte aussi : `numerique_gouv` est pla
 - **config** : le projet Django (settings, URLs, WSGI)
 - **numerique_gouv** : l’app propre au site (voir plus haut)
 - **templates** : les pages d’erreur (`404.html`, `500.html`) et les surcharges de templates de Sites Conformes
-- **locale** : traductions des templates de base et du JS global
 - **scripts** : scripts shell utilisés par certaines commandes `just`, et fichiers de configuration associés
 - **e2e** : tests end-to-end Playwright (voir [CONTRIBUTING.md](./CONTRIBUTING.md))
 
@@ -78,19 +77,8 @@ Sur Scalingo, `just scalingo-postdeploy` (lancé par le `Procfile`) exécute `mi
 
 Les contenus des pages sont indexés pour la recherche par la commande `python manage.py update_index` (ou `just index`) (cf. [documentation de Wagtail](https://docs.wagtail.org/en/stable/topics/search/indexing.html)).
 
-### Scalingo
+L’indexation est lancée automatiquement après chaque déploiement, par `just scalingo-postdeploy`. Elle est refaite automatiquement une fois par semaine (cf. `cron.json` et [documentation de Scalingo](https://doc.scalingo.com/platform/app/task-scheduling/scalingo-scheduler)).
 
-L’indexation est lancée automatiquement après chaque déploiement, par `just scalingo-postdeploy`.
-
-Il est recommandé de refaire l’indexation une fois par semaine. Pour cela, renommer le fichier `cron.json.example` en `cron.json` (cf. [documentation de Scalingo](https://doc.scalingo.com/platform/app/task-scheduling/scalingo-scheduler)).
-
-### Autres déploiements
-
-Il est recommandé de faire de même sur les autres plateformes, en ajoutant une ligne à la crontab de l’utilisateur qui fait tourner le site :
-
-```crontab
-0 3 * * SUN python manage.py update_index
-```
 
 ## Droit d’utilisation du DSFR
 

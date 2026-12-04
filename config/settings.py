@@ -254,8 +254,6 @@ WAGTAIL_CONTENT_LANGUAGES = LANGUAGES = [
     ("fr", "Français"),
 ]
 
-LOCALE_PATHS = ["locale"]
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 STORAGES = {}
