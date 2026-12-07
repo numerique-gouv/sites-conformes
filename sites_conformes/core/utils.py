@@ -8,7 +8,9 @@ live in `sites_conformes.core.services.accessors` to avoid circular imports.
 from io import BytesIO
 from pathlib import Path
 
+from django.conf import settings
 from django.core.files.images import ImageFile
+from django.http import HttpRequest
 from dsfr.constants import IMAGE_RATIOS
 from wagtail.images import get_image_model
 from wagtail.models import Site
@@ -71,3 +73,28 @@ def get_default_site() -> Site:
         site = Site.objects.filter().first()
 
     return site  # type: ignore
+
+
+def get_client_ip(request: HttpRequest) -> str | None:
+    """
+    Return the client IP address, taking the trusted reverse proxies into account.
+
+    Used by django-axes (``AXES_CLIENT_IP_CALLABLE``) so that failed login attempts
+    record the actual client rather than the proxy, whose address is in ``REMOTE_ADDR``.
+
+    Each of the ``SF_TRUSTED_PROXY_COUNT`` proxies appends the address it received
+    the request from to ``X-Forwarded-For``, so the client is the entry at that
+    position from the right. Entries further left can be forged by the client and
+    are ignored. With no trusted proxy, or a header too short to have been set by
+    them, ``REMOTE_ADDR`` is used.
+    """
+    remote_addr = request.META.get("REMOTE_ADDR")
+    count = settings.SF_TRUSTED_PROXY_COUNT
+    if count <= 0:
+        return remote_addr
+
+    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    ips = [ip.strip() for ip in forwarded_for.split(",") if ip.strip()]
+    if len(ips) < count:
+        return remote_addr
+    return ips[-count]
