@@ -406,7 +406,16 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
             category = get_object_or_404(Category, slug=category, locale=self.locale)
             posts = posts.filter(blog_categories=category)
 
-        limit = int(request.GET.get("limit", self.feed_posts_limit))
+        limit = request.GET.get("limit", self.feed_posts_limit)
+
+        try:
+            limit = int(limit)
+        except ValueError:
+            raise SuspiciousOperation("Invalid limit")
+
+        if limit < 1:
+            raise SuspiciousOperation("Invalid limit")
+
         posts = posts[:limit]
 
         for post in posts:
