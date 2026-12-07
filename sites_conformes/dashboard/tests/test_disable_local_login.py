@@ -10,6 +10,7 @@ from django.urls import reverse
 
 User = get_user_model()
 
+AXES_BACKEND = "axes.backends.AxesStandaloneBackend"
 MODEL_BACKEND = "django.contrib.auth.backends.ModelBackend"
 OIDC_BACKEND = "sites_conformes.proconnect.backends.OIDCAuthenticationBackend"
 
@@ -41,15 +42,14 @@ class DisableLocalLoginSettingsTestCase(TestCase):
     def test_local_login_enabled_with_proconnect(self):
         loaded_settings = load_settings(PROCONNECT_ACTIVATED="True", SF_DISABLE_LOCAL_LOGIN="False")
 
-        self.assertEqual(loaded_settings["AUTHENTICATION_BACKENDS"], [MODEL_BACKEND, OIDC_BACKEND])
+        self.assertEqual(loaded_settings["AUTHENTICATION_BACKENDS"], [AXES_BACKEND, MODEL_BACKEND, OIDC_BACKEND])
         self.assertNotIn("WAGTAIL_PASSWORD_MANAGEMENT_ENABLED", loaded_settings)
         self.assertNotIn("WAGTAILUSERS_PASSWORD_ENABLED", loaded_settings)
 
     def test_disable_local_login_is_ignored_without_proconnect(self):
         loaded_settings = load_settings(PROCONNECT_ACTIVATED="False", SF_DISABLE_LOCAL_LOGIN="True")
 
-        # Django's default value, i.e. ModelBackend only
-        self.assertNotIn("AUTHENTICATION_BACKENDS", loaded_settings)
+        self.assertEqual(loaded_settings["AUTHENTICATION_BACKENDS"], [AXES_BACKEND, MODEL_BACKEND])
         self.assertNotIn("WAGTAIL_PASSWORD_MANAGEMENT_ENABLED", loaded_settings)
         self.assertNotIn("WAGTAILUSERS_PASSWORD_ENABLED", loaded_settings)
 
