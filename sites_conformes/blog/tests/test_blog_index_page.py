@@ -5,6 +5,7 @@ The test classes are structured so that page types with multiple taxonomies can 
 Taxonomy-specific elements are overridden in subclasses (see publications tests in https://github.com/betagouv/agreste).
 """
 
+from datetime import datetime
 from itertools import combinations
 
 from bs4 import BeautifulSoup
@@ -15,6 +16,7 @@ from wagtail.test.utils import WagtailPageTestCase
 
 from sites_conformes.blog.models import BlogIndexPage
 from sites_conformes.blog.tests.factories import (
+    PARIS_TZ,
     BlogEntryPageFactory,
     BlogIndexPageFactory,
     CategoryFactory,
@@ -299,6 +301,46 @@ class BlogIndexPageFilterQueryTest(BlogIndexPageFilterTestBase):
                     case_name = case["name"]
                     self.assertNotIn(getattr(self, f"post_with_{case_name}").title, post_titles)
                     self.assertNotIn(getattr(self, f"post_with_other_{case_name}").title, post_titles)
+
+    def test_filters_posts_by_year(self):
+        old_post = self.entry_page_factory(
+            parent=self.index, owner=self.admin, date=datetime(2020, 6, 1, 12, 0, 0, tzinfo=PARIS_TZ)
+        )
+
+        response = self.client.get(self.index.url, {"year": "2020"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["year"], 2020)
+        self.assertEqual(get_post_titles_in_response(response), [old_post.title])
+        self.assertContains(response, gettext("Posts published in %(year)s") % {"year": 2020})
+
+        response = self.client.get(self.index.url, {"year": "2024"})
+        self.assertEqual(response.status_code, 200)
+        post_titles = get_post_titles_in_response(response)
+        self.assertIn(self.post_with_tag.title, post_titles)
+        self.assertNotIn(old_post.title, post_titles)
+
+    def test_filters_posts_by_year_without_posts(self):
+        response = self.client.get(self.index.url, {"year": "1999"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["year"], 1999)
+        self.assertEqual(get_post_titles_in_response(response), [])
+
+    def test_no_year_filter(self):
+        for params in [{}, {"year": ""}]:
+            with self.subTest(params=params):
+                response = self.client.get(self.index.url, params)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(response.context["year"])
+                self.assertIn(self.post_with_tag.title, get_post_titles_in_response(response))
+
+    def test_invalid_year_returns_400(self):
+        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0"]:
+            with self.subTest(year=value):
+                response = self.client.get(self.index.url, {"year": value})
+
+                self.assertEqual(response.status_code, 400)
 
 
 class BlogIndexPagePostsTest(BlogIndexPageFilterTestBase):
