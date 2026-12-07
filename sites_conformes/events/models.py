@@ -1,3 +1,4 @@
+from django.core.exceptions import SuspiciousOperation
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -236,15 +237,15 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
 
         past_events = self.past_events
 
-        # Anything that is not a valid integer is dropped
-        try:
-            year = int(request.GET.get("year", ""))
-        except ValueError:
-            year = None
+        year = request.GET.get("year", None)
 
         if year:
-            past_events = past_events.filter(event_date_start__year=year)
-            extra_title = _("Events published in %(year)s") % {"year": year}
+            try:
+                year = int(year)
+                past_events = past_events.filter(event_date_start__year=year)
+                extra_title = _("Events published in %(year)s") % {"year": year}
+            except ValueError:
+                raise SuspiciousOperation("Invalid year")
 
         extra_breadcrumbs = {
             "links": [

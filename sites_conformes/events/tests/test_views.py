@@ -191,23 +191,14 @@ class EventsTestCase(WagtailPageTestCase):
         self.assertNotContains(response, "Événement passé")
         self.assertContains(response, "Événements publiés en 1999")
 
-    def test_events_archives_ignore_invalid_year(self):
+    def test_events_archives_invalid_year_raises_exception(self):
         self.add_old_event()
 
-        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0", ""]:
+        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0"]:
             with self.subTest(year=value):
                 response = self.client.get(self.events_index_page.url + "archives/", {"year": value})
 
-                self.assertEqual(response.status_code, 200)
-                self.assertIsNone(response.context["current_year"])
-                self.assertContains(response, "Événement passé")
-                self.assertContains(response, "Événement ancien")
-                self.assertContains(response, "Événements terminés")
-                self.assertNotContains(response, "Événements publiés en")
-                self.assertNotContains(response, "Année\u00a0:")
-                self.assertNotContains(response, 'aria-pressed="true"')
-                if value:
-                    self.assertNotContains(response, value)
+                self.assertEqual(response.status_code, 400)
 
     def test_event_is_renderable(self):
         self.assertPageIsRenderable(self.current_event)
