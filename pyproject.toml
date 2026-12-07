@@ -227,6 +227,7 @@ DEP002 = [
     "rust-just",        # installs the `just` CLI binary, no Python import
     "wand",             # ImageMagick backend auto-detected by Wagtail's Willow for animated GIFs (#390), never imported directly
     "wagtailmenus",     # obsolete app kept for its models/migrations (see config/settings.py), referenced only by string
+    "django-axes",      # referenced by string as "axes" in INSTALLED_APPS/MIDDLEWARE/AUTHENTICATION_BACKENDS
 ]
 
 # Blocks installation of known malware (typosquatting, deliberately malicious packages)

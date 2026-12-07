@@ -46,6 +46,11 @@ du dépôt fournit un modèle complet et commenté.
 | `ALLOWED_HOSTS` | Domaines autorisés à servir le site, séparés par des virgules. | `127.0.0.1,.localhost` | 🔴 |
 | `DATABASE_URL` | Adresse de connexion à la base PostgreSQL. Rempli automatiquement sur Scalingo. | *(aucun, obligatoire)* | 🔴 |
 | `AUTH_PASSWORD_MINIMUM_LENGTH` | Longueur minimale des mots de passe des comptes. | `15` | ⚪ |
+| `AXES_ENABLED` | Active la protection contre les attaques par force brute : après trop d’échecs de connexion par mot de passe, l’adresse IP est bloquée. | `True` | 🟠 |
+| `AXES_FAILURE_LIMIT` | Si `AXES_ENABLED` est à `True`, nombre d’échecs de connexion avant le blocage. | `3` | ⚪ |
+| `AXES_COOLOFF_TIME` | Si `AXES_ENABLED` est à `True`, durée du blocage, en minutes. | `30` | ⚪ |
+| `AXES_USE_ATTEMPT_EXPIRATION` | Si `AXES_ENABLED` est à `True`, enregistre en base la date de fin du blocage au lieu de la recalculer à partir du dernier échec. Dans les deux cas, le compteur est remis à zéro `AXES_COOLOFF_TIME` après le dernier échec : avec la durée fixe utilisée ici, le comportement ne change pas. | `False` | ⚪ |
+| `SF_TRUSTED_PROXY_COUNT` | Si `AXES_ENABLED` est à `True`, nombre de proxys placés devant le site qui ajoutent l’adresse du visiteur à l’en-tête `X-Forwarded-For` : `1` derrière Nginx ou sur Scalingo, `2` avec un CDN devant Nginx. Sans cela, la protection contre les attaques par force brute voit tous les visiteurs avec l’adresse du proxy, et quelques échecs de connexion bloquent tout le monde. Une valeur trop élevée permet au contraire de falsifier son adresse pour échapper au blocage. | `1` | 🟠 |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
 
 ## Domaine et URL

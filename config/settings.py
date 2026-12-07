@@ -612,16 +612,15 @@ SENTRY_USE_DEBUG_URL = getenv_bool("SENTRY_USE_DEBUG_URL", False)
 
 # Axes configuration
 # Standard recommanded settings per https://django-axes.readthedocs.io/en/latest/4_configuration.html
-# All are configurable through settings
+# All are configurable through env variables.
 
 AXES_ENABLED = getenv_bool("AXES_ENABLED", True)
+
 AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", 3))
-
-cooloff_time = os.getenv("AXES_COOLOFF_TIME", 30)
-
-if isinstance(cooloff_time, int) or cooloff_time.is_digit():
-    AXES_COOLOFF_TIME = timedelta(minutes=int(cooloff_time))
-else:
-    AXES_COOLOFF_TIME = None
-
+AXES_COOLOFF_TIME = timedelta(minutes=int(os.getenv("AXES_COOLOFF_TIME", 30)))
 AXES_USE_ATTEMPT_EXPIRATION = getenv_bool("AXES_USE_ATTEMPT_EXPIRATION", False)
+
+# Number of reverse proxies in front of the app that append to X-Forwarded-For (Nginx, Scalingo router…).
+# 0 uses REMOTE_ADDR. Too high a value lets clients spoof their IP and dodge the lockout.
+SF_TRUSTED_PROXY_COUNT = int(os.getenv("SF_TRUSTED_PROXY_COUNT", 1))
+AXES_CLIENT_IP_CALLABLE = "sites_conformes.core.utils.get_client_ip"

@@ -11,3 +11,7 @@ WHITENOISE_MANIFEST_STRICT = False
 FORCE_SCRIPT_NAME = ""
 WAGTAILADMIN_BASE_URL = "http://localhost"
 WAGTAIL_2FA_REQUIRED = False
+
+# The test client's login() doesn't pass the request to authenticate(), which django-axes requires.
+# Tests that exercise Axes enable it with override_settings.
+AXES_ENABLED = False
