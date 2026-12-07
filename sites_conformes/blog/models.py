@@ -296,8 +296,13 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
             }
             extra_title = _("Posts written by") + f" {source.name}"
 
-        author = request.GET.get("author")
+        author = request.GET.get("author", None)
         if author:
+            try:
+                author = int(author)
+            except ValueError:
+                raise SuspiciousOperation("Invalid value type for author")
+
             author = get_object_or_404(Person, id=author)
 
             extra_breadcrumbs = {
@@ -310,7 +315,6 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
             extra_title = _("Posts written by") + f" {author.name}"
 
         year = request.GET.get("year", None)
-
         if year:
             try:
                 year = int(year)

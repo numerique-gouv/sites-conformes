@@ -259,6 +259,18 @@ class BlogIndexPageFilterQueryTest(BlogIndexPageFilterTestBase):
                 self.assertIn(matching_post_title, post_titles)
                 self.assertNotIn(other_post_title, post_titles)
 
+    def test_unknown_author_returns_404(self):
+        response = self.client.get(self.index.url, {"author": "999999"})
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_invalid_author_returns_400(self):
+        for value in ["abc", "{{7*7}}", "²", "1 2", "1.0"]:
+            with self.subTest(author=value):
+                response = self.client.get(self.index.url, {"author": value})
+
+                self.assertEqual(response.status_code, 400)
+
     def test_url_author_filter_applies_even_when_filter_disabled_in_settings(self):
         filter_url = f"{self.index.url}?author={self.author.id}"
         self._set_filter_settings(filter_by_author=False)
