@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
 from django.conf import settings
@@ -105,4 +106,22 @@ class OIDCLogoutCallbackViewTestCase(TestCase):
         response = self.client.get(self.url, {"state": "known-state"})
 
         self.assertRedirects(response, settings.LOGOUT_REDIRECT_URL, fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class OIDCAuthenticationCallbackViewTestCase(TestCase):
+    @patch("mozilla_django_oidc.auth.requests.post")
+    def test_rejected_code_redirects_to_failure_url(self, mock_post):
+        mock_post.return_value.status_code = 400
+        mock_post.return_value.text = '{"error": "invalid_grant"}'
+        session = self.client.session
+        session["oidc_states"] = {"the-state": {"nonce": "the-nonce", "code_verifier": None}}
+        session.save()
+
+        with self.assertLogs("sites_conformes.proconnect.backends", level="WARNING"):
+            response = self.client.get(
+                reverse("oidc_authentication_callback"), {"code": "forgedcode123", "state": "the-state"}
+            )
+
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
         self.assertNotIn("_auth_user_id", self.client.session)
