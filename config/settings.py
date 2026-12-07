@@ -327,8 +327,7 @@ if os.getenv("S3_HOST"):
     }
 
     # "virtual" (bucket.host/key) or "path" (host/bucket/key). Unset lets botocore choose.
-    addressing_style = os.getenv("S3_ADDRESSING_STYLE", "")
-    if addressing_style:
+    if addressing_style := os.getenv("S3_ADDRESSING_STYLE", ""):
         options["addressing_style"] = addressing_style
 
     if public_host:
