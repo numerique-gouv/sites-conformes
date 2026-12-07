@@ -1,7 +1,7 @@
 import swapper
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
+from django.core.exceptions import SuspiciousOperation, ValidationError
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -313,8 +313,12 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
         year = get_param_year(request)
 
         if year:
-            posts = posts.filter(date__year=year)
-            extra_title = _("Posts published in %(year)s") % {"year": year}
+            try:
+                year = int(year)
+                posts = posts.filter(date__year=year)
+                extra_title = _("Posts published in %(year)s") % {"year": year}
+            except ValueError:
+                raise SuspiciousOperation("Invalid year")
 
         # Pagination
         page_number = request.GET.get("page")
