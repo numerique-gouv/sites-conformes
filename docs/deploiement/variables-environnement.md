@@ -48,6 +48,7 @@ du dépôt fournit un modèle complet et commenté.
 | `AUTH_PASSWORD_MINIMUM_LENGTH` | Longueur minimale des mots de passe des comptes. | `15` | ⚪ |
 | `SF_LOGIN_FAILURE_LIMIT` | Nombre d’échecs de connexion par mot de passe au-delà duquel le compte est temporairement bloqué. `0` désactive le blocage. Voir [Blocage des connexions](blocage-connexions) ci-dessous. | `10` | ⚪ |
 | `SF_LOGIN_COOLOFF_MINUTES` | Durée du blocage, en minutes. | `15` | ⚪ |
+| `SF_TRUSTED_PROXY_COUNT` | Nombre de proxys placés devant le site qui ajoutent l’adresse du visiteur à l’en-tête `X-Forwarded-For` : `1` derrière Nginx ou sur Scalingo, `2` avec un CDN devant Nginx, `0` sans proxy. Sert à enregistrer la bonne adresse IP lors des échecs de connexion. Une valeur trop élevée permet de falsifier cette adresse. | `1` | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
 
 (blocage-connexions)=
