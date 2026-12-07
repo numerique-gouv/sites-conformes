@@ -1,3 +1,5 @@
+import swapper
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -7,8 +9,8 @@ from django.db.models import BooleanField, Count, QuerySet
 from django.db.models.expressions import F
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
-from django.template.defaultfilters import slugify
 from django.utils import feedgenerator, timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from modelcluster.tags import ClusterTaggableManager
@@ -38,7 +40,7 @@ User = get_user_model()
 @register_snippet
 class Organization(Orderable):
     name = models.CharField(_("Name"), max_length=255)
-    slug = models.SlugField(max_length=80)
+    slug = models.SlugField(max_length=80, allow_unicode=True)
 
     panels = [
         TitleFieldPanel("name"),
@@ -106,7 +108,7 @@ class PersonSerializer(serializers.ModelSerializer):
 @register_snippet
 class Category(TranslatableMixin, index.Indexed, Orderable):
     name = models.CharField(max_length=80, unique=True, verbose_name=_("Category name"))
-    slug = models.SlugField(unique=True, max_length=80)
+    slug = models.SlugField(unique=True, max_length=80, allow_unicode=True)
     parent = models.ForeignKey(
         "self",
         blank=True,
@@ -159,7 +161,17 @@ class Category(TranslatableMixin, index.Indexed, Orderable):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = slugify(self.name, allow_unicode=getattr(settings, "WAGTAIL_ALLOW_UNICODE_SLUGS", True))
+            if not self.slug:
+                raise ValidationError(
+                    {
+                        "slug": _(
+                            "Cannot generate a slug from the category name “%(name)s”: "
+                            "it contains no letters or digits. Please set the slug manually."
+                        )
+                        % {"name": self.name}
+                    }
+                )
         return super(Category, self).save(*args, **kwargs)
 
     class Meta:
@@ -180,19 +192,6 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = ("id", "name", "slug", "description", "colophon", "parent")
         depth = 1
-
-
-class CategoryEntryPage(models.Model):
-    category = models.ForeignKey(Category, related_name="+", verbose_name=_("Category"), on_delete=models.CASCADE)
-    page = ParentalKey("BlogEntryPage", related_name="entry_categories")  # type: ignore
-    panels = [FieldPanel("category")]
-
-    def __str__(self):
-        return self.category
-
-
-class TagEntryPage(TaggedItemBase):
-    content_object = ParentalKey("BlogEntryPage", related_name="entry_tags")  # type: ignore
 
 
 class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
@@ -230,7 +229,7 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
         ),
     ]
 
-    subpage_types = ["sites_conformes_blog.BlogEntryPage"]
+    subpage_types = [swapper.get_model_name("sites_conformes_blog", "BlogEntryPage")]
 
     class Meta:
         verbose_name = _("Blog index")
@@ -238,6 +237,7 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
     @property
     def posts(self):
         # Get list of blog pages that are descendants of this page
+        BlogEntryPage = swapper.load_model("sites_conformes_blog", "BlogEntryPage")
         posts = BlogEntryPage.objects.descendant_of(self).live()
         posts = (
             posts.order_by("-date").select_related("owner").prefetch_related("tags", "blog_categories", "date__year")
@@ -506,14 +506,14 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
         )
 
 
-class BlogEntryPage(SitesConformesBasePage):
-    tags = ClusterTaggableManager(through="TagEntryPage", blank=True)
-    blog_categories = ParentalManyToManyField(
-        "Category",
-        through="CategoryEntryPage",
-        blank=True,
-        verbose_name=_("Categories"),
-    )
+class AbstractBlogEntryPage(SitesConformesBasePage):
+    """
+    Base class of the swappable blog entry model (setting ``SF_BLOGENTRYPAGE_MODEL``).
+
+    Declare ``tags``, ``blog_categories`` and their through models on the concrete subclass,
+    as ``BlogEntryPage`` does below.
+    """
+
     date = models.DateTimeField(verbose_name=_("Post date"), default=timezone.now)
     authors = ParentalManyToManyField(
         "sites_conformes_blog.Person", blank=True, help_text=_("Author entries can be created in Snippets > Persons")
@@ -562,5 +562,41 @@ class BlogEntryPage(SitesConformesBasePage):
     def get_absolute_url(self):
         return self.url
 
+    def get_template(self, request, *args, **kwargs):
+        # Wagtail derives ``template`` from the concrete model's app label;
+        # fall back to the shipped template when the subclass app has none.
+        return [self.template, "sites_conformes_blog/blog_entry_page.html"]
+
+    class Meta:
+        abstract = True
+
+
+class BlogEntryPage(AbstractBlogEntryPage):
     class Meta:
         verbose_name = _("Blog page")
+        swappable = swapper.swappable_setting("sites_conformes_blog", "BlogEntryPage")
+
+    if not swapper.is_swapped("sites_conformes_blog", "BlogEntryPage"):
+        # A swapped project declares its own tags, categories and through models (see AbstractBlogEntryPage);
+        # declaring ours against the swapped-in model would register phantom child relations on it.
+        tags = ClusterTaggableManager(through="TagEntryPage", blank=True)
+        blog_categories = ParentalManyToManyField(
+            "Category",
+            through="CategoryEntryPage",
+            blank=True,
+            verbose_name=_("Categories"),
+        )
+
+
+if not swapper.is_swapped("sites_conformes_blog", "BlogEntryPage"):
+
+    class CategoryEntryPage(models.Model):
+        category = models.ForeignKey(Category, related_name="+", verbose_name=_("Category"), on_delete=models.CASCADE)
+        page = ParentalKey(BlogEntryPage, related_name="entry_categories")  # type: ignore
+        panels = [FieldPanel("category")]
+
+        def __str__(self):
+            return self.category
+
+    class TagEntryPage(TaggedItemBase):
+        content_object = ParentalKey(BlogEntryPage, related_name="entry_tags")  # type: ignore

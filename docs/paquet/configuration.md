@@ -138,6 +138,21 @@ Pour que les tentatives échouées enregistrent l’adresse du visiteur et non c
 du proxy, définissez aussi `SF_TRUSTED_PROXY_COUNT` (nombre de proxys devant le
 site) et `AXES_CLIENT_IP_CALLABLE = "sites_conformes.core.utils.get_client_ip"`.
 
+## SF_BLOGENTRYPAGE_MODEL
+
+Modèle Django utilisé pour les articles de blog, au format `app_label.ModelName`.
+Il doit hériter de `AbstractBlogEntryPage` et déclarer lui-même ses champs `tags`
+et `blog_categories` ainsi que leurs modèles intermédiaires.
+
+Voir {doc}`modele-de-page-personnalise`. Comme `SF_CONTENTPAGE_MODEL`, ce réglage
+doit être défini avant la première migration du projet.
+
+Valeur par défaut :
+
+```python
+SF_BLOGENTRYPAGE_MODEL = "sites_conformes_blog.BlogEntryPage"
+```
+
 ## SF_DISABLE_LOCAL_LOGIN
 
 Désactive la connexion par identifiant et mot de passe : seul ProConnect permet
