@@ -299,6 +299,11 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
 
         author = get_param_int(request, "author")
         if author:
+            try:
+                author = int(author)
+            except ValueError:
+                raise SuspiciousOperation("Invalid value type for author")
+
             author = get_object_or_404(Person, id=author)
 
             extra_breadcrumbs = {
