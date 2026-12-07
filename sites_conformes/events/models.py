@@ -7,8 +7,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import get_language, gettext_lazy as _
 from icalendar import Calendar, Event, vText
+from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
-from modelcluster.tags import ClusterTaggableManager
 from taggit.models import TaggedItemBase
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel
 from wagtail.api import APIField
@@ -236,11 +236,15 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
 
         past_events = self.past_events
 
-        year = request.GET.get("year")
+        # Anything that is not a valid integer is dropped
+        try:
+            year = int(request.GET.get("year", ""))
+        except ValueError:
+            year = None
+
         if year:
             past_events = past_events.filter(event_date_start__year=year)
             extra_title = _("Events published in %(year)s") % {"year": year}
-            year = int(year)
 
         extra_breadcrumbs = {
             "links": [
