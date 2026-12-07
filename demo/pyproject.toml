@@ -29,7 +29,7 @@ exclude-newer-package = { pillow = false, certifi = false }
 profile = "django"
 max_blank_lines = 1
 blank_line_after_tag = "load"
-ignore = "H030,H031,H006,D018,T003"
+ignore = "H030,H006,D018,T003"
 indent = 2
 
 # TODO: remove [tool.uv.sources] once sites-conformes >= 3.2.0rc1 is on PyPI.
