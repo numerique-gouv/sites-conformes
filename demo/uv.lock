@@ -482,7 +482,7 @@ requires-dist = [{ name = "sites-conformes", editable = "../" }]
 [package.metadata.requires-dev]
 dev = [
     { name = "django-debug-toolbar", specifier = ">=6.1.0" },
-    { name = "djlint", specifier = ">=1.36.4" },
+    { name = "djlint", specifier = ">=1.54.0" },
 ]
 
 [[package]]
@@ -1604,7 +1604,7 @@ dev = [
     { name = "deptry", specifier = ">=0.25.1" },
     { name = "django-compressor", specifier = ">=4.5.1" },
     { name = "django-debug-toolbar", specifier = ">=5.2.0" },
-    { name = "djlint", specifier = ">=1.36.4" },
+    { name = "djlint", specifier = ">=1.54.0" },
     { name = "factory-boy", specifier = ">=3.3.3" },
     { name = "ipython", specifier = ">=9.3.0" },
     { name = "prek", specifier = ">=0.5.5" },
