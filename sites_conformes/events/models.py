@@ -1,3 +1,5 @@
+from datetime import MAXYEAR, MINYEAR
+
 from django.core.exceptions import SuspiciousOperation
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -248,10 +250,12 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
         if year:
             try:
                 year = int(year)
-                past_events = past_events.filter(event_date_start__year=year)
-                extra_title = _("Events published in %(year)s") % {"year": year}
             except ValueError:
                 raise SuspiciousOperation("Invalid year")
+            if not MINYEAR <= year <= MAXYEAR:
+                raise SuspiciousOperation("Invalid year")
+            past_events = past_events.filter(event_date_start__year=year)
+            extra_title = _("Events published in %(year)s") % {"year": year}
 
         extra_breadcrumbs = {
             "links": [
