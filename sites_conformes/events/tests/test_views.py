@@ -194,7 +194,7 @@ class EventsTestCase(WagtailPageTestCase):
     def test_events_archives_invalid_year_raises_exception(self):
         self.add_old_event()
 
-        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0"]:
+        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0", "0", "-1", "10000", "99999999999999999999"]:
             with self.subTest(year=value):
                 response = self.client.get(self.events_index_page.url + "archives/", {"year": value})
 

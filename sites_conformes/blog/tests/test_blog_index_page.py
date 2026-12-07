@@ -348,7 +348,7 @@ class BlogIndexPageFilterQueryTest(BlogIndexPageFilterTestBase):
                 self.assertIn(self.post_with_tag.title, get_post_titles_in_response(response))
 
     def test_invalid_year_returns_400(self):
-        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0"]:
+        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0", "0", "-1", "10000", "99999999999999999999"]:
             with self.subTest(year=value):
                 response = self.client.get(self.index.url, {"year": value})
 
