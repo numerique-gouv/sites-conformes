@@ -15,6 +15,7 @@ https://github.com/betagouv/tous-a-bord/blob/main/config/settings.py
 
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
@@ -117,6 +118,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.sitemaps",
     "django.contrib.staticfiles",
+    "axes",
     "widget_tweaks",
     "dsfr",
     "sites_conformes.customimages",
@@ -165,6 +167,7 @@ MIDDLEWARE = [
     "sites_conformes.core.middleware.IframeMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 if SF_USE_WHITENOISE:
@@ -541,6 +544,11 @@ SF_DISABLE_LOCAL_LOGIN = getenv_bool("SF_DISABLE_LOCAL_LOGIN", False)
 LOGIN_REDIRECT_URL = f"{FORCE_SCRIPT_NAME}/"
 LOGOUT_REDIRECT_URL = f"{FORCE_SCRIPT_NAME}/"
 
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
 if PROCONNECT_ACTIVATED:
     INSTALLED_APPS += [
         "mozilla_django_oidc",
@@ -552,10 +560,6 @@ if PROCONNECT_ACTIVATED:
         WAGTAIL_PASSWORD_RESET_ENABLED = False
         WAGTAIL_PASSWORD_MANAGEMENT_ENABLED = False
         WAGTAILUSERS_PASSWORD_ENABLED = False
-    else:
-        AUTHENTICATION_BACKENDS = [
-            "django.contrib.auth.backends.ModelBackend",
-        ]
 
     AUTHENTICATION_BACKENDS.append("sites_conformes.proconnect.backends.OIDCAuthenticationBackend")
 
@@ -605,3 +609,19 @@ if sentry_dsn := os.getenv("SENTRY_DSN"):
     )
 
 SENTRY_USE_DEBUG_URL = getenv_bool("SENTRY_USE_DEBUG_URL", False)
+
+# Axes configuration
+# Standard recommanded settings per https://django-axes.readthedocs.io/en/latest/4_configuration.html
+# All are configurable through settings
+
+AXES_ENABLED = getenv_bool("AXES_ENABLED", True)
+AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", 3))
+
+cooloff_time = os.getenv("AXES_COOLOFF_TIME", 30)
+
+if isinstance(cooloff_time, int) or cooloff_time.is_digit():
+    AXES_COOLOFF_TIME = timedelta(minutes=int(cooloff_time))
+else:
+    AXES_COOLOFF_TIME = None
+
+AXES_USE_ATTEMPT_EXPIRATION = getenv_bool("AXES_USE_ATTEMPT_EXPIRATION", False)
