@@ -3,7 +3,7 @@
 {% load i18n static dsfr_tags wagtailcore_tags wagtailimages_tags wagtail_dsfr_tags numerique_filters %}
 
 {% block content %}
-  {% include "sites_conformes_core/blocks/heading.html" %}
+  {% include "numerique_gouv/blocks/entry_page_hero.html" %}
   {% include "sites_conformes_core/blocks/messages.html" %}
 
   {% with organizations=page.organizations.all %}
@@ -13,7 +13,13 @@
       </div>
       <div class="fr-grid-row fr-grid-row--center fr-mb-3w">
         <div class="fr-col fr-col-md-8">
-          {% if page.show_title %}
+          {% if page.old_hero_image %}
+            {% image page.old_hero_image width-450 as header_image %}
+            <img class="ng-image-max-100"
+                 src="{{ header_image.full_url }}"
+                 alt="{% if not page.old_hero_image.decorative %}{{ page.old_hero_image.contextual_alt_text }}{% endif %}" />
+          {% endif %}
+          {% if page.show_title or page.has_old_hero %}
             <h1>
               {{ page.title }}
               {% include "sites_conformes_core/blocks/page_visibility.html" %}
