@@ -1,0 +1,7 @@
+{% comment %}
+  On entry pages, the legacy "configurable header" (old_hero) image is displayed inline
+  above the title, as before the migration to the hero, instead of as a full-width banner.
+{% endcomment %}
+{% if not page.has_old_hero %}
+  {% include "sites_conformes_core/blocks/heading.html" %}
+{% endif %}

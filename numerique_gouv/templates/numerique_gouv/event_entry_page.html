@@ -3,7 +3,7 @@
 {% load i18n static dsfr_tags wagtailcore_tags wagtailimages_tags wagtailroutablepage_tags %}
 
 {% block content %}
-  {% include "sites_conformes_core/blocks/heading.html" %}
+  {% include "numerique_gouv/blocks/entry_page_hero.html" %}
   {% include "sites_conformes_core/blocks/messages.html" %}
 
   {% with categories=page.event_categories.all %}
@@ -14,7 +14,13 @@
       </div>
       <div class="fr-grid-row fr-grid-row--center">
         <div class="fr-col fr-col-md-8">
-          {% if page.show_title %}<h1 class="fr-my-2w">{{ page.title }}</h1>{% endif %}
+          {% if page.old_hero_image %}
+            {% image page.old_hero_image width-450 as header_image %}
+            <img class="ng-image-max-100"
+                 src="{{ header_image.full_url }}"
+                 alt="{% if not page.old_hero_image.decorative %}{{ page.old_hero_image.contextual_alt_text }}{% endif %}" />
+          {% endif %}
+          {% if page.show_title or page.has_old_hero %}<h1 class="fr-my-2w">{{ page.title }}</h1>{% endif %}
           <p>
             <strong>
               <span class="fr-icon-calendar-event-fill click-to-copy" aria-hidden="true"></span>

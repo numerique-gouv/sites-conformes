@@ -42,31 +42,46 @@ class HeroHeaderTestCase(NumeriqueTestCase):
         self.assertEqual(html.count("<h1"), 1)
         self.assertEqual(html.index("<h1") < html.index("fr-breadcrumb"), in_hero)
 
-    def test_blog_entry_displays_the_hero_banner(self):
+    def add_event(self, **kwargs):
+        events_index = self.add_page(self.home, NumeriqueEventsIndexPage, title="Événements", slug="evenements")
+        return self.add_page(
+            events_index,
+            NumeriqueEventPage,
+            title="Événement",
+            event_date_start=timezone.now(),
+            event_date_end=timezone.now(),
+            **kwargs,
+        )
+
+    def assertImageInline(self, response, image):
+        """The old_hero image is displayed inline above the title, not as a full-width banner."""
+        html = response.content.decode()
+        self.assertNotContains(response, "cmsfr-hero")
+        self.assertContains(response, 'class="ng-image-max-100"')
+        self.assertContains(response, image.get_rendition("width-450").url)
+        self.assertLess(html.index(image.get_rendition("width-450").url), html.index("<h1"))
+
+    def test_blog_entry_displays_the_old_hero_image_inline(self):
         post = self.add_post(hero=old_hero(self.hero_image))
 
         response = self.client.get(post.url)
 
         self.assertEqual(post.cover.id, self.hero_image.id)
-        self.assertContains(response, "cmsfr-hero")
-        self.assertContains(response, self.hero_image.get_rendition("fill-1200x350").url)
+        self.assertImageInline(response, self.hero_image)
 
     def test_blog_entry_ignores_the_legacy_header_image(self):
         post = self.add_post(hero=old_hero(self.hero_image), header_image=self.legacy_image)
 
         response = self.client.get(post.url)
 
-        self.assertContains(response, self.hero_image.get_rendition("fill-1200x350").url)
+        self.assertContains(response, self.hero_image.get_rendition("width-450").url)
         self.assertNotContains(response, "legacy")
 
-    def test_blog_entry_title_follows_the_hero_checkbox(self):
-        post = self.add_post(hero=old_hero(self.hero_image, header_with_title=False), header_with_title=True)
-        self.assertTitleInHero(self.client.get(post.url), in_hero=False)
-
-        post.hero = old_hero(self.hero_image, header_with_title=True)
-        post.header_with_title = False
-        post.save()
-        self.assertTitleInHero(self.client.get(post.url), in_hero=True)
+    def test_blog_entry_with_old_hero_always_shows_the_title_below_the_breadcrumb(self):
+        for with_title in (False, True):
+            post = self.add_post(hero=old_hero(self.hero_image, header_with_title=with_title))
+            self.assertTitleInHero(self.client.get(post.url), in_hero=False)
+            post.delete()
 
     def test_blog_entry_without_hero_shows_the_title(self):
         post = self.add_post()
@@ -74,23 +89,34 @@ class HeroHeaderTestCase(NumeriqueTestCase):
         response = self.client.get(post.url)
 
         self.assertNotContains(response, "cmsfr-hero")
+        self.assertNotContains(response, "ng-image-max-100")
         self.assertTitleInHero(response, in_hero=False)
 
-    def test_event_entry_title_follows_the_hero_checkbox(self):
-        events_index = self.add_page(self.home, NumeriqueEventsIndexPage, title="Événements", slug="evenements")
-        event = self.add_page(
-            events_index,
-            NumeriqueEventPage,
-            title="Événement",
-            event_date_start=timezone.now(),
-            event_date_end=timezone.now(),
-            hero=old_hero(self.hero_image, header_with_title=True),
+    def test_blog_entry_renders_other_hero_types_normally(self):
+        post = self.add_post(
+            hero=[
+                {
+                    "type": "hero_text_image",
+                    "value": {
+                        "text_content": {"title": "Titre du hero"},
+                        "image": {"image": self.hero_image.id, "alt_text": "", "decorative": True},
+                    },
+                }
+            ]
         )
+
+        response = self.client.get(post.url)
+
+        self.assertContains(response, "cmsfr-hero-media")
+        self.assertNotContains(response, "ng-image-max-100")
+
+    def test_event_entry_displays_the_old_hero_image_inline(self):
+        event = self.add_event(hero=old_hero(self.hero_image, header_with_title=True))
 
         response = self.client.get(event.url)
 
-        self.assertContains(response, self.hero_image.get_rendition("fill-1200x350").url)
-        self.assertTitleInHero(response, in_hero=True)
+        self.assertImageInline(response, self.hero_image)
+        self.assertTitleInHero(response, in_hero=False)
 
     def test_preview_image_falls_back_on_the_hero_image(self):
         post = self.add_post(hero=old_hero(self.hero_image), header_image=self.legacy_image)
