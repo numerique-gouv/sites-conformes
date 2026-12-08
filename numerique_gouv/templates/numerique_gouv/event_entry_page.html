@@ -3,6 +3,7 @@
 {% load i18n static dsfr_tags wagtailcore_tags wagtailimages_tags wagtailroutablepage_tags %}
 
 {% block content %}
+  {% include "sites_conformes_core/blocks/heading.html" %}
   {% include "sites_conformes_core/blocks/messages.html" %}
 
   {% with categories=page.event_categories.all %}
@@ -13,13 +14,7 @@
       </div>
       <div class="fr-grid-row fr-grid-row--center">
         <div class="fr-col fr-col-md-8">
-          <div>
-            {% if page.header_image %}
-              {% image page.header_image width-450 as header_image %}
-              <img class="ng-image-max-100" src="{{ header_image.full_url }}" alt="" />
-            {% endif %}
-          </div>
-          <h1 class="fr-my-2w">{{ page.title }}</h1>
+          {% if page.show_title %}<h1 class="fr-my-2w">{{ page.title }}</h1>{% endif %}
           <p>
             <strong>
               <span class="fr-icon-calendar-event-fill click-to-copy" aria-hidden="true"></span>
@@ -86,7 +81,7 @@
   {% endwith %}
 
   <div class="fr-container fr-my-6w">
-    <div class="fr-card{% if page.header_image %} fr-card--horizontal{% else %} fr-card--download{% endif %}">
+    <div class="fr-card{% if page.cover %} fr-card--horizontal{% else %} fr-card--download{% endif %}">
       <div class="fr-card__body">
         <div class="fr-card__content">
           <h2 class="fr-card__title">{{ page.title }}</h2>
@@ -116,8 +111,8 @@
 
       <div class="fr-card__header">
         <div class="fr-card__img">
-          {% if page.header_image %}
-            {% image page.header_image width-450 as header_image %}
+          {% if page.cover %}
+            {% image page.cover width-450 as header_image %}
             <img class="ng-image-max-100" src="{{ header_image.full_url }}" alt="" />
 
           {% else %}

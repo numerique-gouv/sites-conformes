@@ -49,12 +49,10 @@
       </div>
     </div>
   </div>
-  {% if page.header_image %}
+  {% if page.cover %}
     <div class="fr-card__header">
       <div class="fr-card__img">
-        <img class="fr-responsive-img"
-             src="{{ page.header_image.file.url }}"
-             alt="">
+        <img class="fr-responsive-img" src="{{ page.cover.file.url }}" alt="">
       </div>
       {% if page.page_tags.all %}
         <ul class="fr-badges-group">
