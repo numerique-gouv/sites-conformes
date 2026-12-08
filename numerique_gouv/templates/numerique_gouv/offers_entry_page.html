@@ -3,17 +3,15 @@
 {% load static dsfr_tags wagtailcore_tags wagtailimages_tags i18n %}
 
 {% block content %}
-  <div class="fr-container fr-pt-4w">
-    {% include "sites_conformes_core/blocks/breadcrumbs.html" %}
-    {% if not page.header_with_title %}{% endif %}
-  </div>
+  {% include "sites_conformes_core/blocks/heading.html" %}
+  <div class="fr-container fr-pt-4w">{% include "sites_conformes_core/blocks/breadcrumbs.html" %}</div>
 
   <div class="fr-py-5w fr-my-5w"
        style="background: var(--background-alt-blue-ecume)">
     <div class="fr-container">
       <div class="fr-grid-row fr-grid-row--gutters">
         <div class="{% if page.organization_title %}fr-col-md-8{% endif %}">
-          <h1 class="fr-text-title--blue-france">{{ page.title }}</h1>
+          {% if page.show_title %}<h1 class="fr-text-title--blue-france">{{ page.title }}</h1>{% endif %}
           <ul style="list-style: none; display: flex; flex-wrap: wrap;">
             {% for organization in page.organizations.all %}
               <li class="fr-mr-1w">

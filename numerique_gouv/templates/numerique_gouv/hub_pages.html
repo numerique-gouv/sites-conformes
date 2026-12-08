@@ -3,10 +3,11 @@
 {% load static dsfr_tags wagtailcore_tags wagtailimages_tags i18n numerique_filters %}
 
 {% block content %}
-  {% include "numerique_gouv/blocks/hub_pages_heading.html" %}
+  {% include "sites_conformes_core/blocks/heading.html" %}
   <div class="fr-container fr-pt-4w">
     {% include "sites_conformes_core/blocks/breadcrumbs.html" %}
-    {% if not page.header_with_title %}<h1>{{ page.title }}</h1>{% endif %}
+    {% if page.show_title %}<h1>{{ page.title }}</h1>{% endif %}
+    {% if page.introduction_text %}<p>{{ page.introduction_text }}</p>{% endif %}
   </div>
 
   {% include "sites_conformes_core/blocks/messages.html" %}

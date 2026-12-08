@@ -15,7 +15,7 @@ from wagtail.fields import StreamField
 from wagtail.images import get_image_model_string
 from wagtail.snippets.models import register_snippet
 
-from numerique_gouv.abstract import NumeriqueBasePage
+from numerique_gouv.abstract import HeroHeaderMixin, NumeriqueBasePage
 
 
 class NumeriquePage(NumeriqueBasePage):
@@ -422,7 +422,7 @@ class ProductsIndexPage(NumeriqueBasePage):
         )
 
 
-class NumeriqueBlogEntryPage(BlogEntryPage):
+class NumeriqueBlogEntryPage(HeroHeaderMixin, BlogEntryPage):
     major_areas = ParentalManyToManyField(
         "numerique_gouv.MajorArea", blank=True, verbose_name=_("Major Areas of Actions")
     )
@@ -704,7 +704,7 @@ class NumeriqueEventsIndexPage(EventsIndexPage):
         verbose_name = _("Numerique events index page")
 
 
-class NumeriqueEventPage(EventEntryPage):
+class NumeriqueEventPage(HeroHeaderMixin, EventEntryPage):
     major_areas = ParentalManyToManyField(
         "numerique_gouv.MajorArea", blank=True, verbose_name=_("Major Areas of Actions")
     )
