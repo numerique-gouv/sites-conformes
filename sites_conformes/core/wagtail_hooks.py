@@ -22,6 +22,8 @@ def deny_authenticated_users_outside_restricted_groups(page, request, serve_args
     Wagtail redirects them to the login page, which is the admin login page here:
     it sends a user who can access the admin straight back to the page, hence an
     endless redirect loop. Anonymous visitors keep the login redirect.
+
+    To be deleted when https://github.com/wagtail/wagtail/issues/4297 is solved.
     """
     if not request.user.is_authenticated:
         return
