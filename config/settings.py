@@ -595,8 +595,9 @@ if sentry_dsn := os.getenv("SENTRY_DSN"):
     import sentry_sdk  # noqa: E402
     from sentry_sdk.integrations.logging import ignore_logger  # noqa: E402
 
-    # Requests rejected with a 400 are client errors, not something to be alerted about.
-    ignore_logger("django.security.SuspiciousOperation")
+    # Invalid query parameters are rejected with a 400: client errors, not something to be alerted about.
+    # Other SuspiciousOperation errors (e.g. ProConnect/OIDC state or token failures) are still reported.
+    ignore_logger("django.security.InvalidQueryParameter")
 
     # Share of requests traced for performance monitoring; tracing is
     # disabled while unset.
