@@ -198,6 +198,9 @@ S3_PUBLIC_RENDITIONS=True
 S3_PUBLIC_RENDITIONS_DOMAIN=medias.mon-site.gouv.fr
 ```
 
+Si la valeur commence par `http://` ou `https://`, le site refuse de démarrer
+et affiche l’erreur `sites_conformes_core.E002`.
+
 Puis vérifiez avec `just check-public-renditions` (voir
 {ref}`s3-verifier-rendus`) et purgez les rendus existants. En
 cas d’échec, la commande indique la piste à suivre : un code 403 signale en

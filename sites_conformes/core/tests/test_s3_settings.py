@@ -3,8 +3,10 @@ import runpy
 from unittest.mock import patch
 
 from django.conf import settings
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from storages.backends.s3 import S3Storage
+
+from sites_conformes.core.checks import check_public_renditions_domain
 
 S3_ENV = {
     "S3_HOST": "s3.eu-west-par.io.cloud.ovh.net",
@@ -82,3 +84,32 @@ class S3PublicRenditionsDomainTestCase(SimpleTestCase):
 
         self.assertTrue(url.startswith("https://s3.eu-west-par.io.cloud.ovh.net/my-bucket/medias/images/photo.jpg?"))
         self.assertIn("X-Amz-Signature=", url)
+
+
+def renditions_storages(custom_domain):
+    return {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "renditions": {"BACKEND": "storages.backends.s3.S3Storage", "OPTIONS": {"custom_domain": custom_domain}},
+    }
+
+
+class S3PublicRenditionsDomainCheckTestCase(SimpleTestCase):
+    def test_https_prefix_is_an_error(self):
+        with override_settings(STORAGES=renditions_storages("https://medias.example.gouv.fr")):
+            errors = check_public_renditions_domain(None)
+
+        self.assertEqual([error.id for error in errors], ["sites_conformes_core.E002"])
+
+    def test_http_prefix_is_an_error(self):
+        with override_settings(STORAGES=renditions_storages("HTTP://medias.example.gouv.fr")):
+            errors = check_public_renditions_domain(None)
+
+        self.assertEqual([error.id for error in errors], ["sites_conformes_core.E002"])
+
+    def test_bare_domain_is_valid(self):
+        with override_settings(STORAGES=renditions_storages("medias.example.gouv.fr")):
+            self.assertEqual(check_public_renditions_domain(None), [])
+
+    def test_no_renditions_storage(self):
+        with override_settings(STORAGES={"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}}):
+            self.assertEqual(check_public_renditions_domain(None), [])
