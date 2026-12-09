@@ -3,7 +3,7 @@ from datetime import MAXYEAR, MINYEAR
 from django.core.exceptions import SuspiciousOperation
 from django.test import RequestFactory, SimpleTestCase
 
-from sites_conformes.core.services.url_params import get_param_int, get_param_year
+from sites_conformes.core.services.url_params import InvalidQueryParameter, get_param_int, get_param_year
 
 INVALID_INTEGERS = ["abc", "{{7*7}}", "²", "1 2", "1.0", "0x10"]
 
@@ -31,7 +31,7 @@ class GetParamIntTestCase(SimpleTestCase):
     def test_invalid_values_raise(self):
         for value in INVALID_INTEGERS:
             with self.subTest(value=value):
-                with self.assertRaisesMessage(SuspiciousOperation, "Invalid page"):
+                with self.assertRaisesMessage(InvalidQueryParameter, "Invalid page"):
                     get_param_int(self.get_request(page=value), "page")
 
     def test_bounds_are_inclusive(self):
@@ -45,18 +45,22 @@ class GetParamIntTestCase(SimpleTestCase):
     def test_out_of_bounds_values_raise(self):
         for value in ["0", "-1", "11", "99999999999999999999"]:
             with self.subTest(value=value):
-                with self.assertRaises(SuspiciousOperation):
+                with self.assertRaises(InvalidQueryParameter):
                     get_param_int(self.get_request(page=value), "page", min_value=1, max_value=10)
 
     def test_min_value_only(self):
         self.assertEqual(get_param_int(self.get_request(page="1000"), "page", min_value=1), 1000)
-        with self.assertRaises(SuspiciousOperation):
+        with self.assertRaises(InvalidQueryParameter):
             get_param_int(self.get_request(page="0"), "page", min_value=1)
 
     def test_max_value_only(self):
         self.assertEqual(get_param_int(self.get_request(page="-1000"), "page", max_value=10), -1000)
-        with self.assertRaises(SuspiciousOperation):
+        with self.assertRaises(InvalidQueryParameter):
             get_param_int(self.get_request(page="11"), "page", max_value=10)
+
+    def test_error_is_a_suspicious_operation(self):
+        # Keeps the HTTP 400 response Django gives to any SuspiciousOperation
+        self.assertTrue(issubclass(InvalidQueryParameter, SuspiciousOperation))
 
     def test_default_is_not_checked_against_bounds(self):
         self.assertEqual(get_param_int(self.get_request(), "page", default=0, min_value=1), 0)
@@ -81,5 +85,5 @@ class GetParamYearTestCase(SimpleTestCase):
     def test_invalid_years_raise(self):
         for value in [*INVALID_INTEGERS, "2025.0", "0", "-1", "10000", "99999999999999999999"]:
             with self.subTest(year=value):
-                with self.assertRaisesMessage(SuspiciousOperation, "Invalid year"):
+                with self.assertRaisesMessage(InvalidQueryParameter, "Invalid year"):
                     get_param_year(self.get_request(year=value))
