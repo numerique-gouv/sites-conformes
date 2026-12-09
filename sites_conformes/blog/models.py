@@ -1,7 +1,7 @@
 import swapper
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.exceptions import SuspiciousOperation, ValidationError
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -299,11 +299,6 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
 
         author = get_param_int(request, "author")
         if author:
-            try:
-                author = int(author)
-            except ValueError:
-                raise SuspiciousOperation("Invalid value type for author")
-
             author = get_object_or_404(Person, id=author)
 
             extra_breadcrumbs = {

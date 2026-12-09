@@ -1,4 +1,3 @@
-from django.core.exceptions import SuspiciousOperation
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -130,11 +129,6 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
 
         author = get_param_int(request, "author")
         if author:
-            try:
-                author = int(author)
-            except ValueError:
-                raise SuspiciousOperation("Invalid value type for author")
-
             author = get_object_or_404(Person, id=author)
 
             extra_title = _("Events created by") + f" {author.name}"
