@@ -277,7 +277,7 @@ class CustomBlogRecentEntriesBlock(BlogRecentEntriesBlock):
                 "author_filter",
                 "source_filter",
                 "show_filters",
-                BlockGroup(children=["see_all_button_text", "is_see_all_link_filtered"], heading=_("Block button")),
+                BlockGroup(children=["see_all_button_text", "is_see_all_link_filtered"], heading=_("Block buttons")),
                 "page_tag_filter",
             ],
         )
