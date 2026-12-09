@@ -1,5 +1,3 @@
-from datetime import MAXYEAR, MINYEAR
-
 from django.core.exceptions import SuspiciousOperation
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -22,6 +20,7 @@ from wagtail.search import index
 from sites_conformes.blog.models import Category, CategorySerializer, Organization, Person, PersonSerializer
 from sites_conformes.core.abstract import SitesConformesBasePage
 from sites_conformes.core.models import CmsDsfrConfig, Tag
+from sites_conformes.core.services.url_params import get_param_year
 from sites_conformes.events.forms import EventSearchForm
 
 
@@ -245,15 +244,9 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
 
         past_events = self.past_events
 
-        year = request.GET.get("year", None)
+        year = get_param_year(request)
 
         if year:
-            try:
-                year = int(year)
-            except ValueError:
-                raise SuspiciousOperation("Invalid year")
-            if not MINYEAR <= year <= MAXYEAR:
-                raise SuspiciousOperation("Invalid year")
             past_events = past_events.filter(event_date_start__year=year)
             extra_title = _("Events published in %(year)s") % {"year": year}
 
