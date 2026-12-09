@@ -16,6 +16,7 @@ from sites_conformes.core.blocks import (
 )
 from sites_conformes.core.constants import HEADING_CHOICES
 from wagtail import blocks
+from wagtail.blocks import BlockGroup
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.snippets.blocks import SnippetChooserBlock
 
@@ -206,11 +207,26 @@ class CustomItemGridBlock(ItemGridBlock):
 class CustomRecentEntriesStructValue(RecentEntriesStructValue):
     def posts(self):
         index_page = self.get("index_page")
+        is_blog = not index_page
 
-        if not index_page:
+        if is_blog:
             index_page = self.get("blog")
+            # NumeriqueBlogIndexPage.posts is not ordered: show the latest posts first
+            posts = index_page.posts.order_by("-date")
+        else:
+            # Keep the events index ordering (upcoming events, by start date)
+            posts = index_page.posts
 
-        posts = index_page.posts
+        category_filter = self.get("category_filter")
+        if category_filter:
+            if is_blog:
+                posts = posts.filter(blog_categories=category_filter)
+            else:
+                posts = posts.filter(event_categories=category_filter)
+
+        tag_filter = self.get("tag_filter")
+        if tag_filter:
+            posts = posts.filter(tags=tag_filter)
 
         page_tag_filter = self.get("page_tag_filter")
         if page_tag_filter:
@@ -225,7 +241,7 @@ class CustomRecentEntriesStructValue(RecentEntriesStructValue):
             posts = posts.filter(authors__organization=source_filter)
 
         entries_count = self.get("entries_count")
-        return posts.order_by("-date")[:entries_count]
+        return posts[:entries_count]
 
     def current_filters(self) -> dict:
         filters = super().current_filters()
@@ -242,15 +258,29 @@ class CustomBlogRecentEntriesBlock(BlogRecentEntriesBlock):
     entries_count = blocks.IntegerBlock(
         label=_("Number of entries"), required=False, min_value=1, max_value=12, default=3
     )
-    category_filter = SnippetChooserBlock(
-        "sites_conformes_blog.Category", label=_("Filter by category"), required=False
-    )
     page_tag_filter = SnippetChooserBlock("numerique_gouv.PageTag", label=_("Filter by tag"), required=False)
 
     class Meta:
         icon = "placeholder"
         template = "numerique_gouv/blocks/custom_blog_recent_entries.html"
         value_class = CustomRecentEntriesStructValue
+        # Only the blocks listed here are displayed in the admin: the inherited layout misses page_tag_filter.
+        # The order must match the current one (page_tag_filter last), or the StreamField definition changes.
+        form_layout = BlockGroup(
+            children=[
+                "title",
+                "heading_tag",
+                "blog",
+                "entries_count",
+                "category_filter",
+                "tag_filter",
+                "author_filter",
+                "source_filter",
+                "show_filters",
+                BlockGroup(children=["see_all_button_text", "is_see_all_link_filtered"], heading=_("Block button")),
+                "page_tag_filter",
+            ],
+        )
 
 
 class Slider(blocks.StructBlock):
