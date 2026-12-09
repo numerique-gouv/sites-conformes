@@ -21,9 +21,9 @@ RENDITIONS_SETTINGS = {
 
 @override_settings(**RENDITIONS_SETTINGS)
 class CheckPublicRenditionsTestCase(SimpleTestCase):
-    def run_command(self, response=None, error=None):
+    def run_command(self, response=None, side_effect=None):
         stdout = StringIO()
-        get = Mock(return_value=response, side_effect=error)
+        get = Mock(return_value=response, side_effect=side_effect)
         with patch("sites_conformes.core.management.commands.check_public_renditions.requests.get", get):
             try:
                 call_command("check_public_renditions", stdout=stdout)
@@ -32,14 +32,34 @@ class CheckPublicRenditionsTestCase(SimpleTestCase):
                 self.get = get
 
     def assert_test_file_deleted(self):
-        _directories, files = storages["renditions"].listdir("")
-        self.assertEqual(files, [])
+        storage = storages["renditions"]
+        self.assertEqual(storage.listdir("")[1], [])
+        if storage.exists("images"):
+            self.assertEqual(storage.listdir("images")[1], [])
+
+    @staticmethod
+    def serve_test_file(url, timeout):
+        """Answer like a working bucket: return the content of the file that the command uploaded."""
+        name = url.removeprefix("https://medias.example.gouv.fr/")
+        with storages["renditions"].open(name) as f:
+            return Mock(status_code=200, content=f.read())
 
     def test_success(self):
-        self.run_command(Mock(status_code=200))
+        self.run_command(side_effect=self.serve_test_file)
 
-        self.get.assert_called_once_with("https://medias.example.gouv.fr/public-renditions-check.txt", timeout=10)
+        self.get.assert_called_once()
+        self.assertRegex(
+            self.get.call_args.args[0],
+            r"^https://medias\.example\.gouv\.fr/images/public-renditions-check-[0-9a-f]{32}\.png$",
+        )
+        self.assertEqual(self.get.call_args.kwargs, {"timeout": 10})
         self.assertIn("Public renditions are readable without credentials.", self.stdout)
+        self.assert_test_file_deleted()
+
+    def test_unexpected_content(self):
+        with self.assertRaisesMessage(CommandError, "HTTP 200, but not the test file"):
+            self.run_command(Mock(status_code=200, content=b"<html>OVHcloud</html>"))
+
         self.assert_test_file_deleted()
 
     def test_path_style_rejected(self):
@@ -56,7 +76,7 @@ class CheckPublicRenditionsTestCase(SimpleTestCase):
 
     def test_network_error(self):
         with self.assertRaisesMessage(CommandError, "The test file could not be fetched"):
-            self.run_command(error=requests.ConnectionError("unreachable"))
+            self.run_command(side_effect=requests.ConnectionError("unreachable"))
 
         self.assert_test_file_deleted()
 

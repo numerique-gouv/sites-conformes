@@ -113,9 +113,9 @@ S3_ADDRESSING_STYLE=virtual
 
 ### Vérifier avant d’activer
 
-La commande suivante dépose un fichier de test dans le stockage des rendus,
-le télécharge sans authentification, puis le supprime. En cas d’échec, elle
-indique la piste à suivre :
+La commande suivante dépose une petite image de test à côté des rendus (dans
+le dossier `images/`), la télécharge sans authentification, vérifie son
+contenu, puis la supprime. En cas d’échec, elle indique la piste à suivre :
 
 ```sh
 just check-public-renditions
@@ -205,7 +205,9 @@ Puis vérifiez avec `just check-public-renditions` (voir
 {ref}`s3-verifier-rendus`) et purgez les rendus existants. En
 cas d’échec, la commande indique la piste à suivre : un code 403 signale en
 général un en-tête `Host` incorrect, un code 404 un problème de
-correspondance entre la racine du domaine et celle du bucket.
+correspondance entre la racine du domaine et celle du bucket. La commande
+vérifie aussi le contenu de l’image reçue : elle échoue si le domaine répond par
+une autre page, ce qui signale en général un en-tête `Host` incorrect.
 
 `S3_ADDRESSING_STYLE` n’a plus d’effet sur l’adresse des rendus, puisque c’est
 votre domaine qui est utilisé. Elle ne concerne alors que l’adresse des images
