@@ -156,7 +156,6 @@ MIDDLEWARE = [
     # Outside of the session and CSRF middlewares, to see the cookies they set
     "sites_conformes.core.middleware.PublicCacheMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    "sites_conformes.core.middleware.FrontOfficeCSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -165,6 +164,8 @@ MIDDLEWARE = [
     "sites_conformes.dashboard.middleware.VerifyUserStaticFilesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "sites_conformes.core.middleware.IframeMiddleware",
+    # Inside IframeMiddleware, which adds "frame-ancestors" to the policy it sets
+    "sites_conformes.core.middleware.FrontOfficeCSPMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
 ]
@@ -592,16 +593,21 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # sites_conformes.core.middleware.IframeMiddleware.
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
-# Content Security Policy, in report-only mode: browsers report the violations but block nothing.
-# Disabled by default. The admin is excluded, see FrontOfficeCSPMiddleware.
-# The enforced "frame-ancestors" directive is sent separately by IframeMiddleware.
-SF_CSP_REPORT_ONLY = getenv_bool("SF_CSP_REPORT_ONLY", False)
+# Content Security Policy of the public site, the admin is excluded (see FrontOfficeCSPMiddleware):
+# - "off" (default): no policy,
+# - "report-only": browsers report the violations but block nothing,
+# - "enforce": browsers block what the policy does not allow.
+# The "frame-ancestors" directive is always enforced, by IframeMiddleware.
+CSP_MODES = ("off", "report-only", "enforce")
+SF_CSP_MODE = os.getenv("SF_CSP_MODE", "off").strip().lower()
+if SF_CSP_MODE not in CSP_MODES:
+    raise ValueError(f"SF_CSP_MODE must be one of {', '.join(CSP_MODES)}, not {SF_CSP_MODE!r}")
 SF_CSP_REPORT_URI = os.getenv("SF_CSP_REPORT_URI", "")
 # Origins of the third-party scripts (analytics...), allowed to be loaded and called
 SF_CSP_SCRIPT_ORIGINS = list(filter(None, getenv_list("SF_CSP_SCRIPT_ORIGINS", "")))
 
-if SF_CSP_REPORT_ONLY:
-    SECURE_CSP_REPORT_ONLY = {
+if SF_CSP_MODE != "off":
+    csp_policy = {
         "default-src": [CSP.SELF],
         "script-src": [CSP.SELF, *SF_CSP_SCRIPT_ORIGINS],
         "connect-src": [CSP.SELF, *SF_CSP_SCRIPT_ORIGINS],
@@ -618,7 +624,12 @@ if SF_CSP_REPORT_ONLY:
         "form-action": [CSP.SELF, *([f"https://{PROCONNECT_DOMAIN}"] if PROCONNECT_ACTIVATED else [])],
     }
     if SF_CSP_REPORT_URI:
-        SECURE_CSP_REPORT_ONLY["report-uri"] = [SF_CSP_REPORT_URI]
+        csp_policy["report-uri"] = [SF_CSP_REPORT_URI]
+
+    if SF_CSP_MODE == "enforce":
+        SECURE_CSP = csp_policy
+    else:
+        SECURE_CSP_REPORT_ONLY = csp_policy
 
 # Sentry config
 if sentry_dsn := os.getenv("SENTRY_DSN"):

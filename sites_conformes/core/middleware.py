@@ -105,7 +105,11 @@ def is_admin_request(request: HttpRequest) -> bool:
 class FrontOfficeCSPMiddleware(ContentSecurityPolicyMiddleware):
     """
     Send the policies of the ``SECURE_CSP`` and ``SECURE_CSP_REPORT_ONLY`` settings, except in the
-    admin: Wagtail relies on inline scripts and is not compatible with a strict policy.
+    admin: Wagtail relies on inline scripts and is not compatible with a strict policy yet, see
+    https://wagtail.org/blog/towards-strict-csp-support-via-gsoc-2025/
+
+    Placed inside IframeMiddleware, which then adds its "frame-ancestors" directive to the enforced
+    policy: Django never replaces a Content-Security-Policy header already set on the response.
     """
 
     def process_response(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
