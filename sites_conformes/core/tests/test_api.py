@@ -1,9 +1,11 @@
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from wagtail.api.v2.filters import FieldsFilter as WagtailFieldsFilter
 from wagtail.models import Page
 from wagtail.rich_text import RichText
 from wagtail.test.utils import WagtailPageTestCase
 
+from sites_conformes.core.api import DocumentsAPIViewSet, FieldsFilter, ImagesAPIViewSet, PagesAPIViewSet
 from sites_conformes.core.models import ContentPage
 
 User = get_user_model()
@@ -37,3 +39,24 @@ class APITestCase(WagtailPageTestCase):
         response = self.client.get(url)
 
         self.assertEqual({"message": "No Page matches the given query."}, response.json())
+
+    def test_invalid_date_filter_is_a_bad_request(self):
+        url = reverse("wagtailapi:pages:listing")
+        for value in ["2020-04-31", "abc"]:
+            with self.subTest(value=value):
+                response = self.client.get(url, {"first_published_at": value})
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("field filter error", response.json()["message"])
+
+    def test_valid_date_filter_is_accepted(self):
+        url = reverse("wagtailapi:pages:listing")
+        response = self.client.get(url, {"first_published_at": "2020-04-30T00:00:00+00:00"})
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_strict_fields_filter_is_used_by_all_endpoints(self):
+        for viewset in [PagesAPIViewSet, ImagesAPIViewSet, DocumentsAPIViewSet]:
+            with self.subTest(viewset=viewset.__name__):
+                self.assertIn(FieldsFilter, viewset.filter_backends)
+                self.assertNotIn(WagtailFieldsFilter, viewset.filter_backends)
