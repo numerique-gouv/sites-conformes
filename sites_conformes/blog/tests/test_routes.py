@@ -49,6 +49,58 @@ class BlogIndexRoutesTestCase(WagtailPageTestCase):
 
         self.assertContains(response, "<title>Le journal</title>")
 
+    def test_feed_limit(self):
+        self.blog_index_page.add_child(
+            instance=BlogEntryPage(
+                title="Germinal",
+                date=datetime(1885, 3, 2, 6, 0, 0, tzinfo=zoneinfo.ZoneInfo("Europe/Paris")),
+                owner=self.admin,
+            )
+        ).save_revision().publish()
+
+        for route, item_tag in [("rss/", "<item>"), ("atom/", "<entry>")]:
+            with self.subTest(route=route):
+                response = self.client.get(self.blog_index_page.url + route)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, item_tag, count=2)
+
+                response = self.client.get(self.blog_index_page.url + route, {"limit": "1"})
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, item_tag, count=1)
+
+    def test_feed_empty_limit_uses_default(self):
+        for route in ["rss/", "atom/"]:
+            with self.subTest(route=route):
+                response = self.client.get(self.blog_index_page.url + route, {"limit": ""})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "J’accuse")
+
+    def test_feed_invalid_limit_returns_400(self):
+        for route in ["rss/", "atom/"]:
+            for value in ["abc", "{{7*7}}", "²", "1 2", "1.0", "0", "-1"]:
+                with self.subTest(route=route, limit=value):
+                    response = self.client.get(self.blog_index_page.url + route, {"limit": value})
+
+                    self.assertEqual(response.status_code, 400)
+
+    def test_feed_limit_above_feed_posts_limit_returns_400(self):
+        self.blog_index_page.feed_posts_limit = 5
+        self.blog_index_page.save()
+
+        for route in ["rss/", "atom/"]:
+            with self.subTest(route=route, limit="5"):
+                response = self.client.get(self.blog_index_page.url + route, {"limit": "5"})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "J’accuse")
+
+            for value in ["6", "100"]:
+                with self.subTest(route=route, limit=value):
+                    response = self.client.get(self.blog_index_page.url + route, {"limit": value})
+
+                    self.assertEqual(response.status_code, 400)
+
     def test_categories_list(self):
         response = self.client.get(self.blog_index_page.url + "categories/")
 
