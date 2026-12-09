@@ -68,9 +68,17 @@ class BlogIndexRoutesTestCase(WagtailPageTestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, item_tag, count=1)
 
+    def test_feed_empty_limit_uses_default(self):
+        for route in ["rss/", "atom/"]:
+            with self.subTest(route=route):
+                response = self.client.get(self.blog_index_page.url + route, {"limit": ""})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "J’accuse")
+
     def test_feed_invalid_limit_returns_400(self):
         for route in ["rss/", "atom/"]:
-            for value in ["abc", "{{7*7}}", "²", "1 2", "1.0", "", "0", "-1"]:
+            for value in ["abc", "{{7*7}}", "²", "1 2", "1.0", "0", "-1"]:
                 with self.subTest(route=route, limit=value):
                     response = self.client.get(self.blog_index_page.url + route, {"limit": value})
 
