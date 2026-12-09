@@ -590,9 +590,62 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # sites_conformes.core.middleware.IframeMiddleware.
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
+# Logging
+# Everything goes to the standard error stream, collected by the hosting platform.
+
+
+def is_not_a_404(record):
+    """Bots request many unknown pages: they are already in the access logs of the web server."""
+    return not (record.name == "django.request" and getattr(record, "status_code", None) == 404)
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "skip_404": {
+            "()": "django.utils.log.CallbackFilter",
+            "callback": is_not_a_404,
+        },
+    },
+    "formatters": {
+        "default": {
+            "format": "{asctime} {levelname} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "default",
+            "filters": ["skip_404"],
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "WARNING",
+    },
+    "loggers": {
+        # Includes refused accesses (403), CSRF failures and suspicious requests
+        "django": {
+            "handlers": ["console"],
+            "level": "INFO" if DEBUG else "WARNING",
+            "propagate": False,
+        },
+        # See sites_conformes.core.security_log
+        "sites_conformes.security": {
+            "level": "INFO",
+        },
+    },
+}
+
 # Sentry config
 if sentry_dsn := os.getenv("SENTRY_DSN"):
     import sentry_sdk  # noqa: E402
+    from sentry_sdk.integrations.logging import ignore_logger  # noqa: E402
+
+    # The security events hold IP addresses, they must not be attached to the error reports
+    ignore_logger("sites_conformes.security")
 
     # Share of requests traced for performance monitoring; tracing is
     # disabled while unset.
