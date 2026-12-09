@@ -266,6 +266,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 AUTHENTICATION_BACKENDS = [
+    # Must stay first, to refuse locked out accounts before checking their password
     "axes.backends.AxesStandaloneBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
@@ -288,7 +289,7 @@ SILENCED_SYSTEM_CHECKS = ["axes.W006"]
 AXES_RESET_ON_SUCCESS = True
 # Attempts made during a lockout don't extend it
 AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
-# Only keep the failed attempts needed for the throttling, not a h  istory of the logins
+# Only keep the failed attempts needed for the throttling, not a history of the logins
 AXES_DISABLE_ACCESS_LOG = True
 AXES_LOCKOUT_TEMPLATE = "sites_conformes_admin/login_locked.html"
 # Number of reverse proxies in front of the app that append to X-Forwarded-For (Nginx, Scalingo router…),
@@ -583,7 +584,7 @@ if PROCONNECT_ACTIVATED:
     ]
 
     if SF_DISABLE_LOCAL_LOGIN:
-        AUTHENTICATION_BACKENDS = []
+        AUTHENTICATION_BACKENDS.remove("django.contrib.auth.backends.ModelBackend")
         WAGTAIL_PASSWORD_RESET_ENABLED = False
         WAGTAIL_PASSWORD_MANAGEMENT_ENABLED = False
         WAGTAILUSERS_PASSWORD_ENABLED = False
