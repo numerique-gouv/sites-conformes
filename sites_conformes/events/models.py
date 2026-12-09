@@ -1,4 +1,3 @@
-from django.core.exceptions import SuspiciousOperation
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -20,7 +19,7 @@ from wagtail.search import index
 from sites_conformes.blog.models import Category, CategorySerializer, Organization, Person, PersonSerializer
 from sites_conformes.core.abstract import SitesConformesBasePage
 from sites_conformes.core.models import CmsDsfrConfig, Tag
-from sites_conformes.core.services.url_params import get_param_year
+from sites_conformes.core.services.url_params import get_param_int, get_param_year
 from sites_conformes.events.forms import EventSearchForm
 
 
@@ -128,13 +127,8 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
                 "current": extra_title,
             }
 
-        author = request.GET.get("author", None)
+        author = get_param_int(request, "author")
         if author:
-            try:
-                author = int(author)
-            except ValueError:
-                raise SuspiciousOperation("Invalid value type for author")
-
             author = get_object_or_404(Person, id=author)
 
             extra_title = _("Events created by") + f" {author.name}"

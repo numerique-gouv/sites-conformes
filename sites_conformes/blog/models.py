@@ -1,7 +1,7 @@
 import swapper
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.exceptions import SuspiciousOperation, ValidationError
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -33,7 +33,7 @@ from sites_conformes.blog.managers import CategoryManager
 from sites_conformes.core.abstract import SitesConformesBasePage
 from sites_conformes.core.constants import LIMITED_RICHTEXTFIELD_FEATURES
 from sites_conformes.core.models import Tag
-from sites_conformes.core.services.url_params import get_param_year
+from sites_conformes.core.services.url_params import get_param_int, get_param_year
 
 User = get_user_model()
 
@@ -297,13 +297,8 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
             }
             extra_title = _("Posts written by") + f" {source.name}"
 
-        author = request.GET.get("author", None)
+        author = get_param_int(request, "author")
         if author:
-            try:
-                author = int(author)
-            except ValueError:
-                raise SuspiciousOperation("Invalid value type for author")
-
             author = get_object_or_404(Person, id=author)
 
             extra_breadcrumbs = {
@@ -400,19 +395,11 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
             category = get_object_or_404(Category, slug=category, locale=self.locale)
             posts = posts.filter(blog_categories=category)
 
-        limit = request.GET.get("limit", self.feed_posts_limit)
+        limit = get_param_int(
+            request, "limit", default=self.feed_posts_limit, min_value=1, max_value=self.feed_posts_limit
+        )
 
-        try:
-            limit = int(limit)
-        except ValueError:
-            raise SuspiciousOperation("Invalid limit")
-
-        if limit < 1 or limit > self.feed_posts_limit:
-            raise SuspiciousOperation("Invalid limit")
-
-        posts = posts[:limit]
-
-        for post in posts:
+        for post in posts[:limit]:
             feed.add_item(
                 post.title,
                 post.full_url,
