@@ -7,23 +7,6 @@
 
   {% if value.show_filters %}
 
-    {% if value.tag_filter and value.blog.get_tags.count %}
-      <div class="fr-my-3w">
-        <{{ value.sub_heading_tag }} class="fr-h6">{% translate "Filter by tag" %}</{{ value.sub_heading_tag }}>
-        <ul class="fr-tags-group">
-          {% for tag in value.blog.get_tags %}
-            <li>
-              <a class="fr-tag"
-                 href="{% pageurl value.blog %}{% toggle_url_filter tag=tag filters_dict=value.current_filters %}"
-                 {% if tag == value.tag_filter %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>
-                {{ tag }}
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
-    {% endif %}
-
     {% if value.author_filter and value.blog.get_authors.count %}
       <div class="fr-my-3w">
         <{{ value.sub_heading_tag }} class="fr-h6">{% translate "Filter by author" %}</{{ value.sub_heading_tag }}>
@@ -58,7 +41,7 @@
   <div class="fr-grid-row fr-grid-row--gutters fr-mb-3w">
     {% for post in value.posts %}
       <div class="fr-col {% if value.posts|length == 2 %}fr-col-md-6{% elif value.posts|length == 3 %}fr-col-md-4{% else %}fr-col-md-3{% endif %}">
-        {% include "numerique_gouv/blocks/card_vertical.html" with page=post %}
+        {% include "numerique_gouv/blocks/card_vertical.html" with page=post card_heading_tag=value.card_heading_tag %}
       </div>
     {% empty %}
       <p>{% translate "No article found." %}</p>
