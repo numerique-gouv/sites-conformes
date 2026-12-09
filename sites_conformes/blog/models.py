@@ -413,7 +413,7 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
         except ValueError:
             raise SuspiciousOperation("Invalid limit")
 
-        if limit < 1:
+        if limit < 1 or limit > self.feed_posts_limit:
             raise SuspiciousOperation("Invalid limit")
 
         posts = posts[:limit]
