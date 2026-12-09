@@ -1,5 +1,3 @@
-from datetime import MAXYEAR, MINYEAR
-
 from django.core.exceptions import SuspiciousOperation
 from django.core.paginator import Paginator
 from django.core.validators import MaxValueValidator, MinValueValidator

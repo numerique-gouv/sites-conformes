@@ -1,5 +1,3 @@
-from datetime import MAXYEAR, MINYEAR
-
 import swapper
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -320,12 +318,6 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
         year = get_param_year(request)
 
         if year:
-            try:
-                year = int(year)
-            except ValueError:
-                raise SuspiciousOperation("Invalid year")
-            if not MINYEAR <= year <= MAXYEAR:
-                raise SuspiciousOperation("Invalid year")
             posts = posts.filter(date__year=year)
             extra_title = _("Posts published in %(year)s") % {"year": year}
 
