@@ -211,71 +211,12 @@ correspondance entre la racine du domaine et celle du bucket.
 votre domaine qui est utilisé. Elle ne concerne alors que l’adresse des images
 originales et des documents.
 
-### Quelle solution choisir ?
+### Quel service utiliser ?
 
-| Situation | Solution conseillée |
-| --- | --- |
-| Votre bucket est chez OVH et vous n’avez pas de CDN | {ref}`OVHcloud Load Balancer <s3-ovh-load-balancer>` |
-| Votre site est déjà protégé par Imperva | {ref}`Imperva <s3-imperva>` |
-| Vous disposez déjà d’un CDN ou d’un serveur nginx | Configurez-le selon les trois règles ci-dessus |
+Tout service qui respecte les trois règles ci-dessus convient : le CDN ou le
+pare-feu applicatif (WAF) qui protège déjà votre site, un serveur nginx, ou le
+*load balancer* de votre fournisseur. Chez OVH, suivez le guide
+[Activer HTTPS sur un site web statique en utilisant un domaine personnalisé](https://docs.ovhcloud.com/fr/guides/storage-and-backup/object-storage/s3-website-https).
 
-(s3-ovh-load-balancer)=
-
-### Avec OVHcloud Load Balancer
-
-C’est la méthode documentée par OVH pour servir un bucket en HTTPS sous votre
-propre domaine. Elle s’appuie sur l’hébergement de site statique du bucket et
-convient bien aux rendus publics. C’est un service payant, facturé en plus du
-stockage.
-
-1. **Activez l’hébergement de site statique** sur le bucket, dans l’espace
-   client OVH. Cela n’expose pas les fichiers privés : seuls les fichiers en
-   lecture publique, comme les rendus, sont servis. Le bucket reçoit alors une
-   adresse de site web de la forme
-   `<bucket>.s3-website.<région>.io.cloud.ovh.net`.
-2. **Commandez un Load Balancer** dans la même région.
-3. **Ajoutez un certificat** pour `medias.mon-site.gouv.fr` : le Load Balancer
-   peut en générer un avec Let’s Encrypt, ou vous pouvez importer le vôtre.
-4. **Créez une ferme de serveurs** en HTTP sur le port 80, pointant vers
-   l’adresse de site web du bucket.
-5. **Créez un frontend** HTTPS sur le port 443 avec ce certificat, relié à la
-   ferme. Dans ses paramètres avancés, réécrivez l’en-tête `Host` avec l’adresse
-   de site web du bucket.
-6. **Faites pointer le domaine** vers l’adresse IP publique du Load Balancer
-   (enregistrements DNS de type A).
-
-Suivez le guide d’OVH,
-[Activer HTTPS sur un site web statique en utilisant un domaine personnalisé](https://docs.ovhcloud.com/fr/guides/storage-and-backup/object-storage/s3-website-https),
-qui détaille chaque écran.
-
-:::{note}
-Si le domaine renvoie vers le site commercial d’OVH au lieu de vos images,
-l’en-tête `Host` envoyé au bucket est incorrect : vérifiez le paramètre de
-l’étape 5.
-:::
-
-(s3-imperva)=
-
-### Avec Imperva
-
-Si votre site est déjà protégé par Imperva (Cloud WAF), vous pouvez y ajouter
-le domaine des médias. Vous bénéficiez alors de son cache et de sa protection,
-sans nouveau prestataire.
-
-1. **Ajoutez un site** pour `medias.mon-site.gouv.fr` dans la console Imperva.
-2. **Indiquez comme serveur d’origine** l’adresse du bucket, au format
-   `bucket.hôte` (par exemple `mon-site.s3.eu-west-par.io.cloud.ovh.net`), en
-   HTTPS sur le port 443.
-3. **Réécrivez l’en-tête `Host`** des requêtes envoyées à l’origine avec cette
-   même adresse, à l’aide d’une règle de réécriture d’en-tête. Sans cela,
-   Imperva transmet `medias.mon-site.gouv.fr`, que le fournisseur S3 ne
-   reconnaît pas.
-4. **Faites pointer le domaine** vers Imperva, avec l’enregistrement DNS
-   qu’indique la console. Imperva fournit le certificat HTTPS.
-5. **Réglez le cache** : une longue durée convient aux rendus (voir
-   ci-dessus).
-
-L’emplacement exact de ces réglages dans la console Imperva peut varier selon
-votre contrat : en cas de doute, rapprochez-vous de l’équipe qui administre
-votre compte Imperva. Vérifiez ensuite le résultat avec
-`just check-public-renditions`.
+Ce réglage se fait dans l’outil choisi, en dehors de Sites Conformes : en cas de
+doute, rapprochez-vous de l’équipe qui l’administre.
