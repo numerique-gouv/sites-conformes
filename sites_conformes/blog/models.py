@@ -1,5 +1,3 @@
-from datetime import MAXYEAR, MINYEAR
-
 import swapper
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -35,6 +33,7 @@ from sites_conformes.blog.managers import CategoryManager
 from sites_conformes.core.abstract import SitesConformesBasePage
 from sites_conformes.core.constants import LIMITED_RICHTEXTFIELD_FEATURES
 from sites_conformes.core.models import Tag
+from sites_conformes.core.services.url_params import get_param_year
 
 User = get_user_model()
 
@@ -316,14 +315,9 @@ class BlogIndexPage(RoutablePageMixin, SitesConformesBasePage):
             posts = posts.filter(authors=author)
             extra_title = _("Posts written by") + f" {author.name}"
 
-        year = request.GET.get("year", None)
+        year = get_param_year(request)
+
         if year:
-            try:
-                year = int(year)
-            except ValueError:
-                raise SuspiciousOperation("Invalid year")
-            if not MINYEAR <= year <= MAXYEAR:
-                raise SuspiciousOperation("Invalid year")
             posts = posts.filter(date__year=year)
             extra_title = _("Posts published in %(year)s") % {"year": year}
 
