@@ -54,10 +54,11 @@ init-dev:
     {{docker_cmd}} {{uv_run}} prek install --overwrite
 
 alias first-deploy := deploy
-# Collect the static files, migrate, create the starter pages and page templates, update the search index
+# Collect the static files, compile the translations, migrate, create the starter pages, update the search index
 [group('Installation')]
 deploy:
     just collectstatic
+    just compilemessages
     just migrate
     {{docker_cmd}} {{uv_run}} python manage.py create_starter_pages
     just index

@@ -16,6 +16,12 @@ RUN set -ex \
     && addgroup --gid 1000 app \
     && adduser --uid 1000 --gid 1000 --home ${APP_DIR} --disabled-password app;
 
+# gettext provides msgfmt, needed to compile the translation files
+RUN set -ex \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR $APP_DIR
 
 COPY pyproject.toml uv.lock ./
@@ -25,6 +31,7 @@ RUN uv sync --locked
 
 COPY --chown=app:app . .
 
+RUN uv run python manage.py compilemessages -l fr --ignore=.venv
 RUN uv run python manage.py collectstatic --no-input
 
 RUN chown 1000:1000 -R /app

@@ -50,8 +50,8 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 
-# Translations
-# *.mo
+# Translations (the .mo files are compiled at build time)
+*.mo
 *.pot
 
 # Django stuff:
