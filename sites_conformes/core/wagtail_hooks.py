@@ -1,16 +1,35 @@
 """
-Text alignment features for Draftail editor.
-
-Implementation using BlockFeature with custom CSS that preserves content styling.
+Wagtail hooks of the core app.
 """
 
 import wagtail.admin.rich_text.editors.draftail.features as draftail_features
+from django.core.exceptions import PermissionDenied
 from django.templatetags.static import static
 from django.utils.html import format_html
 from wagtail import hooks
 from wagtail.admin.rich_text.converters.html_to_contentstate import (
     BlockElementHandler,
 )
+from wagtail.models import PageViewRestriction
+
+
+@hooks.register("before_serve_page")
+def deny_authenticated_users_outside_restricted_groups(page, request, serve_args, serve_kwargs):
+    """
+    Return a 403 instead of a login redirect when a logged-in user lacks the
+    group required by a view restriction.
+
+    Wagtail redirects them to the login page, which is the admin login page here:
+    it sends a user who can access the admin straight back to the page, hence an
+    endless redirect loop. Anonymous visitors keep the login redirect.
+
+    To be deleted when https://github.com/wagtail/wagtail/issues/4297 is solved.
+    """
+    if not request.user.is_authenticated:
+        return
+    for restriction in page.get_view_restrictions():
+        if restriction.restriction_type == PageViewRestriction.GROUPS and not restriction.accept_request(request):
+            raise PermissionDenied
 
 
 @hooks.register("register_rich_text_features")
