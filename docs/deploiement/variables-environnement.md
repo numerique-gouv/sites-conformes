@@ -46,47 +46,10 @@ du dépôt fournit un modèle complet et commenté.
 | `ALLOWED_HOSTS` | Domaines autorisés à servir le site, séparés par des virgules. | `127.0.0.1,.localhost` | 🔴 |
 | `DATABASE_URL` | Adresse de connexion à la base PostgreSQL. Rempli automatiquement sur Scalingo. | *(aucun, obligatoire)* | 🔴 |
 | `AUTH_PASSWORD_MINIMUM_LENGTH` | Longueur minimale des mots de passe des comptes. | `15` | ⚪ |
-| `SF_CSP_MODE` | Politique de sécurité du contenu (CSP) du site public : `off`, `report-only` (observation) ou `enforce` (appliquée). Voir [CSP](csp) ci-dessous. | `off` | ⚪ |
-| `SF_CSP_REPORT_URI` | Adresse à laquelle les navigateurs envoient les rapports de violation. | *(vide)* | ⚪ |
+| `SF_CSP_MODE` | Politique de sécurité du contenu ([CSP](https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/CSP)) du site public, hors administration : `off`, `report-only` (les écarts sont signalés, rien n’est bloqué) ou `enforce` (appliquée). `enforce` bloque encore le bandeau de cookies et les autres scripts inline : commencez par `report-only`. | `off` | ⚪ |
+| `SF_CSP_REPORT_URI` | Adresse à laquelle les navigateurs envoient les rapports d’écart (ex. Sentry, *Security Headers*). Les rapports contiennent l’adresse des pages visitées : mentionnez ce service dans votre registre des traitements. | *(vide)* | ⚪ |
 | `SF_CSP_SCRIPT_ORIGINS` | Origines des scripts externes autorisés, séparées par des virgules (ex. `https://stats.mon-domaine.gouv.fr`). | *(vide)* | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
-
-(csp)=
-
-### Politique de sécurité du contenu (CSP)
-
-Une CSP indique au navigateur quels scripts, styles, images et cadres une page a
-le droit de charger. `SF_CSP_MODE` prend trois valeurs :
-
-- `off` : aucune politique n’est envoyée ;
-- `report-only` : la politique est envoyée en mode **observation**
-  (`Content-Security-Policy-Report-Only`). Rien n’est bloqué, mais chaque écart
-  est signalé dans la console du navigateur et, si `SF_CSP_REPORT_URI` est
-  renseigné, envoyé à cette adresse. Sentry en fournit une dans les réglages du
-  projet (*Security Headers*) ;
-- `enforce` : la politique est **appliquée** (`Content-Security-Policy`) et le
-  navigateur bloque ce qu’elle n’autorise pas. Les écarts sont signalés de la même
-  façon.
-
-L’administration n’est pas concernée : Wagtail utilise encore des scripts écrits
-directement dans ses pages (voir [sa feuille de route sur les CSP](https://wagtail.org/blog/towards-strict-csp-support-via-gsoc-2025/)).
-
-Des écarts sont attendus, car le site public utilise encore des scripts écrits
-directement dans les pages : bandeau de cookies, boutons de partage, bandeau
-d’information, filtres du catalogue et scripts personnalisés. Si un outil de
-mesure d’audience est chargé depuis un autre domaine, ajoutez-le à
-`SF_CSP_SCRIPT_ORIGINS`.
-
-:::{warning}
-En mode `enforce`, ces scripts sont bloqués : le bandeau de cookies, notamment,
-ne fonctionne plus. Commencez par `report-only` et passez à `enforce` une fois
-les rapports vides.
-:::
-
-:::{note}
-Les rapports contiennent l’adresse de la page visitée : le service qui les reçoit
-est à mentionner dans votre registre des traitements.
-:::
 
 ## Domaine et URL
 
