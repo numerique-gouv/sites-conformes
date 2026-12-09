@@ -26,7 +26,6 @@ FILTERS: list[FilterSpec] = [
 
 @register.simple_tag
 def settings_value(name):
-    """Return the Django setting `name`"""
     return getattr(settings, name, "")
 
 
