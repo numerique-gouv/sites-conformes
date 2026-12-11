@@ -213,6 +213,11 @@ sudo nginx -t          # vérifie la syntaxe de la configuration
 sudo systemctl reload nginx
 ```
 
+:::{seealso}
+Les ports à ouvrir et les destinations à autoriser dans votre pare-feu sont listés
+dans {doc}`flux-reseau`.
+:::
+
 ## Étape 6 — Indexation de la recherche
 
 Les contenus des pages sont indexés pour permettre la recherche sur le site, par
