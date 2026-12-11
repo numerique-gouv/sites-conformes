@@ -197,3 +197,12 @@ class CreateDemoPagesCommandTestCase(WagtailPageTestCase):
         fourth = menu.items[3]
         self.assertEqual(fourth.block_type, "link")
         self.assertEqual(fourth.value["page"].slug, "actualités")
+
+    def test_running_the_command_twice_does_not_duplicate_menu_entries(self):
+        main_menu = MainMenu.objects.get(site=Site.objects.get(is_default_site=True))
+        entry_ids = [item.id for item in main_menu.items]
+
+        call_command("create_demo_pages", verbosity=0)
+
+        main_menu.refresh_from_db()
+        self.assertEqual([item.id for item in main_menu.items], entry_ids)
