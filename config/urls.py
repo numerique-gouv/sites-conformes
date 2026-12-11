@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
+from django.http import Http404
 from django.urls import include, path, re_path
 from django.views.defaults import page_not_found, server_error
 from django.views.generic.base import RedirectView, TemplateView
@@ -12,6 +13,11 @@ from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 
 from config.api import api_router
+
+
+def tags_not_found(request, *args, **kwargs):
+    raise Http404
+
 
 urlpatterns = [
     path("sitemap.xml", sitemap, name="xml_sitemap"),
@@ -50,6 +56,10 @@ if settings.DEBUG or settings.TESTING:
 
 urlpatterns += i18n_patterns(
     path("jsi18n/", JavaScriptCatalog.as_view(), name="javascript-catalog"),
+    # The Sites Conformes tags pages need a `tags` field on the content page model, which NumeriquePage
+    # has not: answer 404 instead of crashing, until such a field is no longer necessary
+    path("tags/", tags_not_found),
+    path("tags/<str:tag>/", tags_not_found),
     path("", include("sites_conformes.core.urls")),
     prefix_default_language=False,
 )

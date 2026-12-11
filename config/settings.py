@@ -60,6 +60,9 @@ FORCE_SCRIPT_NAME = os.getenv("FORCE_SCRIPT_NAME", "").rstrip("/")
 # Allow disabling WhiteNoise via an environment variable (enabled by default)
 SF_USE_WHITENOISE = getenv_bool("SF_USE_WHITENOISE", True)
 
+# Let browsers and the CDN cache anonymous pages for this many seconds (0 = disabled, default)
+SF_PUBLIC_CACHE_MAX_AGE = int(os.getenv("SF_PUBLIC_CACHE_MAX_AGE", 0))
+
 INTERNAL_IPS = [
     "127.0.0.1",
 ]
@@ -129,6 +132,8 @@ if not TESTING and DEBUG and "localhost" in HOST_URL:
 # Middleware definition
 
 MIDDLEWARE = [
+    # First, so that it sees the final response (no effect while SF_PUBLIC_CACHE_MAX_AGE is 0)
+    "sites_conformes.core.middleware.PublicCacheMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

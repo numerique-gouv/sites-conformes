@@ -28,7 +28,7 @@ class NumeriquePage(NumeriqueBasePage):
         "numerique_gouv.NumeriqueEventsIndexPage",
         "numerique_gouv.NumeriqueCatalogIndexPage",
         "sites_conformes_forms.FormPage",
-        "sites_conformes_core.CatalogIndexPage",
+        # Not sites_conformes_core.CatalogIndexPage: it lists ContentPage.tags, which NumeriquePage has not
     ]
 
     template = "sites_conformes_core/content_page.html"

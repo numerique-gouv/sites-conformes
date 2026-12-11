@@ -94,22 +94,6 @@ Et rentrer dans le dossier du dépôt
 cd numerique-gouv-cms
 ```
 
-### Ajouter le remote `upstream`
-
-Ce dépôt est pour l’instant un fork de [Sites Conformes](https://github.com/numerique-gouv/sites-conformes) (anciennement Sites Faciles). En attendant son passage à une dépendance au paquet `sites-conformes`, ajouter le dépôt d’origine comme remote `upstream`, pour comparer le code et suivre ses évolutions :
-
-```sh
-git remote add upstream git@github.com:numerique-gouv/sites-conformes.git
-git fetch upstream
-```
-
-Si le remote `upstream` d’un clone existant pointe encore vers l’ancien dépôt `sites-faciles`, mettre son URL à jour :
-
-```sh
-git remote set-url upstream git@github.com:numerique-gouv/sites-conformes.git
-git fetch upstream --prune
-```
-
 ### PostgreSQL (base de données)
 
 Avoir un PostgreSQL qui tourne en local (cf. procédure d’installation sur [Ubuntu](https://documentation.ubuntu.com/server/how-to/databases/install-postgresql/index.html) ou sur [Mac](https://postgresapp.com/).)

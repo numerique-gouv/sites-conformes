@@ -9,8 +9,6 @@ git clone https://github.com/numerique-gouv/numerique-gouv-cms
 cd numerique-gouv-cms
 ```
 
-Tant que ce dépôt reste un fork de [Sites Conformes](https://github.com/numerique-gouv/sites-conformes), ajouter aussi le remote `upstream` (voir [ONBOARDING.md](./ONBOARDING.md#ajouter-le-remote-upstream)).
-
 ### Effectuer les tests
 
 Les tests unitaires peuvent être lancés avec `just test`.
@@ -147,6 +145,10 @@ Django utilise une version compilée du fichier `.po`, c’est le fichier `.mo` 
 ```sh
 just compilemessages
 ```
+
+Le fichier `.mo` n’est pas versionné : seul le `.po` est commité. Il est compilé par `just deploy` (et donc `just init`),
+par l’image Docker, par la CI et, sur Scalingo, au build par `bin/post_compile`. La compilation nécessite `gettext`
+(`msgfmt`), installé sur Scalingo par l’`Aptfile`.
 
 Il est recommandé d’utiliser [https://poedit.net/](Poedit) pour les traductions, afin de profiter de sa mémoire de traduction
 basée sur celles déjà existantes. Il produit directement le fichier `.mo` à la sauvegarde, il n’est donc pas nécessaire de le

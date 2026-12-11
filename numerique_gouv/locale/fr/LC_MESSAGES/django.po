@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 16:38+0100\n"
+"POT-Creation-Date: 2026-12-09 17:19+0100\n"
 "PO-Revision-Date: 2026-11-18 12:22+0100\n"
 "Last-Translator: Sylvain Boissel <sylvain@boissel.dev>\n"
 "Language-Team: \n"
@@ -191,11 +191,11 @@ msgstr "Actualités"
 msgid "Number of entries"
 msgstr "Nombre d’entrées"
 
-msgid "Filter by category"
-msgstr "Filtrer par catégorie"
-
 msgid "Filter by tag"
 msgstr "Filtrer par tag"
+
+msgid "Block buttons"
+msgstr "Boutons du bloc"
 
 msgid "Title heading level"
 msgstr "Niveau de titre"
@@ -489,6 +489,9 @@ msgstr "Consulter l'espace presse"
 
 msgid "See all posts"
 msgstr "Voir toutes les actualités"
+
+msgid "Filter by category"
+msgstr "Filtrer par catégorie"
 
 msgid "See all events"
 msgstr "Voir tous les événements"
