@@ -113,5 +113,27 @@
 .ng-slider__marker[aria-current="true"]::before
   background-color: var(--background-active-blue-france)
 
-.ng-break-word:
+.ng-break-word
   word-break: break-word
+
+// "Vertical header" displayed in the content column of blog and event entry pages
+// (see entry_page_hero.html), set up to look like their former header image.
+// Keep the image row within the column instead of overflowing it
+.ng-entry-hero .fr-grid-row
+  margin: 0
+  width: 100%
+
+// Image right below the breadcrumb (cancels the -40px cmsfr-without-margin), title right below the image
+.ng-entry-hero .fr-content-media
+  margin: 0 0 1.5rem
+
+// Fit the image to its container: without a chosen ratio, sites_conformes glues its classes together
+// ("fr-responsive-imgcmsfr-image-focus-…"), so the DSFR .fr-responsive-img rule does not apply
+.ng-entry-hero .fr-content-media__img img
+  height: auto
+  width: 100%
+
+// Without a chosen ratio, keep the image proportions instead of the 16:9 that DSFR forces
+// on responsive images inside .fr-content-media
+.ng-entry-hero .fr-content-media__img img:not([class*="fr-ratio-"])
+  aspect-ratio: auto !important

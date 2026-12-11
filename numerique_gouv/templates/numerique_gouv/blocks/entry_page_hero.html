@@ -1,7 +1,8 @@
 {% comment %}
-  On entry pages, the legacy "configurable header" (old_hero) image is displayed inline
-  above the title, as before the migration to the hero, instead of as a full-width banner.
+  On entry pages, a "vertical header" (hero_text_wide_image) is displayed below the breadcrumb,
+  in the content column, like the former header image: see page.hero_in_content_column.
+  Other hero types are displayed at the top of the page as usual.
 {% endcomment %}
-{% if not page.has_old_hero %}
+{% if not page.hero_in_content_column %}
   {% include "sites_conformes_core/blocks/heading.html" %}
 {% endif %}

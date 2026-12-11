@@ -16,6 +16,7 @@ from numerique_gouv.models import (
 from numerique_gouv.tests.base import NumeriqueTestCase
 
 legacy_header_migration = importlib.import_module("numerique_gouv.migrations.0101_legacy_header_to_hero")
+wide_hero_migration = importlib.import_module("numerique_gouv.migrations.0102_entry_pages_wide_hero")
 
 
 def old_hero(image=None, **kwargs):
@@ -23,6 +24,11 @@ def old_hero(image=None, **kwargs):
     if image:
         value["header_image"] = {"image": image.id, "alt_text": "", "decorative": True}
     return [{"type": "old_hero", "value": value}]
+
+
+def wide_hero(image, title, **kwargs):
+    """A "vertical header" as created by the 0102 migration."""
+    return wide_hero_migration.wide_hero_from_old_hero(old_hero(image, **kwargs), title)
 
 
 class HeroHeaderTestCase(NumeriqueTestCase):
@@ -53,35 +59,42 @@ class HeroHeaderTestCase(NumeriqueTestCase):
             **kwargs,
         )
 
-    def assertImageInline(self, response, image):
-        """The old_hero image is displayed inline above the title, not as a full-width banner."""
+    def assertHeroInContentColumn(self, response, image):
+        """
+        The vertical header is below the breadcrumb, with its title as the only <h1>.
+        Its text comes first in the HTML: the cmsfr-order__2 class displays it below the image.
+        """
         html = response.content.decode()
-        self.assertNotContains(response, "cmsfr-hero")
-        self.assertContains(response, 'class="ng-image-max-100"')
-        self.assertContains(response, image.get_rendition("width-450").url)
-        self.assertLess(html.index(image.get_rendition("width-450").url), html.index("<h1"))
+        self.assertNotContains(response, "cmsfr-hero ")
+        self.assertContains(response, "fr-content-media--sm")
+        self.assertContains(response, "cmsfr-order__2")
+        self.assertTitleInHero(response, in_hero=False)
+        self.assertLess(html.index("fr-breadcrumb"), html.index(image.get_rendition("original").url))
 
-    def test_blog_entry_displays_the_old_hero_image_inline(self):
+    def test_blog_entry_displays_the_old_hero_banner(self):
         post = self.add_post(hero=old_hero(self.hero_image))
 
         response = self.client.get(post.url)
 
         self.assertEqual(post.cover.id, self.hero_image.id)
-        self.assertImageInline(response, self.hero_image)
+        self.assertContains(response, "cmsfr-hero")
+        self.assertContains(response, self.hero_image.get_rendition("fill-1200x350").url)
 
     def test_blog_entry_ignores_the_legacy_header_image(self):
         post = self.add_post(hero=old_hero(self.hero_image), header_image=self.legacy_image)
 
         response = self.client.get(post.url)
 
-        self.assertContains(response, self.hero_image.get_rendition("width-450").url)
+        self.assertContains(response, self.hero_image.get_rendition("fill-1200x350").url)
         self.assertNotContains(response, "legacy")
 
-    def test_blog_entry_with_old_hero_always_shows_the_title_below_the_breadcrumb(self):
-        for with_title in (False, True):
-            post = self.add_post(hero=old_hero(self.hero_image, header_with_title=with_title))
-            self.assertTitleInHero(self.client.get(post.url), in_hero=False)
-            post.delete()
+    def test_blog_entry_title_follows_the_old_hero_checkbox(self):
+        post = self.add_post(hero=old_hero(self.hero_image, header_with_title=False))
+        self.assertTitleInHero(self.client.get(post.url), in_hero=False)
+
+        post.hero = old_hero(self.hero_image, header_with_title=True)
+        post.save()
+        self.assertTitleInHero(self.client.get(post.url), in_hero=True)
 
     def test_blog_entry_without_hero_shows_the_title(self):
         post = self.add_post()
@@ -89,10 +102,9 @@ class HeroHeaderTestCase(NumeriqueTestCase):
         response = self.client.get(post.url)
 
         self.assertNotContains(response, "cmsfr-hero")
-        self.assertNotContains(response, "ng-image-max-100")
         self.assertTitleInHero(response, in_hero=False)
 
-    def test_blog_entry_renders_other_hero_types_normally(self):
+    def test_blog_entry_renders_other_hero_types_at_the_top(self):
         post = self.add_post(
             hero=[
                 {
@@ -107,16 +119,27 @@ class HeroHeaderTestCase(NumeriqueTestCase):
 
         response = self.client.get(post.url)
 
+        html = response.content.decode()
         self.assertContains(response, "cmsfr-hero-media")
-        self.assertNotContains(response, "ng-image-max-100")
+        self.assertLess(html.index("cmsfr-hero-media"), html.index("fr-breadcrumb"))
 
-    def test_event_entry_displays_the_old_hero_image_inline(self):
+    def test_blog_entry_displays_the_vertical_header_in_the_content_column(self):
+        post = self.add_post(hero=wide_hero(self.hero_image, "Article"))
+
+        self.assertHeroInContentColumn(self.client.get(post.url), self.hero_image)
+
+    def test_event_entry_displays_the_old_hero_banner(self):
         event = self.add_event(hero=old_hero(self.hero_image, header_with_title=True))
 
         response = self.client.get(event.url)
 
-        self.assertImageInline(response, self.hero_image)
-        self.assertTitleInHero(response, in_hero=False)
+        self.assertContains(response, self.hero_image.get_rendition("fill-1200x350").url)
+        self.assertTitleInHero(response, in_hero=True)
+
+    def test_event_entry_displays_the_vertical_header_in_the_content_column(self):
+        event = self.add_event(hero=wide_hero(self.hero_image, "Événement"))
+
+        self.assertHeroInContentColumn(self.client.get(event.url), self.hero_image)
 
     def test_preview_image_falls_back_on_the_hero_image(self):
         post = self.add_post(hero=old_hero(self.hero_image), header_image=self.legacy_image)
@@ -206,3 +229,90 @@ class LegacyHeaderMigrationTestCase(NumeriqueTestCase):
 
         post.refresh_from_db()
         self.assertEqual(len(post.hero), 0)
+
+
+class WideHeroMigrationTestCase(NumeriqueTestCase):
+    def setUp(self):
+        super().setUp()
+        self.image = get_image_model().objects.create(title="Image", file=get_test_image_file())
+        self.blog_index = self.add_page(self.home, NumeriqueBlogIndexPage, title="Actualités", slug="actualites")
+
+    def migrate(self):
+        wide_hero_migration.migrate_entry_pages_to_wide_hero(apps, None)
+
+    def assertWideHero(self, page, title, subtitle=""):
+        page.refresh_from_db()
+        self.assertEqual(len(page.hero), 1)
+        block = page.hero[0]
+        self.assertEqual(block.block_type, "hero_text_wide_image")
+        self.assertEqual(block.value["text_content"]["hero_title"], title)
+        self.assertEqual(block.value["text_content"]["hero_subtitle"].source, subtitle)
+        self.assertEqual(block.value["text_content"]["position"], "bottom")
+        self.assertEqual(block.value["image"]["image_width"], "fr-content-media--sm")
+        self.assertEqual(block.value["image"]["image_ratio"], "")
+        self.assertEqual(block.value["layout"]["top_margin"], 0)
+        self.assertEqual(block.value["layout"]["bottom_margin"], 0)
+        self.assertEqual(page.cover.id, self.image.id)
+
+    def test_blog_entry_old_hero_becomes_a_vertical_header(self):
+        post = self.add_page(self.blog_index, NumeriqueBlogEntryPage, title="Article", hero=old_hero(self.image))
+
+        self.migrate()
+
+        self.assertWideHero(post, "Article")
+
+    def test_event_entry_old_hero_becomes_a_vertical_header(self):
+        events_index = self.add_page(self.home, NumeriqueEventsIndexPage, title="Événements", slug="evenements")
+        event = self.add_page(
+            events_index,
+            NumeriqueEventPage,
+            title="Événement",
+            event_date_start=timezone.now(),
+            event_date_end=timezone.now(),
+            hero=old_hero(self.image, header_cta_text="<p>Mardi 17 novembre</p>"),
+        )
+
+        self.migrate()
+
+        self.assertWideHero(event, "Événement", subtitle="<p>Mardi 17 novembre</p>")
+
+    def test_unpublished_draft_is_migrated_too(self):
+        post = self.add_page(self.blog_index, NumeriqueBlogEntryPage, title="Article", hero=old_hero(self.image))
+        post.title = "Nouveau titre"
+        post.save_revision()
+
+        self.migrate()
+
+        post.refresh_from_db()
+        hero = json.loads(post.latest_revision.content["hero"])
+        self.assertEqual(hero[0]["type"], "hero_text_wide_image")
+        self.assertEqual(hero[0]["value"]["text_content"]["hero_title"], "Nouveau titre")
+        self.assertEqual(hero[0]["value"]["image"]["image"]["image"], self.image.id)
+
+    def test_other_heroes_are_left_unchanged(self):
+        without_hero = self.add_page(self.blog_index, NumeriqueBlogEntryPage, title="Sans hero", slug="sans-hero")
+        without_image = self.add_page(
+            self.blog_index,
+            NumeriqueBlogEntryPage,
+            title="Sans image",
+            slug="sans-image",
+            hero=old_hero(header_color_class="grey"),
+        )
+        hub = self.add_page(
+            self.home,
+            HubPages,
+            title="Hub",
+            slug="hub",
+            content_source="page_tag",
+            page_tag=self.tag_ia,
+            hero=old_hero(self.image),
+        )
+
+        self.migrate()
+
+        without_hero.refresh_from_db()
+        without_image.refresh_from_db()
+        hub.refresh_from_db()
+        self.assertEqual(len(without_hero.hero), 0)
+        self.assertEqual(without_image.hero[0].block_type, "old_hero")
+        self.assertEqual(hub.hero[0].block_type, "old_hero")
