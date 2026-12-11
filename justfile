@@ -75,6 +75,7 @@ upgrade:
     {{docker_cmd}} uv lock --upgrade
     {{docker_cmd}} {{uv_run}} prek update --cooldown-days 7
     {{docker_cmd}} npm update
+    just compilemessages
 
 #### Django-related recipes
 
