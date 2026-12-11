@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
+from django.middleware.csp import ContentSecurityPolicyMiddleware
 from django.utils.cache import patch_cache_control, patch_vary_headers
 
 from sites_conformes.core.models import CmsDsfrConfig
@@ -96,6 +97,27 @@ class PublicCacheMiddleware:
             del response["Vary"]
 
 
+def is_admin_request(request: HttpRequest) -> bool:
+    admin_path = settings.WAGTAILADMIN_PATH.lstrip("/")
+    return request.path_info.lstrip("/").startswith(admin_path)
+
+
+class FrontOfficeCSPMiddleware(ContentSecurityPolicyMiddleware):
+    """
+    Send the policies of the ``SECURE_CSP`` and ``SECURE_CSP_REPORT_ONLY`` settings, except in the
+    admin: Wagtail relies on inline scripts and is not compatible with a strict policy yet, see
+    https://wagtail.org/blog/towards-strict-csp-support-via-gsoc-2025/
+
+    Placed inside IframeMiddleware, which then adds its "frame-ancestors" directive to the enforced
+    policy: Django never replaces a Content-Security-Policy header already set on the response.
+    """
+
+    def process_response(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
+        if is_admin_request(request):
+            return response
+        return super().process_response(request, response)
+
+
 class IframeMiddleware:
     """
     Iframe embedding support:
@@ -129,7 +151,7 @@ class IframeMiddleware:
 
         # Never relax framing for the back office: only front-office pages
         # may be embedded by the configured external origins.
-        if not self._is_admin_request(request):
+        if not is_admin_request(request):
             try:
                 config = CmsDsfrConfig.for_request(request)
                 origins = [line.strip() for line in config.iframe_allow_origins.splitlines() if line.strip()]
@@ -152,8 +174,3 @@ class IframeMiddleware:
         elif existing:
             return
         response.headers["Content-Security-Policy"] = directive
-
-    @staticmethod
-    def _is_admin_request(request: HttpRequest) -> bool:
-        admin_path = settings.WAGTAILADMIN_PATH.lstrip("/")
-        return request.path_info.lstrip("/").startswith(admin_path)

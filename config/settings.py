@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import dj_database_url
+from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -163,6 +164,8 @@ MIDDLEWARE = [
     "sites_conformes.dashboard.middleware.VerifyUserStaticFilesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "sites_conformes.core.middleware.IframeMiddleware",
+    # Inside IframeMiddleware, which adds "frame-ancestors" to the policy it sets
+    "sites_conformes.core.middleware.FrontOfficeCSPMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
 ]
@@ -589,6 +592,44 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # so this does not conflict with the per-site policy emitted by
 # sites_conformes.core.middleware.IframeMiddleware.
 X_FRAME_OPTIONS = "SAMEORIGIN"
+
+# Content Security Policy of the public site, the admin is excluded (see FrontOfficeCSPMiddleware):
+# - "off" (default): no policy,
+# - "report-only": browsers report the violations but block nothing,
+# - "enforce": browsers block what the policy does not allow.
+# The "frame-ancestors" directive is always enforced, by IframeMiddleware.
+CSP_MODES = ("off", "report-only", "enforce")
+SF_CSP_MODE = os.getenv("SF_CSP_MODE", "off").strip().lower()
+if SF_CSP_MODE not in CSP_MODES:
+    raise ValueError(f"SF_CSP_MODE must be one of {', '.join(CSP_MODES)}, not {SF_CSP_MODE!r}")
+SF_CSP_REPORT_URI = os.getenv("SF_CSP_REPORT_URI", "")
+# Origins of the third-party scripts (analytics...), allowed to be loaded and called
+SF_CSP_SCRIPT_ORIGINS = list(filter(None, getenv_list("SF_CSP_SCRIPT_ORIGINS", "")))
+
+if SF_CSP_MODE != "off":
+    csp_policy = {
+        "default-src": [CSP.SELF],
+        "script-src": [CSP.SELF, *SF_CSP_SCRIPT_ORIGINS],
+        "connect-src": [CSP.SELF, *SF_CSP_SCRIPT_ORIGINS],
+        # The colors and background images chosen by the editors are set in style attributes
+        "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+        # Images, videos and iframes may come from any site chosen by the editors, or from the S3 host
+        "img-src": [CSP.SELF, "data:", "https:"],
+        "media-src": [CSP.SELF, "https:"],
+        "frame-src": [CSP.SELF, "https:"],
+        "font-src": [CSP.SELF, "data:"],
+        "object-src": [CSP.NONE],
+        "base-uri": [CSP.SELF],
+        # Browsers also check the redirects that follow a form, such as the ProConnect logout
+        "form-action": [CSP.SELF, *([f"https://{PROCONNECT_DOMAIN}"] if PROCONNECT_ACTIVATED else [])],
+    }
+    if SF_CSP_REPORT_URI:
+        csp_policy["report-uri"] = [SF_CSP_REPORT_URI]
+
+    if SF_CSP_MODE == "enforce":
+        SECURE_CSP = csp_policy
+    else:
+        SECURE_CSP_REPORT_ONLY = csp_policy
 
 # Sentry config
 if sentry_dsn := os.getenv("SENTRY_DSN"):
