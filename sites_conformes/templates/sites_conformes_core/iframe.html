@@ -7,6 +7,10 @@
     <meta charset="utf-8" />
     <meta name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    {% if meta_generator %}
+      <meta name="generator" content="{{ meta_generator }} — Embedded mode" />
+    {% endif %}
+
     {% block title %}
       <title>
         {% if title %}{{ title }} —{% endif %}

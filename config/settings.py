@@ -217,6 +217,7 @@ TEMPLATES = [
                 "wagtailmenus.context_processors.wagtailmenus",
                 "sites_conformes.core.context_processors.skiplinks",
                 "sites_conformes.core.context_processors.iframe",
+                "sites_conformes.core.context_processors.meta_generator",
             ],
         },
     },
@@ -390,6 +391,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 # https://docs.wagtail.org/en/stable/reference/settings.html
 
 WAGTAIL_SITE_NAME = os.getenv("SITE_NAME", "Sites Conformes")
+SF_META_GENERATOR_NAME = os.getenv("SF_META_GENERATOR_NAME", "Sites Conformes")
 
 # One switch for page slugs, snippet slugs, and tag slugs. True keeps accents.
 WAGTAIL_ALLOW_UNICODE_SLUGS = getenv_bool("WAGTAIL_ALLOW_UNICODE_SLUGS", True)
