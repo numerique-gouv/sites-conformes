@@ -11,3 +11,7 @@ WHITENOISE_MANIFEST_STRICT = False
 FORCE_SCRIPT_NAME = ""
 WAGTAILADMIN_BASE_URL = "http://localhost"
 WAGTAIL_2FA_REQUIRED = False
+
+# The test client logs in without a request, which django-axes refuses.
+# The login throttling tests enable it explicitly.
+AXES_ENABLED = False

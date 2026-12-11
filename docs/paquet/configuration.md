@@ -125,6 +125,19 @@ Valeur par défaut :
 SF_CONTENTPAGE_MODEL = "sites_conformes_core.ContentPage"
 ```
 
+## Limitation des tentatives de connexion
+
+Le package ne limite pas lui-même les tentatives de connexion par mot de passe.
+Dans le projet hôte, configurez
+[django-axes](https://django-axes.readthedocs.io/) : application `axes`,
+middleware, backend d’authentification et réglages `AXES_*`. Le
+`config/settings.py` du dépôt peut servir de modèle, et le gabarit
+`sites_conformes_admin/login_locked.html` est fourni.
+
+Pour que les tentatives échouées enregistrent l’adresse du visiteur et non celle
+du proxy, définissez aussi `SF_TRUSTED_PROXY_COUNT` (nombre de proxys devant le
+site) et `AXES_CLIENT_IP_CALLABLE = "sites_conformes.core.utils.get_client_ip"`.
+
 ## SF_BLOGENTRYPAGE_MODEL
 
 Modèle Django utilisé pour les articles de blog, au format `app_label.ModelName`.

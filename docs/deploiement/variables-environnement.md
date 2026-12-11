@@ -46,7 +46,33 @@ du dépôt fournit un modèle complet et commenté.
 | `ALLOWED_HOSTS` | Domaines autorisés à servir le site, séparés par des virgules. | `127.0.0.1,.localhost` | 🔴 |
 | `DATABASE_URL` | Adresse de connexion à la base PostgreSQL. Rempli automatiquement sur Scalingo. | *(aucun, obligatoire)* | 🔴 |
 | `AUTH_PASSWORD_MINIMUM_LENGTH` | Longueur minimale des mots de passe des comptes. | `15` | ⚪ |
+| `SF_LOGIN_FAILURE_LIMIT` | Nombre d’échecs de connexion par mot de passe au-delà duquel le compte est temporairement bloqué. `0` désactive le blocage. Voir [Blocage des connexions](blocage-connexions) ci-dessous. | `10` | ⚪ |
+| `SF_LOGIN_COOLOFF_MINUTES` | Durée du blocage, en minutes. | `15` | ⚪ |
+| `SF_TRUSTED_PROXY_COUNT` | Nombre de proxys placés devant le site qui ajoutent l’adresse du visiteur à l’en-tête `X-Forwarded-For` : `1` derrière Nginx ou sur Scalingo, `2` avec un CDN devant Nginx, `0` sans proxy. Sert à enregistrer la bonne adresse IP lors des échecs de connexion. Une valeur trop élevée permet de falsifier cette adresse. | `1` | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
+
+(blocage-connexions)=
+
+### Blocage des connexions
+
+Après `SF_LOGIN_FAILURE_LIMIT` mots de passe erronés pour un même identifiant, la
+connexion par mot de passe est refusée pour cet identifiant pendant
+`SF_LOGIN_COOLOFF_MINUTES` minutes, même avec le bon mot de passe. Une connexion
+réussie remet le compteur à zéro.
+
+Le blocage porte sur l’identifiant et non sur l’adresse IP : derrière un proxy ou
+un réseau ministériel, de nombreuses personnes partagent la même adresse. Les
+connexions ProConnect ne sont pas concernées.
+
+Pour débloquer un compte sans attendre :
+
+```sh
+python manage.py axes_reset_username <identifiant>
+```
+
+Les tentatives échouées (identifiant, adresse IP, navigateur) sont enregistrées
+en base. Celles qui ont dépassé la durée de blocage sont effacées à la connexion,
+à la déconnexion ou à l’échec suivant.
 
 ## Domaine et URL
 

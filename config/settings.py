@@ -15,6 +15,7 @@ https://github.com/betagouv/tous-a-bord/blob/main/config/settings.py
 
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
@@ -131,6 +132,7 @@ INSTALLED_APPS = [
     "wagtail_2fa",
     "django_otp",
     "django_otp.plugins.otp_totp",
+    "axes",
 ]
 
 if SF_USE_DB_STORAGE:
@@ -165,6 +167,8 @@ MIDDLEWARE = [
     "sites_conformes.core.middleware.IframeMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
+    # Must stay last: turns a locked out login attempt into the lockout page
+    "axes.middleware.AxesMiddleware",
 ]
 
 if SF_USE_WHITENOISE:
@@ -260,6 +264,38 @@ AUTH_PASSWORD_VALIDATORS = [
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
+
+AUTHENTICATION_BACKENDS = [
+    # Must stay first, to refuse locked out accounts before checking their password
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Login throttling
+# https://django-axes.readthedocs.io/en/latest/4_configuration.html
+# Number of failed password logins after which an account is locked (0 = no throttling)
+SF_LOGIN_FAILURE_LIMIT = int(os.getenv("SF_LOGIN_FAILURE_LIMIT", 10))
+SF_LOGIN_COOLOFF_MINUTES = int(os.getenv("SF_LOGIN_COOLOFF_MINUTES", 15))
+
+AXES_ENABLED = SF_LOGIN_FAILURE_LIMIT > 0
+AXES_FAILURE_LIMIT = SF_LOGIN_FAILURE_LIMIT
+AXES_COOLOFF_TIME = timedelta(minutes=SF_LOGIN_COOLOFF_MINUTES)
+# Lock accounts, not IP addresses: behind a proxy, every visitor may share the same address.
+# ProConnect logins carry no username, so they are never locked.
+AXES_LOCKOUT_PARAMETERS = ["username"]
+# W006 recommends to lock IP addresses as well. Failures are summed per username, whatever the
+# address or the user agent, so rotating them does not bypass the limit.
+SILENCED_SYSTEM_CHECKS = ["axes.W006"]
+AXES_RESET_ON_SUCCESS = True
+# Attempts made during a lockout don't extend it
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+# Only keep the failed attempts needed for the throttling, not a history of the logins
+AXES_DISABLE_ACCESS_LOG = True
+AXES_LOCKOUT_TEMPLATE = "sites_conformes_admin/login_locked.html"
+# Number of reverse proxies in front of the app that append to X-Forwarded-For (Nginx, Scalingo router…),
+# so that failed attempts record the client address. 0 uses REMOTE_ADDR.
+SF_TRUSTED_PROXY_COUNT = int(os.getenv("SF_TRUSTED_PROXY_COUNT", 1))
+AXES_CLIENT_IP_CALLABLE = "sites_conformes.core.utils.get_client_ip"
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
@@ -548,14 +584,10 @@ if PROCONNECT_ACTIVATED:
     ]
 
     if SF_DISABLE_LOCAL_LOGIN:
-        AUTHENTICATION_BACKENDS = []
+        AUTHENTICATION_BACKENDS.remove("django.contrib.auth.backends.ModelBackend")
         WAGTAIL_PASSWORD_RESET_ENABLED = False
         WAGTAIL_PASSWORD_MANAGEMENT_ENABLED = False
         WAGTAILUSERS_PASSWORD_ENABLED = False
-    else:
-        AUTHENTICATION_BACKENDS = [
-            "django.contrib.auth.backends.ModelBackend",
-        ]
 
     AUTHENTICATION_BACKENDS.append("sites_conformes.proconnect.backends.OIDCAuthenticationBackend")
 
