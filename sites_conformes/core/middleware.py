@@ -5,6 +5,7 @@ from django.http import HttpRequest, HttpResponse
 from django.utils.cache import patch_cache_control, patch_vary_headers
 
 from sites_conformes.core.models import CmsDsfrConfig
+from sites_conformes.core.services.url_params import InvalidQueryParameter
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +95,28 @@ class PublicCacheMiddleware:
             response["Vary"] = ", ".join(vary)
         else:
             del response["Vary"]
+
+
+class RejectNullCharactersMiddleware:
+    """
+    Answer HTTP 400 to requests with a NUL character in their path or query string.
+
+    PostgreSQL text values cannot contain NUL characters: psycopg raises a
+    ``ValueError`` as soon as one reaches a query, which ends up as a 500. Django
+    only rejects them in form fields, so any path segment or query parameter
+    used in a lookup (``?site=`` of the pages API, page slugs, search…) would
+    otherwise crash, including in Wagtail code we do not control.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        if "\x00" in request.path or any(
+            "\x00" in key or any("\x00" in value for value in values) for key, values in request.GET.lists()
+        ):
+            raise InvalidQueryParameter("Null character in URL")
+        return self.get_response(request)
 
 
 class IframeMiddleware:
