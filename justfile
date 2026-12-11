@@ -136,6 +136,7 @@ upgrade:
     {{docker_cmd}} npm update
     just sync-tarteaucitron
     {{docker_cmd}} uv lock --upgrade --project ./demo
+    just compilemessages
 
 web-prompt:
     {{docker_cmd}} bash
