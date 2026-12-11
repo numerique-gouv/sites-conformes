@@ -3,7 +3,7 @@
 repos:
   # Keep in sync with djlint in uv.lock and demo/uv.lock.
   - repo: https://github.com/Riverside-Healthcare/djLint
-    rev: v1.54.0
+    rev: v1.54.5
     hooks:
     - id: djlint-reformat-django
     - id: djlint-django
@@ -19,7 +19,7 @@ repos:
       language_version: python3.14
   - repo: https://github.com/astral-sh/uv-pre-commit
     # uv version.
-    rev: "0.13.9"
+    rev: "0.13.12"
     hooks:
       - id: uv-lock
   - repo: https://github.com/igorshubovych/markdownlint-cli
