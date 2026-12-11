@@ -34,7 +34,7 @@ dependencies = [
     "rust-just>=1.40.0",
     "mozilla-django-oidc>=4.0.1",
     "wagtail-honeypot>=1.3.1",
-    "sites-conformes>=4.5.0rc1",
+    "sites-conformes>=4.5.0rc2",
     "sentry-sdk[django]>=2.61.0,<3",
 ]
 
