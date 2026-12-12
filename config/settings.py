@@ -408,6 +408,10 @@ if not WAGTAILADMIN_BASE_URL:
 
 WAGTAILAPI_BASE_URL = WAGTAILADMIN_BASE_URL
 
+# Register the images and documents endpoints of the public API (disabled by default).
+# They list every uploaded file, including those not used on any published page.
+SF_API_EXPOSE_FILES = getenv_bool("SF_API_EXPOSE_FILES", False)
+
 WAGTAILADMIN_PATH = os.getenv("WAGTAILADMIN_PATH", "cms-admin/")
 
 LOGIN_URL = f"{FORCE_SCRIPT_NAME}/{WAGTAILADMIN_PATH}login/"
