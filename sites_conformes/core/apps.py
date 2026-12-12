@@ -10,7 +10,8 @@ class ContentManagerConfig(AppConfig):
     # This ensures that the patches are applied before any code that relies on the patched behavior is executed.
     # To be removed once wagtail-localize fixes the bug in handle_image_block (https://github.com/wagtail/wagtail-localize/pull/935)
     def ready(self):
-        from .monkey_patches import patch_wagtail_localize_handle_image_block
+        from sites_conformes.core import checks  # noqa: F401
+        from sites_conformes.core.monkey_patches import patch_wagtail_localize_handle_image_block
 
         patch_wagtail_localize_handle_image_block()
 

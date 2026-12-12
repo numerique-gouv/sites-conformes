@@ -326,6 +326,10 @@ if os.getenv("S3_HOST"):
         "location": os.getenv("S3_LOCATION", ""),
     }
 
+    # "virtual" (bucket.host/key) or "path" (host/bucket/key). Unset lets botocore choose.
+    if addressing_style := os.getenv("S3_ADDRESSING_STYLE", ""):
+        options["addressing_style"] = addressing_style
+
     if public_host:
         # Presigned URLs bind the signature to the endpoint hostname, so when the
         # internal endpoint differs from the public one, signing must be disabled.
@@ -345,9 +349,18 @@ if os.getenv("S3_HOST"):
     # Opt-in: image renditions are stored public-read and served unsigned, so their URLs never expire
     # (social media previews, long-lived caches). Original images and documents stay private.
     if getenv_bool("S3_PUBLIC_RENDITIONS", False):
+        renditions_options = {**options, "default_acl": "public-read", "querystring_auth": False}
+
+        # Optional domain (CDN or reverse proxy in front of the bucket) used in the renditions URLs,
+        # so they do not depend on the S3 provider. It must map its root to the root of the bucket.
+        renditions_domain = os.getenv("S3_PUBLIC_RENDITIONS_DOMAIN", "")
+        if renditions_domain:
+            renditions_options["custom_domain"] = renditions_domain
+            renditions_options["url_protocol"] = "https:"
+
         STORAGES["renditions"] = {
             "BACKEND": "storages.backends.s3.S3Storage",
-            "OPTIONS": {**options, "default_acl": "public-read", "querystring_auth": False},
+            "OPTIONS": renditions_options,
         }
         WAGTAILIMAGES_RENDITION_STORAGE = "renditions"
 
