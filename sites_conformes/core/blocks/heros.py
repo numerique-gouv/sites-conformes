@@ -23,7 +23,7 @@ from .basics import TextContentAllAlignments, TextContentLeftRight, TextContentV
 from .buttons_links import ButtonBlock, ButtonsHorizontalListBlock
 from .layout import BackgroundColorChoiceBlock, LayoutBlock
 from .medias import CustomImageBlock, ImageBlockWithDefault
-from .utils import help_text_with_details
+from .utils import PREVIEW_BUTTON, PREVIEW_TEXT, RawPreviewMixin, help_text_with_details
 
 
 class HeroImageStructValue(StructValue):
@@ -174,7 +174,7 @@ class HeroImageAndTextStructValue(StructValue):
         return image.get_rendition(f"fill-{round(1200 * ratio_width / ratio_height)}x1200")
 
 
-class HeroImageAndTextBlock(blocks.StructBlock):
+class HeroImageAndTextBlock(RawPreviewMixin, blocks.StructBlock):
     text_content = TextContentLeftRight(label=_("Text content"))
     buttons = blocks.ListBlock(
         ButtonBlock(label=_("Button")),
@@ -218,6 +218,7 @@ class HeroImageAndTextBlock(blocks.StructBlock):
     layout = LayoutBlock(label=_("Layout"))
 
     class Meta:
+        preview_value = {}  # the defaults of the child blocks
         icon = "minus"
         template = "sites_conformes_core/heros/hero_image_text.html"
         value_class = HeroImageAndTextStructValue
@@ -237,7 +238,7 @@ class HeroImageAndTextBlockAdapter(StructBlockAdapter):
 register(HeroImageAndTextBlockAdapter(), HeroImageAndTextBlock)
 
 
-class HeroWideImageAndTextBlock(blocks.StructBlock):
+class HeroWideImageAndTextBlock(RawPreviewMixin, blocks.StructBlock):
     text_content = TextContentVerticalAlignments(label=_("Text content"))
     layout = LayoutBlock(label=_("Layout"))
     buttons = blocks.ListBlock(
@@ -252,11 +253,12 @@ class HeroWideImageAndTextBlock(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {}  # the defaults of the child blocks
         icon = "minus"
         template = "sites_conformes_core/heros/hero_wide_image_text.html"
 
 
-class HeroBackgroundImageBlock(blocks.StructBlock):
+class HeroBackgroundImageBlock(RawPreviewMixin, blocks.StructBlock):
     text_content = TextContentAllAlignments(label=_("Text content"))
     buttons = blocks.ListBlock(
         ButtonBlock(label=_("Button")),
@@ -285,6 +287,7 @@ class HeroBackgroundImageBlock(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {}  # the defaults of the child blocks
         icon = "minus"
         template = "sites_conformes_core/heros/hero_background_image_text.html"
 
@@ -345,7 +348,7 @@ class HeroBackgroundBlockAdapter(StructBlockAdapter):
 register(HeroBackgroundBlockAdapter(), HeroBackgroundImageBlock)
 
 
-class OldHero(blocks.StructBlock):
+class OldHero(RawPreviewMixin, blocks.StructBlock):
     header_with_title = blocks.BooleanBlock(
         label=_("Show title in header image?"),
         required=False,
@@ -381,6 +384,11 @@ class OldHero(blocks.StructBlock):
     header_cta_buttons = ButtonsHorizontalListBlock(required=False, label=_("Buttons"))
 
     class Meta:
+        preview_value = {
+            "header_color_class": "blue-france",
+            "header_cta_text": PREVIEW_TEXT,
+            "header_cta_buttons": [{"type": "button", "value": PREVIEW_BUTTON}],
+        }
         icon = "minus"
         help_text = _(
             "This block allows you to create a fully configurable header.\n"

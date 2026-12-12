@@ -30,6 +30,7 @@ from .cards import HorizontalCardBlock, TileBlock, VerticalCardBlock
 from .medias import IframeBlock, TranscriptionBlock, VideoBlock
 from .related_entries import BlogRecentEntriesBlock, EventsRecentEntriesBlock
 from .tables import AdvancedTypedTableBlock
+from .utils import PREVIEW_CARD, PREVIEW_HTML, PREVIEW_MARKDOWN, PREVIEW_TEXT, RawPreviewMixin, with_preview
 
 BG_IMAGE_HELP_TEXT = _(
     "Decorative background image.<br>"
@@ -93,13 +94,12 @@ class BackgroundColorBlock(blocks.StructBlock):
 
 
 class LayoutBlock(MarginBlock, BackgroundColorBlock):
-
     class Meta:
         help_text = _("This part allow you to choose the layout of your block (background, margin..) ")
 
 
 class CommonStreamBlock(blocks.StreamBlock):
-    text = blocks.RichTextBlock(label=_("Rich text"))
+    text = with_preview(blocks.RichTextBlock(label=_("Rich text")), PREVIEW_TEXT)
     image = CenteredImageBlock(label=_("Centered image"))
     imageandtext = ImageAndTextBlock(label=_("Image and text"))
     table = AdvancedTypedTableBlock(label=_("Table"))
@@ -123,12 +123,17 @@ class CommonStreamBlock(blocks.StreamBlock):
         label=_("Event calendar recent entries"), group=_("Website structure")
     )
     stepper = StepperBlock(label=_("Stepper"), group=_("DSFR components"))
-    markdown = MarkdownBlock(label=_("Markdown"), group=_("Expert syntax"))
+    markdown = with_preview(MarkdownBlock(label=_("Markdown"), group=_("Expert syntax")), PREVIEW_MARKDOWN)
     iframe = IframeBlock(label=_("Iframe"), group=_("Expert syntax"))
-    html = blocks.RawHTMLBlock(
-        readonly=True,
-        help_text=_("Warning: Use HTML block with caution. Malicious code can compromise the security of the site."),
-        group=_("Expert syntax"),
+    html = with_preview(
+        blocks.RawHTMLBlock(
+            readonly=True,
+            help_text=_(
+                "Warning: Use HTML block with caution. Malicious code can compromise the security of the site."
+            ),
+            group=_("Expert syntax"),
+        ),
+        PREVIEW_HTML,
     )
     anchor = AnchorBlock(label=_("Anchor"), group=_("Page structure"))
     separator = SeparatorBlock(label=_("Separator"), group=_("Page structure"))
@@ -157,7 +162,7 @@ class GridPositionStructValue(blocks.StructValue):
         return " ".join(position)
 
 
-class ItemGridBlock(blocks.StructBlock):
+class ItemGridBlock(RawPreviewMixin, blocks.StructBlock):
     column_width = blocks.ChoiceBlock(
         label=_("Column width"),
         choices=GRID_3_4_6_CHOICES,
@@ -170,6 +175,7 @@ class ItemGridBlock(blocks.StructBlock):
     items = ColumnBlock(label=_("Items"))
 
     class Meta:
+        preview_value = {"items": [{"type": "card", "value": PREVIEW_CARD}] * 3}
         icon = "grip"
         template = "sites_conformes_core/blocks/item_grid.html"
         value_class = GridPositionStructValue
@@ -184,6 +190,13 @@ class TabsBlock(blocks.StreamBlock):
     tabs = TabBlock(label=_("Tab"), min_num=1, max_num=15)
 
     class Meta:
+        preview_value = [
+            {
+                "type": "tabs",
+                "value": {"title": f"Onglet {number}", "content": [{"type": "text", "value": PREVIEW_TEXT}]},
+            }
+            for number in (1, 2)
+        ]
         template = "sites_conformes_core/blocks/tabs.html"
 
 
@@ -220,7 +233,7 @@ class MultiColumnsBlock(CommonStreamBlock):
         icon = "dots-horizontal"
 
 
-class MultiColumnsWithTitleBlock(blocks.StructBlock):
+class MultiColumnsWithTitleBlock(RawPreviewMixin, blocks.StructBlock):
     bg_image = ImageChooserBlock(label=_("Background image"), required=False, help_text=BG_IMAGE_HELP_TEXT)
     bg_color_class = BackgroundColorChoiceBlock(
         label=_("Background color"),
@@ -254,6 +267,7 @@ class MultiColumnsWithTitleBlock(blocks.StructBlock):
     columns = MultiColumnsBlock(label=_("Columns"))
 
     class Meta:
+        preview_value = {"title": "Titre", "columns": [{"type": "text", "value": PREVIEW_TEXT}] * 3}
         icon = "dots-horizontal"
         template = "sites_conformes_core/blocks/multicolumns.html"
         value_class = MultiColumnsStructValue
@@ -269,7 +283,7 @@ class FullWidthBlock(CommonStreamBlock):
         icon = "minus"
 
 
-class FullWidthBackgroundBlock(blocks.StructBlock):
+class FullWidthBackgroundBlock(RawPreviewMixin, blocks.StructBlock):
     bg_image = ImageChooserBlock(label=_("Background image"), required=False, help_text=BG_IMAGE_HELP_TEXT)
     bg_color_class = BackgroundColorChoiceBlock(
         label=_("Background color"),
@@ -294,6 +308,7 @@ class FullWidthBackgroundBlock(blocks.StructBlock):
     content = FullWidthBlock(label=_("Content"))
 
     class Meta:
+        preview_value = {"bg_color_class": "blue-france", "content": [{"type": "text", "value": PREVIEW_TEXT}]}
         icon = "minus"
         template = "sites_conformes_core/blocks/full_width_background.html"
         value_class = BlockMarginStructValue
@@ -318,7 +333,7 @@ class SideMenuBlock(blocks.StreamBlock):
         icon = "minus"
 
 
-class FullWidthBackgroundWithSidemenuBlock(blocks.StructBlock):
+class FullWidthBackgroundWithSidemenuBlock(RawPreviewMixin, blocks.StructBlock):
     bg_image = ImageChooserBlock(label=_("Background image"), required=False, help_text=BG_IMAGE_HELP_TEXT)
     bg_color_class = BackgroundColorChoiceBlock(
         label=_("Background color"),
@@ -345,6 +360,17 @@ class FullWidthBackgroundWithSidemenuBlock(blocks.StructBlock):
     sidemenu_content = SideMenuBlock(label=_("Side menu content"))
 
     class Meta:
+        preview_value = {
+            "main_content": [{"type": "text", "value": PREVIEW_TEXT}],
+            "sidemenu_title": "Dans cette rubrique",
+            "sidemenu_content": [
+                {
+                    "type": "html",
+                    "value": '<ul class="fr-sidemenu__list"><li class="fr-sidemenu__item">'
+                    '<a class="fr-sidemenu__link" href="#">Lien du menu</a></li></ul>',
+                }
+            ],
+        }
         icon = "minus"
         template = "sites_conformes_core/blocks/full_width_background_with_sidemenu.html"
         value_class = BlockMarginStructValue
