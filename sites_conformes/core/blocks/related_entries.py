@@ -156,7 +156,7 @@ class BlogRecentEntriesBlock(blocks.StructBlock):
                 "show_filters",
                 BlockGroup(
                     children=["see_all_button_text", "is_see_all_link_filtered"],
-                    heading=_("Block button"),
+                    heading=_("Block buttons"),
                 ),
             ],
         )
@@ -223,7 +223,7 @@ class EventsRecentEntriesBlock(blocks.StructBlock):
                 "show_filters",
                 BlockGroup(
                     children=["see_all_button_text", "is_see_all_link_filtered"],
-                    heading=_("Block button"),
+                    heading=_("Block buttons"),
                 ),
             ],
         )

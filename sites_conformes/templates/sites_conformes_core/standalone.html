@@ -17,6 +17,10 @@
     {% block description %}
     {% endblock description %}
 
+    {% if meta_generator %}
+      <meta name="generator" content="{{ meta_generator }}" />
+    {% endif %}
+
     {% block canonical_url %}
       <link rel="canonical" href="{% canonical_url %}" />
     {% endblock canonical_url %}

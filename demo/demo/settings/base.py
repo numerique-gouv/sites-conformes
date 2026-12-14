@@ -201,6 +201,8 @@ TEMPLATES[0]["OPTIONS"]["context_processors"].extend(
     [
         "wagtailmenus.context_processors.wagtailmenus",
         "sites_conformes.core.context_processors.skiplinks",
+        "sites_conformes.core.context_processors.iframe",
+        "sites_conformes.core.context_processors.meta_generator",
     ]
 )
 
