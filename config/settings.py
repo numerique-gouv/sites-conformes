@@ -154,6 +154,8 @@ MIDDLEWARE = [
     "sites_conformes.core.middleware.NoIndexMiddleware",
     # Outside of the session and CSRF middlewares, to see the cookies they set
     "sites_conformes.core.middleware.PublicCacheMiddleware",
+    # Before anything that may query the database with the path or the query string
+    "sites_conformes.core.middleware.RejectNullCharactersMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

@@ -45,6 +45,17 @@ fichiers hashés par `collectstatic`.
   `whitenoise.middleware.WhiteNoiseMiddleware` juste après
   `django.middleware.security.SecurityMiddleware` (voir {doc}`paquet/configuration`).
 
+## Prochaine version - Caractères NUL dans les URL
+
+Une URL contenant un caractère NUL (`%00`) dans son chemin ou dans ses
+paramètres provoquait une erreur 500, car PostgreSQL refuse ce caractère dans
+les requêtes (par exemple `/api/v2/pages/?site=exemple.fr%00`). Le nouveau
+middleware `sites_conformes.core.middleware.RejectNullCharactersMiddleware`
+répond désormais par une erreur 400.
+
+- Si votre projet a son propre `settings.py`, ajoutez ce middleware à
+  `MIDDLEWARE`, avant `django.middleware.security.SecurityMiddleware`.
+
 ## v4.0.0 - Packagification
 
 Cette version transforme `sites-conformes` en package Python distribué sur
