@@ -305,6 +305,8 @@ class ImportExportImages:
         Fetch the image from the API of the source site and return its JSON content.
         """
         response = requests.get(self.source_image_api_url(image_id), timeout=5)
+        # A 404 may mean that the source site doesn't expose its files (see SF_API_EXPOSE_FILES)
+        response.raise_for_status()
         return response.json()
 
     def download_images(self) -> None:
