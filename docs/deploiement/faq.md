@@ -153,6 +153,16 @@ droits nécessaires, une personne ayant accès au serveur peut rétablir
 temporairement la connexion par mot de passe : voir
 l’{ref}`accès de secours <acces-de-secours>`.
 
+### Un compte est bloqué après trop d’échecs de connexion
+
+Le blocage se lève seul au bout de `SF_LOGIN_COOLOFF_MINUTES` minutes (15 par
+défaut). Pour débloquer le compte sans attendre, une personne ayant accès au
+serveur lance :
+
+```sh
+python manage.py axes_reset_username <identifiant>
+```
+
 ### À quoi sert le panneau de notifications de l’administration ?
 
 Le tableau de bord de l’administration peut afficher un **panneau d’information**

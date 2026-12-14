@@ -142,16 +142,11 @@ SF_BLOGENTRYPAGE_MODEL = "sites_conformes_blog.BlogEntryPage"
 
 ## Limitation des tentatives de connexion
 
-Le package ne limite pas lui-même les tentatives de connexion par mot de passe.
-Dans le projet hôte, configurez
-[django-axes](https://django-axes.readthedocs.io/) : application `axes`,
-middleware, backend d’authentification et réglages `AXES_*`. Le
-`config/settings.py` du dépôt peut servir de modèle, et le gabarit
-`sites_conformes_admin/login_locked.html` est fourni.
-
-Pour que les tentatives échouées enregistrent l’adresse du visiteur et non celle
-du proxy, définissez aussi `SF_TRUSTED_PROXY_COUNT` (nombre de proxys devant le
-site) et `AXES_CLIENT_IP_CALLABLE = "sites_conformes.core.utils.get_client_ip"`.
+Le paquet ne bloque pas lui-même les comptes après des échecs de connexion. Dans
+le projet hôte, configurez [django-axes](https://django-axes.readthedocs.io/)
+en prenant modèle sur le `config/settings.py` du dépôt, avec
+`AXES_CLIENT_IP_CALLABLE = "sites_conformes.core.utils.get_client_ip"`. Le
+gabarit `sites_conformes_admin/login_locked.html` est fourni.
 
 ## SF_DISABLE_LOCAL_LOGIN
 
