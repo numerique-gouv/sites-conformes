@@ -49,6 +49,9 @@ du dépôt fournit un modèle complet et commenté.
 | `SF_CSP_MODE` | Politique de sécurité du contenu (*Content Security Policy*, CSP) du site public : `off`, `report-only` (les écarts sont signalés, rien n’est bloqué) ou `enforce` (appliquée). `enforce` bloque encore le bandeau de cookies et les autres scripts inline : commencez par `report-only`. Le back-office n’est pas concerné, car Wagtail n’est pas encore compatible (voir [sa feuille de route](https://wagtail.org/blog/towards-strict-csp-support-via-gsoc-2025/)). | `off` | ⚪ |
 | `SF_CSP_REPORT_URI` | Adresse à laquelle les navigateurs envoient les rapports d’écart (ex. Sentry, *Security Headers*). Les rapports contiennent l’adresse des pages visitées : mentionnez ce service dans votre registre des traitements. | *(vide)* | ⚪ |
 | `SF_CSP_SCRIPT_ORIGINS` | Origines des scripts externes autorisés, séparées par des virgules (ex. `https://stats.mon-domaine.gouv.fr`). | *(vide)* | ⚪ |
+| `SF_LOGIN_FAILURE_LIMIT` | Nombre de mots de passe erronés avant le blocage temporaire du compte. `0` désactive le blocage. | `10` | ⚪ |
+| `SF_LOGIN_COOLOFF_MINUTES` | Durée du blocage, en minutes. | `15` | ⚪ |
+| `SF_TRUSTED_PROXY_COUNT` | Nombre de proxys devant le site : `0` sans proxy, `1` derrière Nginx ou sur Scalingo. | `1` | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
 
 ## Domaine et URL
@@ -177,6 +180,7 @@ Tout ce bloc n’est lu que si `PROCONNECT_ACTIVATED` vaut `True`.
 | `SF_DISABLE_TUTORIALS` | Masque le panneau de tutoriels dans le back-office. | `False` | ⚪ |
 | `SF_SCHEME_DEPENDENT_SVGS` | Adapte les SVG au thème clair/sombre. | `False` | ⚪ |
 | `SF_NOINDEX` | Demande aux moteurs de recherche de ne pas indexer le site (en-tête `X-Robots-Tag: noindex, nofollow`). | `False` | ⚪ |
+| `SF_META_GENERATOR_NAME` | Valeur de la balise `<meta name="generator">`. Une valeur vide supprime la balise. | `Sites Conformes` | ⚪ |
 | `SF_PUBLIC_CACHE_MAX_AGE` | Durée (en secondes) pendant laquelle le navigateur et le CDN peuvent mettre en cache les pages vues par les visiteurs anonymes (en-tête `Cache-Control: public, max-age=…`, sans `Vary: Cookie`). Les réponses qui déposent un cookie (formulaires) et l’administration ne sont jamais mises en cache ; les visiteurs connectés reçoivent `Cache-Control: private`, mais peuvent voir la version anonyme servie par le CDN pendant cette durée. `0` désactive. | `0` | ⚪ |
 | `WAGTAILDOCS_MAX_UPLOAD_SIZE` | Taille maximale des documents téléversés (en octets). | `10485760` (10 Mo) | ⚪ |
 | `WAGTAILDOCS_EXTENSIONS` | Extensions de documents autorisées au téléversement, séparées par des virgules, sans point. La valeur remplace toute la liste. | `pdf,docx,odt,xlsx,ods,pptx,odp,csv,txt` | ⚪ |

@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import requests
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
@@ -55,6 +56,34 @@ class GetUserinfoTestCase(TestCase):
         with patch.object(self.backend, "verify_token", side_effect=Exception("bad signature")):
             with self.assertRaises(SuspiciousOperation):
                 self.backend.get_userinfo("token", None, None)
+
+
+class AuthenticateTestCase(TestCase):
+    def setUp(self):
+        self.backend = OIDCAuthenticationBackend()
+        self.request = RequestFactory().get("/oidc/callback/", {"code": "forgedcode123", "state": "state"})
+        SessionMiddleware(lambda request: None).process_request(self.request)
+
+    def mock_token_response(self, mock_post, status_code):
+        mock_post.return_value.status_code = status_code
+        mock_post.return_value.url = "https://proconnect.example/token"
+        mock_post.return_value.text = '{"error": "invalid_grant"}'
+
+    @patch("mozilla_django_oidc.auth.requests.post")
+    def test_rejected_code_fails_login(self, mock_post):
+        self.mock_token_response(mock_post, 400)
+
+        with self.assertLogs("sites_conformes.proconnect.backends", level="WARNING"):
+            user = self.backend.authenticate(self.request, nonce="nonce")
+
+        self.assertIsNone(user)
+
+    @patch("mozilla_django_oidc.auth.requests.post")
+    def test_provider_server_error_is_raised(self, mock_post):
+        self.mock_token_response(mock_post, 500)
+
+        with self.assertRaises(requests.HTTPError):
+            self.backend.authenticate(self.request, nonce="nonce")
 
 
 class VerifyClaimsTestCase(TestCase):

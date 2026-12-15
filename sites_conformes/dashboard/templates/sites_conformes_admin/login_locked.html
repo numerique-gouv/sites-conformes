@@ -1,0 +1,23 @@
+{% extends "sites_conformes_core/base.html" %}
+{% load i18n wagtail_dsfr_tags %}
+
+{% block title %}
+  <title>{% translate "Login temporarily blocked" %} — {{ settings.sites_conformes_core.CmsDsfrConfig.site_title }}</title>
+{% endblock title %}
+
+{% block content %}
+  <div class="fr-container fr-my-14v">
+    <h1>{% translate "Login temporarily blocked" %}</h1>
+    {% settings_value "SF_LOGIN_COOLOFF_MINUTES" as cooloff_minutes %}
+    <p>
+      {% blocktranslate trimmed count minutes=cooloff_minutes %}
+        Too many failed login attempts were made with this username. Please try again in {{ minutes }} minute.
+      {% plural %}
+        Too many failed login attempts were made with this username. Please try again in {{ minutes }} minutes.
+      {% endblocktranslate %}
+    </p>
+    <p>
+      <a class="fr-link" href="{% url 'wagtailadmin_login' %}">{% translate "Back to the login page" %}</a>
+    </p>
+  </div>
+{% endblock content %}

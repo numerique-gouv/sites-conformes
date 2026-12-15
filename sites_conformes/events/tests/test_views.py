@@ -142,6 +142,64 @@ class EventsTestCase(WagtailPageTestCase):
             "Événement futur",
         )
 
+    def add_old_event(self):
+        old_event = self.events_index_page.add_child(
+            instance=EventEntryPage(
+                title="Événement ancien",
+                date=timezone.now() - timedelta(days=3 * 365),
+                event_date_start=timezone.now() - timedelta(days=3 * 365),
+                event_date_end=timezone.now() - timedelta(days=3 * 365 - 1),
+                owner=self.admin,
+            )
+        )
+        old_event.save()
+        return old_event
+
+    def test_events_archives_list_available_years(self):
+        old_event = self.add_old_event()
+        response = self.client.get(self.events_index_page.url + "archives/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context["years"]),
+            [self.past_event.event_date_start.year, old_event.event_date_start.year],
+        )
+        self.assertContains(response, f"?year={self.past_event.event_date_start.year}")
+        self.assertContains(response, f"?year={old_event.event_date_start.year}")
+        self.assertNotContains(response, f"?year={self.future_event.event_date_start.year}")
+        self.assertNotContains(response, 'aria-pressed="true"')
+        self.assertIsNone(response.context["current_year"])
+
+    def test_events_archives_filter_by_year(self):
+        self.add_old_event()
+        year = self.past_event.event_date_start.year
+        response = self.client.get(self.events_index_page.url + "archives/", {"year": year})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["current_year"], year)
+        self.assertContains(response, "Événement passé")
+        self.assertNotContains(response, "Événement ancien")
+        self.assertContains(response, f"Événements publiés en {year}")
+        self.assertContains(response, f"Année\u00a0: {year}")
+        self.assertContains(response, 'aria-pressed="true"', count=1)
+
+    def test_events_archives_year_without_events(self):
+        response = self.client.get(self.events_index_page.url + "archives/", {"year": "1999"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["current_year"], 1999)
+        self.assertNotContains(response, "Événement passé")
+        self.assertContains(response, "Événements publiés en 1999")
+
+    def test_events_archives_invalid_year_raises_exception(self):
+        self.add_old_event()
+
+        for value in ["abc", "{{7*7}}", "²", "20 25", "2025.0", "0", "-1", "10000", "99999999999999999999"]:
+            with self.subTest(year=value):
+                response = self.client.get(self.events_index_page.url + "archives/", {"year": value})
+
+                self.assertEqual(response.status_code, 400)
+
     def test_event_is_renderable(self):
         self.assertPageIsRenderable(self.current_event)
 

@@ -19,6 +19,7 @@ from wagtail.search import index
 from sites_conformes.blog.models import Category, CategorySerializer, Organization, Person, PersonSerializer
 from sites_conformes.core.abstract import SitesConformesBasePage
 from sites_conformes.core.models import CmsDsfrConfig, Tag
+from sites_conformes.core.services.url_params import get_param_int, get_param_year
 from sites_conformes.events.forms import EventSearchForm
 
 
@@ -126,9 +127,10 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
                 "current": extra_title,
             }
 
-        author = request.GET.get("author")
+        author = get_param_int(request, "author")
         if author:
             author = get_object_or_404(Person, id=author)
+
             extra_title = _("Events created by") + f" {author.name}"
             extra_breadcrumbs = {
                 "links": [
@@ -236,11 +238,11 @@ class EventsIndexPage(RoutablePageMixin, SitesConformesBasePage):
 
         past_events = self.past_events
 
-        year = request.GET.get("year")
+        year = get_param_year(request)
+
         if year:
             past_events = past_events.filter(event_date_start__year=year)
             extra_title = _("Events published in %(year)s") % {"year": year}
-            year = int(year)
 
         extra_breadcrumbs = {
             "links": [

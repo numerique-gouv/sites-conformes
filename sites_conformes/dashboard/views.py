@@ -135,12 +135,16 @@ class SendEmailCodeView(View):
 
     http_method_names = ["post"]
 
-    def post(self, request):
+    def get_next_url(self, request):
         next_url = request.POST.get("next", "")
-        if not url_has_allowed_host_and_scheme(
+        if url_has_allowed_host_and_scheme(
             next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
         ):
-            next_url = reverse("wagtail_2fa_device_new")
+            return next_url
+        return reverse("wagtail_2fa_device_new")
+
+    def post(self, request):
+        next_url = self.get_next_url(request)
 
         if not email_code_available(request.user):
             messages.error(request, _("Two-factor authentication can't be set up without sending an email."))

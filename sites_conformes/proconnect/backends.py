@@ -28,6 +28,20 @@ class OIDCAuthenticationBackend(MozillaOIDCAuthenticationBackend):
     in the User and Identity models, and handles signed and/or encrypted UserInfo response.
     """
 
+    def authenticate(self, request, **kwargs):
+        """Treat a client error from ProConnect (e.g. an invalid or expired code) as a failed login.
+
+        Server errors (5xx) and network errors are real outages and are still raised.
+        """
+        try:
+            return super().authenticate(request, **kwargs)
+        except requests.HTTPError as err:
+            status = getattr(err.response, "status_code", None)
+            if status is None or not 400 <= status < 500:
+                raise
+            logger.warning("ProConnect rejected the authentication request: %s", err)
+            return None
+
     def get_userinfo(self, access_token, id_token, payload):
         """Return user details dictionary.
 

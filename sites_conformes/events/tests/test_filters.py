@@ -71,6 +71,11 @@ class EventsFiltersTestCase(WagtailPageTestCase):
         self.assertEqual(self.get_index(source="inconnue").status_code, 404)
         self.assertEqual(self.get_index(author=999999).status_code, 404)
 
+    def test_invalid_author_returns_400(self):
+        for value in ["abc", "{{7*7}}", "²", "1 2", "1.0"]:
+            with self.subTest(author=value):
+                self.assertEqual(self.get_index(author=value).status_code, 400)
+
     def test_event_ical_export(self):
         response = self.client.get(self.workshop.url + "ical/")
 

@@ -3,9 +3,10 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import Client, TestCase
 from django.urls import reverse
-from wagtail.models import Page
+from wagtail.models import Page, PageViewRestriction
 from wagtail.test.utils import WagtailPageTestCase
 
 from sites_conformes.core.models import (
@@ -210,6 +211,52 @@ class ContentPageTestCase(WagtailPageTestCase):
             response,
             """<a href="/excluded-parent/child-of-excluded/">Enfant de parent exclu</a>""",
         )
+
+
+class GroupRestrictedPageTestCase(WagtailPageTestCase):
+    def setUp(self):
+        home_page = Page.objects.get(slug="home")
+        self.page = get_or_create_content_page(
+            "group-restricted-page",
+            title="Page réservée aux modérateurs",
+            body=[],
+            parent_page=home_page,
+            restriction_type=PageViewRestriction.GROUPS,
+        )
+        self.moderators = Group.objects.get(name="Moderators")
+        PageViewRestriction.objects.get(page=self.page).groups.add(self.moderators)
+
+    def test_logged_in_user_outside_the_group_gets_a_403(self):
+        # An editor can access the admin: a login redirect would send them back here, in a loop.
+        editor = User.objects.create_user("editeur", "editeur@test.test", "pass")
+        editor.groups.add(Group.objects.get(name="Editors"))
+        self.client.force_login(editor)
+
+        response = self.client.get(self.page.url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_group_member_can_view_the_page(self):
+        moderator = User.objects.create_user("moderateur", "moderateur@test.test", "pass")
+        moderator.groups.add(self.moderators)
+        self.client.force_login(moderator)
+
+        response = self.client.get(self.page.url)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_superuser_can_view_the_page(self):
+        self.client.force_login(User.objects.create_superuser("admin", "admin@test.test", "pass"))
+
+        response = self.client.get(self.page.url)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_anonymous_visitor_is_redirected_to_login(self):
+        response = self.client.get(self.page.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(settings.WAGTAIL_FRONTEND_LOGIN_URL))
 
 
 class ConfigTestCase(WagtailPageTestCase):
