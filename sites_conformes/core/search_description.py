@@ -147,9 +147,7 @@ def _render_context(page=None) -> dict:
     request.META["HTTP_HOST"] = _allowed_http_host()
     request.META["SERVER_NAME"] = request.META["HTTP_HOST"]
     request.META["SERVER_PORT"] = "443"
-    request.META["wsgi.url_scheme"] = (
-        "https"  # keeps is_secure() consistent with the port    context = {"request": request}
-    )
+    request.META["wsgi.url_scheme"] = "https"
     context = {"request": request}
     if page is not None:
         context["page"] = page

@@ -9,7 +9,9 @@ from sites_conformes.core.blocks.related_entries import BlogRecentEntriesBlock
 from sites_conformes.core.models import ContentPage
 from sites_conformes.core.search_description import (
     SEARCH_DESCRIPTION_MAX_CHARS,
+    _allowed_http_host,
     _html_to_text,
+    _render_context,
     get_search_description,
     get_streamblock_raw_text,
 )
@@ -21,6 +23,38 @@ def _body(data):
 
 def _hero(data):
     return ContentPage._meta.get_field("hero").to_python(data)
+
+
+class RenderContextTestCase(SimpleTestCase):
+    @override_settings(ALLOWED_HOSTS=["*", "", "site.example"])
+    def test_allowed_http_host_skips_wildcard_and_empty_hosts(self):
+        self.assertEqual(_allowed_http_host(), "site.example")
+
+    @override_settings(ALLOWED_HOSTS=[".example.org"])
+    def test_allowed_http_host_strips_leading_dot(self):
+        self.assertEqual(_allowed_http_host(), "example.org")
+
+    @override_settings(ALLOWED_HOSTS=["*"])
+    def test_allowed_http_host_falls_back_to_localhost(self):
+        self.assertEqual(_allowed_http_host(), "localhost")
+
+    @override_settings(ALLOWED_HOSTS=["site.example"])
+    def test_render_context_has_secure_request(self):
+        context = _render_context()
+
+        self.assertEqual(set(context), {"request"})
+        request = context["request"]
+        self.assertEqual(request.method, "GET")
+        self.assertEqual(request.get_host(), "site.example")
+        self.assertTrue(request.is_secure())
+        self.assertEqual(request.build_absolute_uri("/"), "https://site.example/")
+
+    def test_render_context_includes_page(self):
+        page = object()
+
+        context = _render_context(page)
+
+        self.assertIs(context["page"], page)
 
 
 class SearchDescriptionTestCase(SimpleTestCase):
@@ -234,6 +268,34 @@ class SearchDescriptionTestCase(SimpleTestCase):
         self.assertEqual(result, "Intro text. Click this button")
         self.assertNotIn("https://example.com", result)
         self.assertNotIn(gettext("Opens a new window"), result)
+
+    def test_templated_block_renders_without_falling_back(self):
+        # Rendering errors are swallowed and the stored values are used instead,
+        # so check that the template path itself does not log an error.
+        body = _body(
+            [
+                {
+                    "type": "buttons_list",
+                    "value": {
+                        "buttons": [
+                            {
+                                "type": "button",
+                                "value": {
+                                    "link_type": "external_url",
+                                    "text": "Click this button",
+                                    "external_url": "https://example.com",
+                                },
+                            }
+                        ],
+                    },
+                },
+            ]
+        )
+
+        with self.assertNoLogs("sites_conformes.core.search_description", level="ERROR"):
+            result = get_search_description(body)
+
+        self.assertEqual(result, "Click this button")
 
     @override_settings(ALLOWED_HOSTS=["publications.example"])
     def test_absolute_link_is_extracted_when_localhost_is_not_an_allowed_host(self):
