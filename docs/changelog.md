@@ -7,6 +7,21 @@ pour la liste complète des versions.
 Les notes de mise à jour qui requièrent une action de l’opérateur (migration de
 schéma, gel des contributions, etc.) sont reprises ci-dessous.
 
+## Prochaine version - Espacements entre les blocs
+
+Les espaces entre les blocs suivent désormais une règle unique (voir
+{doc}`contrib/tests-espacements`). Les pages existantes changent légèrement de
+hauteur : les blocs qui se touchaient sont espacés, les marges en trop sont
+réduites. Les blocs placés dans un fond pleine largeur sont désormais alignés
+avec le reste de la page, et l’image de l’en-tête « bannière et texte » n’est
+plus coupée par l’en-tête du site.
+
+- Si votre projet remplace des gabarits de blocs ou `blocks_stream.html`, retirez
+  leurs marges extérieures (`fr-my-…`, `fr-mb-…`) et ajoutez la classe
+  `cmsfr-block` à leur élément racine.
+- Si votre CSS corrige ces espacements, vérifiez que ces règles sont encore
+  utiles.
+
 ## Prochaine version - Suppression des données de l’ancien système de menus
 
 Les menus ont été convertis vers l’application `sites_conformes.menus` lors

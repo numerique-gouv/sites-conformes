@@ -3,19 +3,21 @@
 
 {% block children %}
   <div class="fr-container">
-    <div class="fr-grid-row fr-grid-row--gutters fr-py-3w">
+    <div class="fr-grid-row fr-grid-row--gutters">
       {% for item in value.items %}<div class="fr-col-md-{{ value.items_per_row }} fr-col-sm">{{ item }}</div>{% endfor %}
     </div>
     {% if value.link.url and value.link.text %}
-      {% if value.link == "external" %}
-        <a class="fr-btn--icon-right fr-icon-arrow-right-line"
-           href="{{ value.link.url }}"
-           target="_blank"
-           rel="noopener external">{{ value.link.text }}</a>
-      {% else %}
-        <a class="fr-btn--icon-right fr-icon-arrow-right-line"
-           href="{{ value.link.url }}">{{ value.link.text }}</a>
-      {% endif %}
+      <div class="fr-pt-3w">
+        {% if value.link == "external" %}
+          <a class="fr-btn--icon-right fr-icon-arrow-right-line"
+             href="{{ value.link.url }}"
+             target="_blank"
+             rel="noopener external">{{ value.link.text }}</a>
+        {% else %}
+          <a class="fr-btn--icon-right fr-icon-arrow-right-line"
+             href="{{ value.link.url }}">{{ value.link.text }}</a>
+        {% endif %}
+      </div>
     {% endif %}
   </div>
 {% endblock children %}

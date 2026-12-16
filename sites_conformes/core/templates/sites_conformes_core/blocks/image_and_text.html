@@ -1,14 +1,14 @@
 {% load static wagtailcore_tags wagtailimages_tags %}
 
-<div class="fr-container fr-my-6w cmsfr-block-image-and-text">
-  <div class="fr-grid-row fr-grid-row--gutters">
+<div class="fr-container cmsfr-block-image-and-text">
+  <div class="fr-grid-row fr-grid-row--gutters cmsfr-columns">
     {% if value.image_side == "left" or value.image_side == "left_below" %}
       <div class="fr-col-12 fr-col-sm-{{ value.image_ratio }}{% if value.image_side == "left_below" %} cmsfr-order-mobile__2{% endif %}">
-        <div class="bordered fr-px-2w">
+        <div>
           {% include "sites_conformes_core/blocks/image_svg_or_raster.html" with extra_classes="fr-responsive-img" %}
         </div>
       </div>
-      <div class="fr-col-12 fr-col-sm{{ -12|add:value.image_ratio }}">
+      <div class="fr-col-12 fr-col-sm{{ -12|add:value.image_ratio }} cmsfr-stream">
         {{ value.text|richtext }}
 
         {% if value.link is not None and value.link.url %}
@@ -22,7 +22,7 @@
         {% endif %}
       </div>
     {% else %}
-      <div class="fr-col-12 fr-col-sm{{ -12|add:value.image_ratio }}{% if value.image_side == "right_above" %} cmsfr-order-mobile__2{% endif %}">
+      <div class="fr-col-12 fr-col-sm{{ -12|add:value.image_ratio }} cmsfr-stream{% if value.image_side == "right_above" %} cmsfr-order-mobile__2{% endif %}">
         {{ value.text|richtext }}
 
         {% if value.link is not None and value.link.url %}
@@ -36,7 +36,7 @@
         {% endif %}
       </div>
       <div class="fr-col-12 fr-col-sm-{{ value.image_ratio }}">
-        <div class="bordered fr-px-2w">
+        <div>
           {% include "sites_conformes_core/blocks/image_svg_or_raster.html" with extra_classes="fr-responsive-img" %}
         </div>
       </div>

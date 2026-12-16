@@ -3,7 +3,7 @@
 {% image value.image.image width-1920 as bg_img %}
 
 {# djlint: off #}
-<div class="cmsfr-hero fr-container-fluid
+<div class="cmsfr-block-hero-text-background-image cmsfr-hero fr-container-fluid
             {% if value.background_color_or_image == 'image' and value.image.background_format %}fr-ratio-{{ value.image.background_format }}{% endif %}
             {% if value.image.image_mask == 'darken' %}cmsfr-background-dark{% endif %}
             {% if value.image.image_positioning == 'top' %}cmsfr-hero-position--top

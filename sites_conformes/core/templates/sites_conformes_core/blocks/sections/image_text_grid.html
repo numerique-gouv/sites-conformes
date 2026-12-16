@@ -2,10 +2,10 @@
 {% load wagtailcore_tags wagtailimages_tags %}
 
 {% block children %}
-  <div class="fr-container fr-pt-4v">
-    <div class="fr-grid-row cmsfr-text-content--{{ value.items_alignement }}">
+  <div class="fr-container">
+    <div class="fr-grid-row cmsfr-row-gap cmsfr-text-content--{{ value.items_alignement }}">
       {% for item in rendered_items %}
-        <div class="fr-col-12 fr-col-md-{{ value.items_per_row }} fr-pb-2v fr-pr-4v">
+        <div class="fr-col-12 fr-col-md-{{ value.items_per_row }} fr-pr-4v cmsfr-stream">
           <div>
             <img src="{{ item.rendition.full_url }}" alt="{{ item.rendition.alt }}" />
           </div>

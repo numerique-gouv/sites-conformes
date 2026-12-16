@@ -1,10 +1,11 @@
 {% load static wagtailcore_tags wagtailimages_tags %}
 
 {# djlint: off H021 #}
-<div style="{% if value.layout.background_color %}background-color: var(--background-alt-{{ value.layout.background_color }});
+<div class="cmsfr-block-hero-text-image"
+     style="{% if value.layout.background_color %}background-color: var(--background-alt-{{ value.layout.background_color }});
             {% endif %} min-height: 350px">
   <div class="fr-container fr-py-3w">
-    <div class="fr-grid-row fr-grid-row--middle fr-grid-row--center {{ value.layout.vertical_margin }}">
+    <div class="fr-grid-row fr-grid-row--middle fr-grid-row--center cmsfr-row-gap {{ value.layout.vertical_margin }}">
       <div class="fr-col-md-6 {% if value.text_content.position == 'right' %} cmsfr-order__2 fr-pl-md-8v {% else %} fr-pr-md-8v {% endif %}">
         {% include "sites_conformes_core/heros/_hero_text_content.html" %}
         {% include "sites_conformes_core/heros/_hero_buttons.html" %}
