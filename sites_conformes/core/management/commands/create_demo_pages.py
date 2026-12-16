@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from faker import Faker
 from taggit.models import slugify
 from wagtail.images import get_image_model
+from wagtail.models import Page
 from wagtail.rich_text import RichText
 
 from sites_conformes.blog.models import BlogIndexPage
@@ -28,6 +29,7 @@ from sites_conformes.core.services.accessors import (
 )
 from sites_conformes.core.utils import get_default_site, import_image
 from sites_conformes.forms.models import FormField, FormPage
+from sites_conformes.menus.models import MainMenu
 
 ContentPage = swapper.load_model("sites_conformes_core", "ContentPage")
 
@@ -63,12 +65,13 @@ class Command(BaseCommand):
             if slug == "blog_index":
                 blog_index = self.create_blog_index(home_page)
 
-                link_value = {
-                    "text": blog_index.title,
-                    "page": blog_index,
-                    "link_type": "page",
-                }
-                main_menu.items.append(("link", link_value))
+                if not self.is_in_main_menu(main_menu, blog_index):
+                    link_value = {
+                        "text": blog_index.title,
+                        "page": blog_index,
+                        "link_type": "page",
+                    }
+                    main_menu.items.append(("link", link_value))
 
                 # to/do add example blog pages
 
@@ -82,12 +85,13 @@ class Command(BaseCommand):
 
                 # Inserts it right before the last entry
 
-                link_value = {
-                    "text": menu_page.title,
-                    "page": menu_page,
-                    "link_type": "page",
-                }
-                main_menu.items.insert(-1, ("link", link_value))
+                if not self.is_in_main_menu(main_menu, menu_page):
+                    link_value = {
+                        "text": menu_page.title,
+                        "page": menu_page,
+                        "link_type": "page",
+                    }
+                    main_menu.items.insert(-1, ("link", link_value))
 
             elif slug == "form":
                 menu_page = ContentPage.objects.get(slug="menu_page", locale=locale)
@@ -105,6 +109,14 @@ class Command(BaseCommand):
                 raise ValueError(f"Valeur inconnue : {slug}")
 
         main_menu.save()
+
+    def is_in_main_menu(self, main_menu: MainMenu, page: Page) -> bool:
+        for item in main_menu.items:
+            link = item.value.get("main_link") if item.block_type == "megamenu" else item.value
+            target = link.get("page") if link else None
+            if target and target.pk == page.pk:
+                return True
+        return False
 
     def get_or_import_image(self, path: Path, title: str):
         """Get an existing image by title or import it from the given path."""
@@ -188,8 +200,9 @@ class Command(BaseCommand):
             "description": "Découvrez nos publications",
             "main_link": {"text": publications_page.title, "page": publications_page, "link_type": "page"},
         }
-        main_menu.items.insert(-1, ("megamenu", mega_menu_values))
-        main_menu.save()
+        if not self.is_in_main_menu(main_menu, publications_page):
+            main_menu.items.insert(-1, ("megamenu", mega_menu_values))
+            main_menu.save()
 
     def create_form_page(self, slug: str, parent_page: AbstractContentPage) -> None:
         """
