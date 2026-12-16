@@ -7,7 +7,7 @@
       <li role="presentation">
         <button id="tabpanel-{{ block.id }}-{{ forloop.counter }}"
                 type="button"
-                class="fr-tabs__tab fr-icon-checkbox-line fr-tabs__tab--icon-left"
+                class="fr-tabs__tab {% if tab_block.value.icon_class %}{{ tab_block.value.icon_class }} fr-tabs__tab--icon-left{% endif %}"
                 tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
                 role="tab"
                 aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"

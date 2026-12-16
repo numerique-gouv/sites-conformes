@@ -1,5 +1,6 @@
 from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
+from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.translation import gettext
@@ -968,3 +969,37 @@ class HeroBackgroundImageFormatTestCase(TestCase):
         hero = self.render_hero("color")
         self.assertNotIn("fr-ratio-16x9", hero["class"])  # type: ignore
         self.assertIn("min-height: 650px", hero["style"])  # type: ignore
+
+
+class TabsBlockTestCase(TestCase):
+    def render_tab_buttons(self, tabs):
+        # The tabs template reads `block` from the enclosing stream loop, so render it as part of a page body.
+        stream = ContentPage.body.field.stream_block.to_python(
+            [{"type": "tabs", "id": "tabs-block", "value": [{"type": "tabs", "value": tab} for tab in tabs]}]
+        )
+        html = render_to_string("sites_conformes_core/blocks/blocks_stream.html", {"stream": stream})
+        return BeautifulSoup(html, "html.parser").find_all("button", role="tab")
+
+    def test_tab_with_icon_shows_icon_on_the_left(self):
+        (button,) = self.render_tab_buttons([{"title": "Tab", "icon_class": "fr-icon-home-4-line", "content": []}])
+        self.assertEqual(button["class"], ["fr-tabs__tab", "fr-icon-home-4-line", "fr-tabs__tab--icon-left"])
+
+    def test_tab_without_icon_has_no_icon_classes(self):
+        (button,) = self.render_tab_buttons([{"title": "Tab", "icon_class": "", "content": []}])
+        self.assertEqual(button["class"], ["fr-tabs__tab"])
+
+    def test_existing_tab_without_icon_field_renders_without_icon(self):
+        (button,) = self.render_tab_buttons([{"title": "Tab", "content": []}])
+        self.assertEqual(button["class"], ["fr-tabs__tab"])
+
+    def test_icons_are_set_per_tab(self):
+        with_icon, without_icon = self.render_tab_buttons(
+            [
+                {"title": "First tab", "icon_class": "fr-icon-home-4-line", "content": []},
+                {"title": "Second tab", "icon_class": "", "content": []},
+            ]
+        )
+        self.assertEqual(with_icon.get_text(strip=True), "First tab")
+        self.assertIn("fr-icon-home-4-line", with_icon["class"])
+        self.assertEqual(without_icon.get_text(strip=True), "Second tab")
+        self.assertEqual(without_icon["class"], ["fr-tabs__tab"])

@@ -4,15 +4,8 @@ from wagtail import blocks
 from wagtail.images.blocks import ImageChooserBlock
 from wagtailmarkdown.blocks import MarkdownBlock
 
-from sites_conformes.core.constants import (
-    GRID_3_4_6_CHOICES,
-    GRID_HORIZONTAL_ALIGN_CHOICES,
-    GRID_VERTICAL_ALIGN_CHOICES,
-    HEADING_CHOICES,
-)
-
-from .badges_tags import BadgesListBlock, TagListBlock
-from .basics import (
+from sites_conformes.core.blocks.badges_tags import BadgesListBlock, TagListBlock
+from sites_conformes.core.blocks.basics import (
     AccordionsBlock,
     AlertBlock,
     CalloutBlock,
@@ -25,11 +18,17 @@ from .basics import (
     TextAndCTA,
     VerticalContactCardBlock,
 )
-from .buttons_links import AnchorBlock, ButtonsListBlock, SingleLinkBlock
-from .cards import HorizontalCardBlock, TileBlock, VerticalCardBlock
-from .medias import IframeBlock, TranscriptionBlock, VideoBlock
-from .related_entries import BlogRecentEntriesBlock, EventsRecentEntriesBlock
-from .tables import AdvancedTypedTableBlock
+from sites_conformes.core.blocks.buttons_links import AnchorBlock, ButtonsListBlock, IconPickerBlock, SingleLinkBlock
+from sites_conformes.core.blocks.cards import HorizontalCardBlock, TileBlock, VerticalCardBlock
+from sites_conformes.core.blocks.medias import IframeBlock, TranscriptionBlock, VideoBlock
+from sites_conformes.core.blocks.related_entries import BlogRecentEntriesBlock, EventsRecentEntriesBlock
+from sites_conformes.core.blocks.tables import AdvancedTypedTableBlock
+from sites_conformes.core.constants import (
+    GRID_3_4_6_CHOICES,
+    GRID_HORIZONTAL_ALIGN_CHOICES,
+    GRID_VERTICAL_ALIGN_CHOICES,
+    HEADING_CHOICES,
+)
 
 BG_IMAGE_HELP_TEXT = _(
     "Decorative background image.<br>"
@@ -177,6 +176,7 @@ class ItemGridBlock(blocks.StructBlock):
 
 class TabBlock(blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"))
+    icon_class = IconPickerBlock(label=_("Icon"), required=False)
     content = ColumnBlock(label=_("Content"))
 
 
