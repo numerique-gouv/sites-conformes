@@ -61,9 +61,10 @@ réglage d’espacement à faire en CSS.
 ## Les blocs en pleine largeur
 
 Les en-têtes, les sections, les fonds et les colonnes ne sont pas entourés par
-`blocks_stream.html`, car leur couleur va d’un bord à l’autre de l’écran. Ils sont
-reconnus à leur type : `multicolumns`, ou un type qui contient `hero`, `section` ou
-`fullwidth`. Leur gabarit fournit donc le fond, la marge et le conteneur :
+`blocks_stream.html`, car leur couleur va d’un bord à l’autre de l’écran. Ils
+sont reconnus à leur type : `multicolumns`, ou un type qui contient `hero`,
+`section` ou `fullwidth`. Leur gabarit fournit donc le fond, la marge et le
+conteneur :
 
 ```html
 <div class="fr-py-5w {{ value.layout.vertical_margin }} cmsfr-block-{{ block.block_type }}">
