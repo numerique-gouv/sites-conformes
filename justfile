@@ -205,6 +205,11 @@ scalingo-postdeploy:
     python manage.py import_page_templates
     python manage.py update_index
 
+# Check that public image renditions (S3_PUBLIC_RENDITIONS) can be read without credentials
+[group('Production')]
+check-public-renditions:
+    {{docker_cmd}} {{uv_run}} python manage.py check_public_renditions
+
 # Roll a Scalingo app back to a DB backup and to the code of a given git ref
 [group('Production')]
 scalingo-rollback app region="-" ref="":

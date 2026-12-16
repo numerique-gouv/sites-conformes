@@ -19,6 +19,7 @@ maxdepth: 1
 ---
 introduction
 scalingo
+stockage-s3
 serveur-linux
 docker
 migrer-hebergement

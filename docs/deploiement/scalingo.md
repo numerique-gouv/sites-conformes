@@ -212,6 +212,10 @@ Le paramètre `S3_LOCATION` est optionnel mais permet de partager le bucket S3
 avec plusieurs installations de Sites Conformes. Il est recommandé d’utiliser
 le nom de l’app comme valeur (ici `test-sites-conformes`).
 
+Des exemples pour OVH et Outscale, ainsi que la configuration des rendus d’images
+publics (utiles pour les aperçus de partage sur les réseaux sociaux), sont
+détaillés dans {doc}`stockage-s3`.
+
 Une alternative au S3 est le stockage des médias directement en base PostgreSQL,
 voir {doc}`../donnees/stockage-medias`.
 
