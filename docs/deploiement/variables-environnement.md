@@ -49,6 +49,8 @@ du dépôt fournit un modèle complet et commenté.
 | `SF_LOGIN_FAILURE_LIMIT` | Nombre de mots de passe erronés avant le blocage temporaire du compte. `0` désactive le blocage. | `10` | ⚪ |
 | `SF_LOGIN_COOLOFF_MINUTES` | Durée du blocage, en minutes. | `15` | ⚪ |
 | `SF_TRUSTED_PROXY_COUNT` | Nombre de proxys devant le site : `0` sans proxy, `1` derrière Nginx ou sur Scalingo. | `1` | ⚪ |
+| `SECURE_HSTS_SECONDS` | Durée (en secondes) pendant laquelle les navigateurs refusent le HTTP (en-tête `Strict-Transport-Security`, non envoyé si `0`) : si le certificat n’est pas renouvelé à temps, le site reste inaccessible pendant toute cette durée ; inutile sur Scalingo, qui gère déjà cet en-tête. | `0` | 🟠 |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS` | Étend HSTS à tous les sous-domaines du site. | `False` | ⚪ |
 | `WAGTAIL_2FA_REQUIRED` | Force l’activation de l’authentification à deux facteurs. Voir {doc}`../fonctionnalites/2fa`. | `False` | ⚪ |
 
 ## Domaine et URL
