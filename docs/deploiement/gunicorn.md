@@ -195,6 +195,6 @@ en ligne de commande, qui serait prioritaire (voir
 ## Voir aussi
 
 - {doc}`variables-environnement`, section « Serveur applicatif (Gunicorn) » ;
-- la [documentation de Gunicorn](https://docs.gunicorn.org/en/stable/settings.html)
+- la [documentation de Gunicorn](https://gunicorn.org/reference/settings/)
   pour la liste complète des réglages ;
 - la [taille des conteneurs Scalingo](https://doc.scalingo.com/platform/internals/container-sizes).
