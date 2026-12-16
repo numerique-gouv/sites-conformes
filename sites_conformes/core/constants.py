@@ -268,6 +268,10 @@ IMAGE_GRID_SIZE = [("80", _("Small (80px)")), ("140", _("Medium (140px)")), ("20
 EXAMPLE_IMAGE_BANNER_TITLE = "Banner Sites Faciles Dimitri Iakymuk Unsplash"
 EXAMPLE_IMAGE_BANNER_PATH = PACKAGE_STATIC_DIR / "illustration/Banner-Sites-Faciles-Dimitri-Iakymuk-unsplash.jpg"
 
+# A small image (400 px wide), to demonstrate the "Actual size" width
+EXAMPLE_IMAGE_SMALL_TITLE = "Banner Sites Faciles (small)"
+EXAMPLE_IMAGE_SMALL_PATH = PACKAGE_STATIC_DIR / "demo/banner-sites-faciles-small.jpg"
+
 EXAMPLE_IMAGE_WOMAN_TITLE = "Illustration Sites Faciles Femme Ordinateur"
 EXAMPLE_IMAGE_WOMAN_PATH = PACKAGE_STATIC_DIR / "illustration/illustration-sites-faciles-femme-ordinateur.png"
 
