@@ -18,7 +18,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 expand(dotenv.config({ path: path.resolve(__dirname, ".env") }))
 
 const PORT = 8000
-const BASE_URL = `http://127.0.0.1:${PORT}`
+// E2E_BASE_URL runs the tests against a server that is already started, e.g. on another
+// machine (see docs/contrib/tests-espacements.md): Playwright then doesn't start its own.
+const EXTERNAL_URL = process.env.E2E_BASE_URL
+const BASE_URL = EXTERNAL_URL || `http://127.0.0.1:${PORT}`
 
 export const config: PlaywrightTestConfig = {
   testDir: "./e2e",
@@ -34,25 +37,29 @@ export const config: PlaywrightTestConfig = {
   // Start the Django dev server for the test run, or reuse one already running
   // on PORT. Locally (reuseExistingServer) it picks up a server you started by
   // hand; in CI it launches its own with the env injected below.
-  webServer: {
-    command: `uv run python manage.py runserver 127.0.0.1:${PORT}`,
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-    cwd: path.resolve(__dirname),
-    env: {
-      ...(process.env as Record<string, string>),
-      DATABASE_URL: process.env.DATABASE_URL!,
-      SECRET_KEY: process.env.SECRET_KEY!,
-      DEBUG: process.env.DEBUG ?? "True",
-      BASE_URL,
-    },
-  },
+  webServer: EXTERNAL_URL
+    ? undefined
+    : {
+        command: `uv run python manage.py runserver 127.0.0.1:${PORT}`,
+        url: BASE_URL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+        cwd: path.resolve(__dirname),
+        env: {
+          ...(process.env as Record<string, string>),
+          DATABASE_URL: process.env.DATABASE_URL!,
+          SECRET_KEY: process.env.SECRET_KEY!,
+          DEBUG: process.env.DEBUG ?? "True",
+          BASE_URL,
+        },
+      },
   use: {
     baseURL: BASE_URL,
     screenshot: "only-on-failure",
     trace: "on-first-retry",
   },
+  // Text snapshots are committed, and identical on every platform
+  snapshotPathTemplate: "{testDir}/{testFileName}-snapshots/{arg}{ext}",
   expect: {
     toHaveScreenshot: {
       pathTemplate: `./__screenshots__/{testFilePath}/{testName}/{arg}{ext}`,

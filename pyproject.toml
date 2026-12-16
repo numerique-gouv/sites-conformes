@@ -51,6 +51,7 @@ dependencies = [
     "djangorestframework>=3.18.0",
     "swapper>=1.4,<2",
     "django-axes>=9.0,<10",
+    "pillow>=12.0.0",
 ]
 
 [dependency-groups]

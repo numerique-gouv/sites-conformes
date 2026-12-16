@@ -7,7 +7,7 @@
      {% if bg_img %}no-repeat center url({{ bg_img.url }}){% endif %}
      {% if value.bg_color_class %} var(--background-alt-{{ value.bg_color_class }}) {% elif value.bg_color %}{{ value.bg_color }}{% endif %}
      {% if value.bg_color_class or bg_img or value.bg_color %};"{% endif %}>
-  <div class="fr-container">
+  <div class="fr-container cmsfr-stream">
     {% include "sites_conformes_core/blocks/blocks_stream.html" with stream=value.content %}
   </div>
 </div>

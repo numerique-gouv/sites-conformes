@@ -1,6 +1,6 @@
 {% load i18n wagtailcore_tags %}
 
-<div class="fr-tabs fr-mb-2w">
+<div class="fr-tabs">
   {% translate "Tabs group" as tabs_group %}
   <ul class="fr-tabs__list" role="tablist" aria-label="{{ tabs_group }}">
     {% for tab_block in block.value %}
@@ -19,7 +19,7 @@
   </ul>
   {% for tab_block in block.value %}
     <div id="tabpanel-{{ block.id }}-{{ forloop.counter }}-panel"
-         class="fr-tabs__panel{% if forloop.first %} fr-tabs__panel--selected{% endif %}"
+         class="fr-tabs__panel cmsfr-stream{% if forloop.first %} fr-tabs__panel--selected{% endif %}"
          role="tabpanel"
          aria-labelledby="tabpanel-{{ block.id }}-{{ forloop.counter }}"
          tabindex="0">

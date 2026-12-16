@@ -1,0 +1,9 @@
+En-tête                             Avant             Espace (px)  Anomalies
+hero-text-image-sans-fond           titre de la page  112
+hero-text-image-avec-fond           titre de la page  48
+hero-text-wide-image-sans-fond      titre de la page  48
+hero-text-wide-image-avec-fond      titre de la page  48
+hero-text-background-image-image    titre de la page  48
+hero-text-background-image-couleur  titre de la page  48
+old-hero-image                      titre de la page  48
+old-hero-couleur                    titre de la page  48

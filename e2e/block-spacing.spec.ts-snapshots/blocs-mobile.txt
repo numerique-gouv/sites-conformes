@@ -1,0 +1,411 @@
+Après                                     Avant                                     Espace (px)  Anomalies
+titre de la page                          1. paragraph                              24
+1. paragraph                              2. paragraph                              24
+2. paragraph                              3. paragraph                              24
+3. paragraph                              4. paragraph                              24
+4. paragraph                              5. paragraph                              24
+5. paragraph                              6. paragraph                              24
+6. paragraph                              7. paragraph                              24
+7. paragraph                              8. paragraph                              24
+8. paragraph                              9. image                                  40
+9. image                                  10. image                                 40
+10. image                                 11. image                                 40
+11. image                                 12. image                                 40
+12. image                                 13. image                                 40
+13. image                                 14. paragraph                             40
+14. paragraph                             15. imageandtext                          40
+15. imageandtext                          16. imageandtext                          40
+16. imageandtext                          17. imageandtext                          40
+17. imageandtext                          18. paragraph                             40
+18. paragraph                             19. table                                 24
+19. table                                 20. table                                 24
+20. table                                 21. table                                 24
+21. table                                 22. paragraph                             24
+22. paragraph                             23. alert                                 24
+23. alert                                 24. alert                                 24
+24. alert                                 25. alert                                 24
+25. alert                                 26. paragraph                             24
+26. paragraph                             27. text_cta                              24
+27. text_cta                              28. text_cta                              24
+28. text_cta                              29. text_cta                              24
+29. text_cta                              30. paragraph                             24
+30. paragraph                             31. video                                 40
+31. video                                 32. video                                 40
+32. video                                 33. video                                 40
+33. video                                 34. paragraph                             40
+34. paragraph                             35. transcription                         24
+35. transcription                         36. transcription                         24
+36. transcription                         37. paragraph                             24
+37. paragraph                             38. badges_list                           24
+38. badges_list                           39. badges_list                           24
+39. badges_list                           40. paragraph                             24
+40. paragraph                             41. tags_list                             24
+41. tags_list                             42. tags_list                             24
+42. tags_list                             43. paragraph                             24
+43. paragraph                             44. buttons_list                          24
+44. buttons_list                          45. buttons_list                          24
+45. buttons_list                          46. buttons_list                          24
+46. buttons_list                          47. paragraph                             24
+47. paragraph                             48. link                                  24
+48. link                                  49. link                                  24
+49. link                                  50. paragraph                             24
+50. paragraph                             51. accordions                            24
+51. accordions                            52. accordions                            24
+52. accordions                            53. accordions                            24
+53. accordions                            54. paragraph                             24
+54. paragraph                             55. callout                               24
+55. callout                               56. callout                               24
+56. callout                               57. callout                               24
+57. callout                               58. paragraph                             24
+58. paragraph                             59. highlight                             24
+59. highlight                             60. highlight                             24
+60. highlight                             61. highlight                             24
+61. highlight                             62. paragraph                             24
+62. paragraph                             63. quote                                 24
+63. quote                                 64. quote                                 24
+64. quote                                 65. quote                                 24
+65. quote                                 66. paragraph                             24
+66. paragraph                             67. stepper                               24
+67. stepper                               68. stepper                               24
+68. stepper                               69. paragraph                             24
+69. paragraph                             70. tile                                  24
+70. tile                                  71. tile                                  24
+71. tile                                  72. tile                                  24
+72. tile                                  73. tile                                  24
+73. tile                                  74. tile                                  24
+74. tile                                  75. paragraph                             24
+75. paragraph                             77. paragraph                             24
+77. paragraph                             78. separator                             24
+78. separator                             79. paragraph                             24
+79. paragraph                             80. separator                             24
+80. separator                             81. paragraph                             24
+81. paragraph                             82. blog_recent_entries                   40
+82. blog_recent_entries                   83. blog_recent_entries                   40
+83. blog_recent_entries                   84. paragraph                             40
+84. paragraph                             85. events_recent_entries                 40
+85. events_recent_entries                 86. events_recent_entries                 40
+86. events_recent_entries                 87. paragraph                             40
+87. paragraph                             88. markdown                              24
+88. markdown                              89. markdown                              24
+89. markdown                              90. paragraph                             24
+90. paragraph                             91. iframe                                24
+91. iframe                                92. iframe                                24
+92. iframe                                93. paragraph                             24
+93. paragraph                             94. html                                  24
+94. html                                  95. html                                  24
+95. html                                  96. html                                  24
+96. html                                  97. paragraph                             24
+97. paragraph                             98. card                                  24
+98. card                                  99. card                                  24
+99. card                                  100. card                                 24
+100. card                                 101. card                                 56
+101. card                                 102. card                                 56
+102. card                                 103. paragraph                            24
+103. paragraph                            104. tabs                                 24
+104. tabs                                 107. tabs                                 24
+107. tabs                                 110. paragraph                            24
+110. paragraph                            111. item_grid                            24
+111. item_grid                            112. item_grid                            24
+112. item_grid                            113. item_grid                            24
+113. item_grid                            114. paragraph                            24
+114. paragraph                            115. layout_richtext                      24
+115. layout_richtext                      116. layout_richtext                      24
+116. layout_richtext                      117. layout_richtext                      24
+117. layout_richtext                      118. paragraph                            24
+118. paragraph                            119. subpageslist                         24
+119. subpageslist                         120. subpageslist                         24
+120. subpageslist                         121. paragraph                            24
+121. paragraph                            122. paragraph                            24
+122. paragraph                            123. paragraph                            24
+123. paragraph                            124. full-width-background                80
+124. full-width-background                126. paragraph                            80
+126. paragraph                            127. full-width-background-with-sidemenu  80
+127. full-width-background-with-sidemenu  130. paragraph                            80
+130. paragraph                            131. multicolumns                         80
+131. multicolumns                         132. paragraph                            80
+132. paragraph                            133. image_text_grid_section              80
+133. image_text_grid_section              134. paragraph                            80
+134. paragraph                            135. image_text_cta_section               80
+135. image_text_cta_section               136. paragraph                            80
+136. paragraph                            137. cta_section                          80
+137. cta_section                          138. paragraph                            80
+138. paragraph                            139. spotlight_section                    80
+139. spotlight_section                    140. paragraph                            80
+140. paragraph                            141. accordion_section                    80
+141. accordion_section                    143. paragraph                            80
+143. paragraph                            144. full-width-background                40
+144. full-width-background                146. paragraph                            40
+146. paragraph                            147. full-width-background-with-sidemenu  40
+147. full-width-background-with-sidemenu  150. paragraph                            40
+150. paragraph                            151. multicolumns                         40
+151. multicolumns                         152. paragraph                            40
+152. paragraph                            153. image_text_grid_section              40
+153. image_text_grid_section              154. paragraph                            40
+154. paragraph                            155. image_text_cta_section               40
+155. image_text_cta_section               156. paragraph                            40
+156. paragraph                            157. cta_section                          40
+157. cta_section                          158. paragraph                            40
+158. paragraph                            159. spotlight_section                    40
+159. spotlight_section                    160. paragraph                            40
+160. paragraph                            161. accordion_section                    40
+161. accordion_section                    163. paragraph                            40
+163. paragraph                            164. full-width-background                40
+164. full-width-background                166. paragraph                            40
+166. paragraph                            167. multicolumns                         40
+167. multicolumns                         168. paragraph                            40
+168. paragraph                            169. multicolumns                         40
+169. multicolumns                         170. paragraph                            40
+170. paragraph                            171. full-width-background                24
+171. full-width-background                173. paragraph                            24
+173. paragraph                            174. multicolumns                         24
+174. multicolumns                         175. paragraph                            24
+175. paragraph                            176. cta_section                          24
+176. cta_section                          177. paragraph                            24
+177. paragraph                            178. paragraph                            24
+178. paragraph                            179. paragraph                            24
+179. paragraph                            180. image                                40
+180. image                                181. card                                 40
+181. card                                 182. tile                                 24
+182. tile                                 183. card                                 24
+183. card                                 184. table                                24
+184. table                                185. image                                40
+185. image                                186. alert                                40
+186. alert                                187. callout                              24
+187. callout                              188. alert                                24
+188. alert                                190. alert                                24
+190. alert                                191. separator                            24
+191. separator                            192. alert                                24
+192. alert                                193. table                                24
+193. table                                194. buttons_list                         24
+194. buttons_list                         195. alert                                24
+195. alert                                196. highlight                            24
+196. highlight                            197. quote                                24
+197. quote                                198. highlight                            24
+198. highlight                            199. badges_list                          24
+199. badges_list                          200. tags_list                            24
+200. tags_list                            201. buttons_list                         24
+201. buttons_list                         202. accordions                           24
+202. accordions                           203. callout                              24
+203. callout                              204. buttons_list                         24
+204. buttons_list                         205. tabs                                 24
+205. tabs                                 208. accordions                           24
+208. accordions                           209. item_grid                            24
+209. item_grid                            210. alert                                24
+210. alert                                211. markdown                             24
+211. markdown                             212. callout                              24
+212. callout                              213. paragraph                            24
+213. paragraph                            214. paragraph                            24
+214. paragraph                            215. paragraph                            24
+215. paragraph                            216. full-width-background                80
+216. full-width-background                218. full-width-background                120
+218. full-width-background                220. full-width-background                80
+220. full-width-background                222. full-width-background                80
+222. full-width-background                224. multicolumns                         80
+224. multicolumns                         225. full-width-background                80
+225. full-width-background                227. cta_section                          80
+227. cta_section                          228. full-width-background                40
+228. full-width-background                230. full-width-background                40
+230. full-width-background                232. multicolumns                         40
+232. multicolumns                         233. full-width-background                40
+233. full-width-background                235. cta_section                          40
+235. cta_section                          236. multicolumns                         40
+236. multicolumns                         237. multicolumns                         40
+237. multicolumns                         238. cta_section                          40
+238. cta_section                          239. cta_section                          40
+239. cta_section                          240. full-width-background                80
+240. full-width-background                242. paragraph                            80
+242. paragraph                            243. full-width-background                40
+243. full-width-background                245. full-width-background                40
+245. full-width-background                247. paragraph                            40
+247. paragraph                            248. full-width-background                40
+248. full-width-background                250. full-width-background                0            serré
+250. full-width-background                252. paragraph                            40
+252. paragraph                            253. full-width-background                40
+253. full-width-background                255. full-width-background                40
+255. full-width-background                257. paragraph                            40
+257. paragraph                            258. full-width-background                40
+258. full-width-background                260. full-width-background                40
+260. full-width-background                262. paragraph                            40
+262. paragraph                            263. full-width-background                40
+263. full-width-background                265. full-width-background                80
+265. full-width-background                267. paragraph                            40
+267. paragraph                            268. full-width-background                40
+268. full-width-background                270. full-width-background                80
+270. full-width-background                272. paragraph                            40
+272. paragraph                            273. paragraph                            24
+273. paragraph                            274. paragraph                            24
+274. paragraph                            275. full-width-background                40
+275. full-width-background                335. paragraph                            40
+335. paragraph                            336. multicolumns                         40
+336. multicolumns                         392. paragraph                            40
+392. paragraph                            393. full-width-background-with-sidemenu  40
+393. full-width-background-with-sidemenu  404. paragraph                            40
+404. paragraph                            405. tabs                                 24
+405. tabs                                 415. paragraph                            24
+276. text                                 277. text                                 24
+277. text                                 278. text                                 24
+278. text                                 279. image                                40
+279. image                                280. text                                 40
+280. text                                 281. imageandtext                         40
+281. imageandtext                         282. text                                 40
+282. text                                 283. table                                24
+283. table                                284. text                                 24
+284. text                                 285. alert                                24
+285. alert                                286. text                                 24
+286. text                                 287. text_cta                             24
+287. text_cta                             288. text                                 24
+288. text                                 289. video                                40
+289. video                                290. text                                 40
+290. text                                 291. transcription                        24
+291. transcription                        292. text                                 24
+292. text                                 293. badges_list                          24
+293. badges_list                          294. text                                 24
+294. text                                 295. tags_list                            24
+295. tags_list                            296. text                                 24
+296. text                                 297. buttons_list                         24
+297. buttons_list                         298. text                                 24
+298. text                                 299. link                                 24
+299. link                                 300. text                                 24
+300. text                                 301. accordions                           24
+301. accordions                           302. text                                 24
+302. text                                 303. callout                              24
+303. callout                              304. text                                 24
+304. text                                 305. highlight                            24
+305. highlight                            306. text                                 24
+306. text                                 307. quote                                24
+307. quote                                308. text                                 24
+308. text                                 309. stepper                              24
+309. stepper                              310. text                                 24
+310. text                                 311. tile                                 24
+311. tile                                 312. text                                 24
+312. text                                 314. text                                 24
+314. text                                 315. separator                            24
+315. separator                            316. text                                 24
+316. text                                 317. blog_recent_entries                  40
+317. blog_recent_entries                  318. text                                 40
+318. text                                 319. events_recent_entries                40
+319. events_recent_entries                320. text                                 40
+320. text                                 321. markdown                             24
+321. markdown                             322. text                                 24
+322. text                                 323. iframe                               24
+323. iframe                               324. text                                 24
+324. text                                 325. html                                 24
+325. html                                 326. text                                 24
+326. text                                 327. card                                 24
+327. card                                 328. text                                 24
+328. text                                 329. tabs                                 24
+329. tabs                                 332. text                                 24
+332. text                                 333. item_grid                            24
+333. item_grid                            334. text                                 24
+337. text                                 338. text                                 24
+338. text                                 339. text                                 24
+339. text                                 340. image                                40
+340. image                                341. text                                 40
+341. text                                 342. imageandtext                         40
+342. imageandtext                         343. text                                 40
+343. text                                 344. table                                24
+344. table                                345. text                                 24
+345. text                                 346. alert                                24
+346. alert                                347. text                                 24
+347. text                                 348. text_cta                             24
+348. text_cta                             349. text                                 24
+349. text                                 350. video                                40
+350. video                                351. text                                 40
+351. text                                 352. transcription                        24
+352. transcription                        353. text                                 24
+353. text                                 354. badges_list                          24
+354. badges_list                          355. text                                 24
+355. text                                 356. tags_list                            24
+356. tags_list                            357. text                                 24
+357. text                                 358. buttons_list                         24
+358. buttons_list                         359. text                                 24
+359. text                                 360. link                                 24
+360. link                                 361. text                                 24
+361. text                                 362. accordions                           24
+362. accordions                           363. text                                 24
+363. text                                 364. callout                              24
+364. callout                              365. text                                 24
+365. text                                 366. highlight                            24
+366. highlight                            367. text                                 24
+367. text                                 368. quote                                24
+368. quote                                369. text                                 24
+369. text                                 370. stepper                              24
+370. stepper                              371. text                                 24
+371. text                                 372. tile                                 24
+372. tile                                 373. text                                 24
+373. text                                 375. text                                 24
+375. text                                 376. separator                            24
+376. separator                            377. text                                 24
+377. text                                 378. blog_recent_entries                  40
+378. blog_recent_entries                  379. text                                 40
+379. text                                 380. events_recent_entries                40
+380. events_recent_entries                381. text                                 40
+381. text                                 382. markdown                             24
+382. markdown                             383. text                                 24
+383. text                                 384. iframe                               24
+384. iframe                               385. text                                 24
+385. text                                 386. html                                 24
+386. html                                 387. text                                 24
+387. text                                 388. card                                 24
+388. card                                 389. text                                 24
+389. text                                 390. contact_card                         24
+390. contact_card                         391. text                                 24
+395. text                                 396. alert                                24
+396. alert                                397. text                                 24
+397. text                                 398. callout                              24
+398. callout                              399. text                                 24
+399. text                                 400. tile                                 24
+400. tile                                 401. text                                 24
+401. text                                 402. buttons_list                         24
+402. buttons_list                         403. text                                 24
+406. text                                 407. alert                                24
+407. alert                                408. text                                 24
+408. text                                 409. callout                              24
+409. callout                              410. text                                 24
+410. text                                 411. tile                                 24
+411. tile                                 412. text                                 24
+412. text                                 413. buttons_list                         24
+413. buttons_list                         414. text                                 24
+
+Marges internes des fonds                 Haut  Bas
+144. full-width-background                40    40
+147. full-width-background-with-sidemenu  40    40
+151. multicolumns                         40    40
+153. image_text_grid_section              40    40
+155. image_text_cta_section               40    40
+157. cta_section                          40    40
+159. spotlight_section                    40    40
+161. accordion_section                    40    40
+164. full-width-background                40    40
+167. multicolumns                         40    40
+169. multicolumns                         40    40
+171. full-width-background                40    40
+174. multicolumns                         40    40
+176. cta_section                          40    40
+220. full-width-background                40    40
+224. multicolumns                         40    40
+227. cta_section                          40    40
+228. full-width-background                40    40
+230. full-width-background                40    40
+232. multicolumns                         40    40
+233. full-width-background                40    40
+235. cta_section                          40    40
+236. multicolumns                         40    40
+237. multicolumns                         40    40
+238. cta_section                          40    40
+239. cta_section                          40    40
+243. full-width-background                40    40
+245. full-width-background                40    40
+248. full-width-background                40    40
+250. full-width-background                40    40
+253. full-width-background                40    40
+255. full-width-background                40    40
+258. full-width-background                40    40
+260. full-width-background                40    40
+263. full-width-background                40    40
+265. full-width-background                40    40
+268. full-width-background                40    40
+270. full-width-background                40    40
+275. full-width-background                40    40
+336. multicolumns                         40    40
+393. full-width-background-with-sidemenu  40    40

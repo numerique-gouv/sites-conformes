@@ -9,27 +9,23 @@
      {% if value.bg_color_class or bg_img or value.bg_color %};"{% endif %}>
   <div class="fr-container">
     {% if value.title %}
-      <div class="fr-grid-row fr-grid-row--gutters">
-        <div class="fr-col-12 fr-mt-3w">
-          <{{ value.heading_tag|default:"h2" }}>{{ value.title }}</{{ value.heading_tag|default:"h2" }}>
-        </div>
-      </div>
+      <{{ value.heading_tag|default:"h2" }}>{{ value.title }}</{{ value.heading_tag|default:"h2" }}>
     {% endif %}
-    <div class="fr-grid-row fr-grid-row--gutters {{ value.grid_position }} fr-py-3w">
+    <div class="fr-grid-row fr-grid-row--gutters {{ value.grid_position }} cmsfr-columns">
       {% for subblock in value.columns %}
         {% if subblock.block_type == "column" %}
-          <div class="fr-col-12{% if subblock.value.width %} fr-col-lg-{{ subblock.value.width }}{% endif %}">
-            {% include_block subblock.value.content %}
+          <div class="fr-col-12{% if subblock.value.width %} fr-col-lg-{{ subblock.value.width }}{% endif %} cmsfr-stream">
+            {% include "sites_conformes_core/blocks/blocks_stream.html" with stream=subblock.value.content %}
           </div>
         {% elif subblock.block_type == "text" %}
-          <div class="fr-col-12 fr-col-sm">{{ subblock.value|richtext }}</div>
+          <div class="fr-col-12 fr-col-sm cmsfr-stream">{{ subblock.value|richtext }}</div>
         {% elif subblock.block_type == "video" %}
-          <div class="fr-col-12 fr-col-sm">
+          <div class="fr-col-12 fr-col-sm cmsfr-stream">
             <h2>{{ subblock.value.title }}</h2>
             {% include_block subblock %}
           </div>
         {% else %}
-          <div class="fr-col-12 fr-col-sm">{% include_block subblock %}</div>
+          <div class="fr-col-12 fr-col-sm cmsfr-stream">{% include_block subblock %}</div>
         {% endif %}
       {% endfor %}
     </div>

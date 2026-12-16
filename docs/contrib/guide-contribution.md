@@ -30,7 +30,7 @@ Les contributions doivent respecter ces critères pour être approuvées.
 - **CSS** : utilisez autant que possible les classes du
 [Système de design de l’État](https://www.systeme-de-design.gouv.fr/)
 (via [django-dsfr](https://github.com/numerique-gouv/django-dsfr)) plutôt que du
-style maison.
+style maison. Pour un nouveau bloc, voir {doc}`ajouter-un-bloc`.
 - **Documentation** : la documentation technique et utilisateur est mise à jour
 si nécessaire.
 

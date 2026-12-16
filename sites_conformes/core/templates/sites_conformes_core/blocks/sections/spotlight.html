@@ -3,7 +3,7 @@
 
 {% block children %}
   <div class="fr-container">
-    <div class="fr-grid-row fr-grid-row--gutters fr-py-3w">
+    <div class="fr-grid-row fr-grid-row--gutters{% if value.link.url and value.link.text %} fr-pb-3w{% endif %}">
       {% for item in value.items %}<div class="fr-col-md-{{ value.items_per_row }} fr-col-sm">{{ item }}</div>{% endfor %}
     </div>
     {% if value.link.url and value.link.text %}

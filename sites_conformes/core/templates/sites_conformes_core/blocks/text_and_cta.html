@@ -1,10 +1,10 @@
 {% load wagtailcore_tags %}
 
-<div class="fr-col-12 fr-col-sm cmsfr-block-text-and-cta">
+<div class="fr-col-12 fr-col-sm cmsfr-stream cmsfr-block-text-and-cta">
   {{ value.text|richtext }}
 
   {% if value.cta_buttons %}
-    <div>
+    <div class="cmsfr-stream">
       {% for block in value.cta_buttons %}
         {% include_block block %}
       {% endfor %}

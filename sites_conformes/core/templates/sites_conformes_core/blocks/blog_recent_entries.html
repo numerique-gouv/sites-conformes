@@ -1,6 +1,6 @@
 {% load i18n wagtailcore_tags wagtail_dsfr_tags %}
 
-<div class="fr-container fr-py-4w cmsfr-block-blog-recent-entries">
+<div class="fr-container cmsfr-stream cmsfr-block-blog-recent-entries">
   {% if value.title %}
     <{{ value.heading_tag|default:"h2" }}>{{ value.title }}</{{ value.heading_tag|default:"h2" }}>
   {% endif %}
