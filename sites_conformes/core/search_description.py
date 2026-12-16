@@ -140,14 +140,19 @@ def _allowed_http_host() -> str:
     return "localhost"
 
 
+class _SecureHttpRequest(HttpRequest):
+    # A plain HttpRequest always reports "http": only WSGIRequest reads wsgi.url_scheme.
+    def _get_scheme(self):
+        return "https"
+
+
 def _render_context(page=None) -> dict:
-    # Make a dummy request for the context. The blocks need it for rendering.
-    request = HttpRequest()
+    # Make a dummy HTTPS request for the context. The blocks need it for rendering.
+    request = _SecureHttpRequest()
     request.method = "GET"
     request.META["HTTP_HOST"] = _allowed_http_host()
     request.META["SERVER_NAME"] = request.META["HTTP_HOST"]
     request.META["SERVER_PORT"] = "443"
-    request.META["wsgi.url_scheme"] = "https"
     context = {"request": request}
     if page is not None:
         context["page"] = page
