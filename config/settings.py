@@ -623,7 +623,8 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # HSTS: browsers refuse plain HTTP for this many seconds (0 = header not sent, default).
 # Only sent on HTTPS requests. A browser that received it cannot be told to forget it
 # other than by serving max-age=0 over HTTPS, hence the opt-in.
-SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", 0))
+# An empty value (SECURE_HSTS_SECONDS=) also means 0.
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS") or 0)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = getenv_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
 
 # Legacy clickjacking fallback for browsers without CSP frame-ancestors
