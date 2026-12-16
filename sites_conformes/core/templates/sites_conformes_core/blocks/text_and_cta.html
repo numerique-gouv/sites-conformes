@@ -4,7 +4,7 @@
   {{ value.text|richtext }}
 
   {% if value.cta_buttons %}
-    <div>
+    <div class="cmsfr-stream">
       {% for block in value.cta_buttons %}
         {% include_block block %}
       {% endfor %}

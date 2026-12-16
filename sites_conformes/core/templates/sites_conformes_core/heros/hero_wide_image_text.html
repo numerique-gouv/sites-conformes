@@ -11,8 +11,8 @@
         {% include "sites_conformes_core/heros/_hero_buttons.html" %}
       </div>
     </div>
-    <div class="cmsfr-hero-banner">
-      <figure class="fr-content-media {{ value.image.image_width }} {% if value.text_content.position == 'bottom' %}cmsfr-without-margin{% endif %}">
+    <div>
+      <figure class="fr-content-media {{ value.image.image_width }} {% if value.text_content.position == 'bottom' %}fr-mb-0 fr-mt-md-0 fr-mb-md-5w{% endif %}">
         <div class="fr-content-media__img">{% image value.image.image original class=value.image.extra_classes %}</div>
       </figure>
     </div>

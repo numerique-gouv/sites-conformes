@@ -5,28 +5,7 @@ versions : entre deux textes, avec et sans fond, à la suite les uns des autres
 et dans les conteneurs. Un test Playwright y mesure les espaces, sur bureau et
 sur mobile.
 
-## La règle
-
-Elle est définie une seule fois, dans `sites_conformes/static/css/style.css`, avec
-les valeurs du DSFR :
-
-- un bloc a la même marge au-dessus et en dessous : `3w` (24 px) en général, `5w`
-  (40 px) pour les images, les vidéos et les listes d’articles ou d’évènements ;
-- les fonds et les sections ont la marge choisie par l’éditeur, et `5w` à
-  l’intérieur ;
-- entre deux blocs, **la plus grande des deux marges s’applique**. Elles ne
-  s’additionnent pas, ce qui permet aussi d’accoler deux fonds sans marge ;
-- le contenu d’un bloc n’a pas d’influence sur l’espace qui l’entoure.
-
-En pratique, un gabarit de bloc ne contient pas de marge extérieure (`fr-my-…`,
-`fr-mb-…`). Deux classes suffisent :
-
-- `cmsfr-block` sur un bloc, ajoutée par `blocks_stream.html` ;
-- `cmsfr-stream` sur un conteneur de blocs (fond, colonne, onglet…), dont le
-  contenu va alors jusqu’aux bords.
-
-Les blocs sont aussi alignés horizontalement : seul le `fr-container` extérieur
-a des marges sur les côtés, ceux qu’il contient n’en ajoutent pas.
+La règle à respecter est décrite dans {doc}`ajouter-un-bloc`.
 
 ## Créer la page
 

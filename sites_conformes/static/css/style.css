@@ -69,6 +69,11 @@ input[data-whf_name] {
 
 .cmsfr-hero-btns {
     display: flex;
+
+    /* Cancel the margin of the last row of buttons, like the DSFR does in its cards */
+    &:has(li) {
+        margin-bottom: -1rem;
+    }
 }
 
 .cmsfr-hero-btns--center {
@@ -106,29 +111,6 @@ input[data-whf_name] {
     color: white;
 }
 
-/* The image of the "banner and text" hero starts right under the header of the site when it is
-   first. The text can be first on small screens only (see .cmsfr-order__2). */
-.cmsfr-without-margin {
-    margin-bottom: 0;
-}
-
-@media all and (min-width: 768px) {
-    .cmsfr-without-margin {
-        margin-bottom: 2.5rem;
-        margin-top: 0;
-    }
-}
-
-.cmsfr-hero-media img,
-.cmsfr-block-hero-text-wide-image .fr-content-media__img img {
-    display: block;
-}
-
-/* Its buttons have a margin below them, for when they wrap */
-.cmsfr-hero-btns:has(li) {
-    margin-bottom: -1rem;
-}
-
 :root[data-fr-theme=light] .cmsfr-background-dark .fr-btn--secondary {
     background-color: rgba(255, 255, 255, 0.3);
 }
@@ -158,118 +140,93 @@ input[data-whf_name] {
     aspect-ratio: initial !important;
 }
 
-/*** Vertical spacing between the blocks ***/
-/* A block keeps the margins of its content inside (flow-root) and has the same margin above and
-   below. Between two blocks, the larger of their margins applies: the space never depends on
-   what is inside of them nor on their order, and an anchor, which is empty, adds nothing.
-   The values are the ones of the DSFR: 3w under a paragraph, 5w around a figure.
-   See docs/contrib/tests-espacements.md */
-.cmsfr-block,
-.cmsfr-stream > :is([class^="block-"], [class*=" block-"]) {
+/*** Blocks: see docs/contrib/ajouter-un-bloc.md ***/
+
+/* Same space above and below. Between two blocks, the larger of their margins applies.
+   flow-root keeps the margins of the content inside the block. */
+.cmsfr-block {
+    --cmsfr-block-margin: 1.5rem;
+
     display: flow-root;
-    margin-bottom: 1.5rem;
-    margin-top: 1.5rem;
+    margin-block: var(--cmsfr-block-margin);
 }
 
-:is(.cmsfr-block-image, .cmsfr-block-video, .cmsfr-block-imageandtext).cmsfr-block,
-:is(.cmsfr-block-blog_recent_entries, .cmsfr-block-events_recent_entries).cmsfr-block,
-.cmsfr-stream > :is(.block-image, .block-video, .block-imageandtext),
-.cmsfr-stream > :is(.block-blog_recent_entries, .block-events_recent_entries) {
-    margin-bottom: 2.5rem;
-    margin-top: 2.5rem;
+/* Same margin as the figures of the DSFR */
+.cmsfr-block-image,
+.cmsfr-block-video,
+.cmsfr-block-imageandtext,
+.cmsfr-block-blog_recent_entries,
+.cmsfr-block-events_recent_entries {
+    --cmsfr-block-margin: 2.5rem;
 }
 
-/* Only their content counts: nothing for an anchor, the margins set by the editors for a separator */
-:is(.cmsfr-block-anchor, .cmsfr-block-separator).cmsfr-block,
-.cmsfr-stream > :is(.block-anchor, .block-separator) {
+/* An anchor takes no space, and the editors choose the margins of a separator */
+.cmsfr-block-anchor,
+.cmsfr-block-separator {
+    --cmsfr-block-margin: 0;
+
     display: block;
-    margin-bottom: 0;
-    margin-top: 0;
 }
 
-/* The content of a block, or of a container of blocks (.cmsfr-stream: background, column, tab…),
-   goes up to its edges: the space around is the one of the block, or the padding of the container */
-:is(.cmsfr-block, .cmsfr-stream, .cmsfr-stream > :is([class^="block-"], [class*=" block-"])) > :first-child:not(.fr-grid-row--gutters) {
-    margin-top: 0;
-}
+.cmsfr-block,
+.cmsfr-stream {
+    /* The content goes up to the edges */
+    > :first-child:not(.fr-grid-row--gutters) {
+        margin-top: 0;
+    }
 
-:is(.cmsfr-block, .cmsfr-stream, .cmsfr-stream > :is([class^="block-"], [class*=" block-"])) > :last-child:not(.fr-grid-row--gutters) {
-    margin-bottom: 0;
-}
+    > :last-child:not(.fr-grid-row--gutters) {
+        margin-bottom: 0;
+    }
 
-/* Nested containers: only the outer one sets the side margins, so that every block is aligned */
-:is(.cmsfr-block, .cmsfr-stream) .fr-container:not(.fr-container--fluid) {
-    max-width: none;
-    padding-left: 0;
-    padding-right: 0;
-}
-
-/* The title of an image already has a margin */
-.fr-content-media:not(:first-child) {
-    margin-top: 0;
-}
-
-/* The items of these groups have a margin below them, for when they wrap: the DSFR cancels it in
-   the same way at the bottom of its cards */
-:is(.cmsfr-block, .cmsfr-stream, .cmsfr-stream > :is([class^="block-"], [class*=" block-"]), .cmsfr-block-text-and-cta > div)
+    /* Cancel the margin of the last row of items, like the DSFR does in its cards */
     > .fr-btns-group:last-child {
-    margin-bottom: -1rem;
-}
+        margin-bottom: -1rem;
+    }
 
-:is(.cmsfr-block, .cmsfr-stream, .cmsfr-stream > :is([class^="block-"], [class*=" block-"]))
-    > :is(.fr-badge-group, .fr-badges-group):last-child {
-    margin-bottom: -.5rem;
-}
+    > .fr-badge-group:last-child {
+        margin-bottom: -.5rem;
+    }
 
-:is(.cmsfr-block, .cmsfr-stream, .cmsfr-stream > :is([class^="block-"], [class*=" block-"])) > .fr-tags-group:last-child {
-    margin-bottom: -.75rem;
-}
+    > .fr-tags-group:last-child {
+        margin-bottom: -.75rem;
+    }
 
-/* Their last paragraph or item has its own margin */
-.cmsfr-block .fr-highlight > :last-child,
-.cmsfr-stream .fr-highlight > :last-child {
-    margin-bottom: 0;
-}
-
-:is(.cmsfr-block, .cmsfr-stream, .cmsfr-stream > :is([class^="block-"], [class*=" block-"]))
     > :is(ul, ol):last-child > li:last-child {
-    padding-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    /* Only the outer container has side margins: all the blocks are aligned */
+    .fr-container:not(.fr-container--fluid) {
+        max-width: none;
+        padding-inline: 0;
+    }
 }
 
-/* Avoid the space left for the descenders of the text under an inline element */
-:is(.cmsfr-block-iframe, .block-iframe) > iframe,
-:is(.cmsfr-block-image, .block-image) .fr-content-media__img img,
-.cmsfr-block-image-and-text .fr-responsive-img,
-.cmsfr-block-image_text_cta_section .fr-responsive-img {
-    display: block;
-}
-
-.cmsfr-row-gap {
-    row-gap: 1.5rem;
-}
-
-/* Columns on top of each other: the gutters of the DSFR are only 2w high on small screens */
-@media all and (max-width: 767px) {
-    .cmsfr-columns {
+/* Same space between stacked columns as between blocks: the gutters of the DSFR are smaller */
+.cmsfr-columns {
+    @media (width < 768px) {
         row-gap: .5rem;
     }
 }
 
+/* No space for the descenders of the text under an image or an iframe */
+.fr-responsive-img,
+.cmsfr-block-iframe > iframe {
+    display: block;
+}
+
 /* A lone tile/card in an adjustable column should fill its column height so
    cards line up at equal height, like in a standard multi-column row. The
-   Wagtail block wrapper (.block-tile / .block-card) otherwise breaks DSFR's
-   height:100% chain between the column and the .fr-tile/.fr-card. */
-.cmsfr-block-multicolumns [class*="fr-col"] > .block-tile:only-child,
-.cmsfr-block-multicolumns [class*="fr-col"] > .block-card:only-child {
+   wrapper of the block otherwise breaks DSFR's height:100% chain between the
+   column and the .fr-tile/.fr-card. */
+.cmsfr-block-multicolumns [class*="fr-col"] > .cmsfr-block-tile:only-child,
+.cmsfr-block-multicolumns [class*="fr-col"] > .cmsfr-block-card:only-child {
     height: 100%;
 }
 
 .cmsfr-block-stepper dd {
-    padding-left: 0;
-}
-
-.cmsfr-stepper__details dd {
-    padding-bottom: 0;
+    padding: 0;
 }
 
 .cmsfr-stepper__details {

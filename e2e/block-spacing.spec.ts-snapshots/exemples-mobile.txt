@@ -30,7 +30,7 @@ titre de la page           2. full-width-background   120
 12. full-width-background  15. accordions             80
 15. accordions             16. full-width-background  80
 3. item_grid               5. item_grid               24
-5. item_grid               7. item_grid               110
+5. item_grid               7. item_grid               104
 10. text                   11. item_grid              24
 13. text                   14. item_grid              24
 
@@ -148,7 +148,7 @@ titre de la page           1. full-width-background   64
 1. full-width-background   3. full-width-background   64
 3. full-width-background   5. full-width-background   40
 5. full-width-background   7. full-width-background   80
-7. full-width-background   9. full-width-background   126
+7. full-width-background   9. full-width-background   120
 9. full-width-background   11. full-width-background  40
 11. full-width-background  13. full-width-background  40
 13. full-width-background  15. tags_list              64

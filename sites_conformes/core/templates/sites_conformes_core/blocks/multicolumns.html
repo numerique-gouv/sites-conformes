@@ -15,7 +15,7 @@
       {% for subblock in value.columns %}
         {% if subblock.block_type == "column" %}
           <div class="fr-col-12{% if subblock.value.width %} fr-col-lg-{{ subblock.value.width }}{% endif %} cmsfr-stream">
-            {% include_block subblock.value.content %}
+            {% include "sites_conformes_core/blocks/blocks_stream.html" with stream=subblock.value.content %}
           </div>
         {% elif subblock.block_type == "text" %}
           <div class="fr-col-12 fr-col-sm cmsfr-stream">{{ subblock.value|richtext }}</div>

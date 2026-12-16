@@ -25,12 +25,12 @@ Après  Avant  Espace (px)  Anomalies
 Après                      Avant                      Espace (px)  Anomalies
 1. hero-text-wide-image    titre de la page           88
 titre de la page           2. full-width-background   120
-2. full-width-background   9. full-width-background   126
+2. full-width-background   9. full-width-background   120
 9. full-width-background   12. full-width-background  80
 12. full-width-background  15. accordions             80
 15. accordions             16. full-width-background  80
-3. item_grid               5. item_grid               110
-5. item_grid               7. item_grid               110
+3. item_grid               5. item_grid               104
+5. item_grid               7. item_grid               104
 10. text                   11. item_grid              24
 13. text                   14. item_grid              24
 
@@ -158,7 +158,7 @@ titre de la page           1. full-width-background   64
 Après                      Avant                      Espace (px)  Anomalies
 1. old-hero                titre de la page           48
 titre de la page           2. full-width-background   64
-2. full-width-background   7. full-width-background   86
+2. full-width-background   7. full-width-background   80
 7. full-width-background   10. full-width-background  40
 10. full-width-background  13. multicolumns           80
 13. multicolumns           14. full-width-background  80

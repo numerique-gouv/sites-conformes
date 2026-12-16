@@ -91,10 +91,10 @@ titre de la page                          1. paragraph                          
 90. paragraph                             91. iframe                                24
 91. iframe                                92. iframe                                24
 92. iframe                                93. paragraph                             24
-93. paragraph                             94. raw-html                              24
-94. raw-html                              95. raw-html                              24
-95. raw-html                              96. raw-html                              24
-96. raw-html                              97. paragraph                             24
+93. paragraph                             94. html                                  24
+94. html                                  95. html                                  24
+95. html                                  96. html                                  24
+96. html                                  97. paragraph                             24
 97. paragraph                             98. card                                  24
 98. card                                  99. card                                  24
 99. card                                  100. card                                 24
@@ -242,8 +242,8 @@ titre de la page                          1. paragraph                          
 393. full-width-background-with-sidemenu  404. paragraph                            40
 404. paragraph                            405. tabs                                 24
 405. tabs                                 415. paragraph                            24
-<div>                                     128. raw-html                             24
-<div>                                     148. raw-html                             24
+<div>                                     128. html                                 24
+<div>                                     148. html                                 24
 276. text                                 277. text                                 24
 277. text                                 278. text                                 24
 278. text                                 279. image                                40
@@ -291,8 +291,8 @@ titre de la page                          1. paragraph                          
 321. markdown                             322. text                                 24
 322. text                                 323. iframe                               24
 323. iframe                               324. text                                 24
-324. text                                 325. raw-html                             24
-325. raw-html                             326. text                                 24
+324. text                                 325. html                                 24
+325. html                                 326. text                                 24
 326. text                                 327. card                                 24
 327. card                                 328. text                                 24
 328. text                                 329. tabs                                 24
@@ -336,8 +336,8 @@ titre de la page                          1. paragraph                          
 371. text                                 372. tile                                 24
 372. tile                                 373. text                                 24
 373. text                                 375. text                                 24
-375. text                                 376. separator                            40
-376. separator                            377. text                                 40
+375. text                                 376. separator                            24
+376. separator                            377. text                                 24
 377. text                                 378. blog_recent_entries                  40
 378. blog_recent_entries                  379. text                                 40
 379. text                                 380. events_recent_entries                40
@@ -352,7 +352,7 @@ titre de la page                          1. paragraph                          
 388. card                                 389. text                                 24
 389. text                                 390. contact_card                         24
 390. contact_card                         391. text                                 24
-<div>                                     394. raw-html                             24
+<div>                                     394. html                                 24
 395. text                                 396. alert                                24
 396. alert                                397. text                                 24
 397. text                                 398. callout                              24
