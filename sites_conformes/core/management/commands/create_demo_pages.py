@@ -1,8 +1,12 @@
+import json
+from io import BytesIO
 from pathlib import Path
 
 import swapper
+from django.core.files.images import ImageFile
 from django.core.management.base import BaseCommand
 from faker import Faker
+from PIL import Image as PILImage
 from taggit.models import slugify
 from wagtail.images import get_image_model
 from wagtail.models import Page
@@ -20,7 +24,9 @@ from sites_conformes.core.constants import (
     EXAMPLE_IMAGE_PLACEHOLDER_TITLE,
     EXAMPLE_IMAGE_WOMAN_PATH,
     EXAMPLE_IMAGE_WOMAN_TITLE,
+    PAGE_TEMPLATES_ROOT,
 )
+from sites_conformes.core.management.block_spacing import Assets, SpacingPage
 from sites_conformes.core.models import AbstractContentPage
 from sites_conformes.core.services.accessors import (
     get_or_create_catalog_index_page,
@@ -28,12 +34,25 @@ from sites_conformes.core.services.accessors import (
     get_or_create_main_menu,
 )
 from sites_conformes.core.utils import get_default_site, import_image
+from sites_conformes.events.models import EventEntryPage, EventsIndexPage
 from sites_conformes.forms.models import FormField, FormPage
 from sites_conformes.menus.models import MainMenu
 
 ContentPage = swapper.load_model("sites_conformes_core", "ContentPage")
+BlogEntryPage = swapper.load_model("sites_conformes_blog", "BlogEntryPage")
 
-ALL_ALLOWED_SLUGS = ["blog_index", "publications", "menu_page", "form", "common_blocks", "hero_blocks"]
+ALL_ALLOWED_SLUGS = [
+    "blog_index",
+    "publications",
+    "menu_page",
+    "form",
+    "common_blocks",
+    "hero_blocks",
+    "block_spacing",
+    "example_pages",
+]
+
+EXAMPLE_PAGES_FILE = PAGE_TEMPLATES_ROOT / "example_pages.json"
 
 fake = Faker("fr_FR")
 
@@ -105,6 +124,14 @@ class Command(BaseCommand):
                 menu_page = ContentPage.objects.get(slug="menu_page", locale=locale)
                 self.create_hero_blocks_page(home_page=home_page, parent_page=menu_page)
 
+            elif slug == "block_spacing":
+                menu_page = ContentPage.objects.get(slug="menu_page", locale=locale)
+                self.create_block_spacing_pages(parent_page=menu_page)
+
+            elif slug == "example_pages":
+                menu_page = ContentPage.objects.get(slug="menu_page", locale=locale)
+                self.create_example_pages(parent_page=menu_page)
+
             else:
                 raise ValueError(f"Valeur inconnue : {slug}")
 
@@ -125,6 +152,109 @@ class Command(BaseCommand):
         if not image:
             image = import_image(path, title)
         return image
+
+    def get_or_create_entries(self, parent_page, prefix: str, count: int) -> tuple[BlogIndexPage, EventsIndexPage]:
+        """Creates a blog and an agenda with a few entries, for the blocks that list them."""
+
+        def get_or_create_child(model, parent, slug, title):
+            child = model.objects.child_of(parent).filter(slug=slug).first()
+            return child or parent.add_child(instance=model(title=title, slug=slug))
+
+        blog_index = get_or_create_child(BlogIndexPage, parent_page, f"{prefix}-blog", "Blog")
+        events_index = get_or_create_child(EventsIndexPage, parent_page, f"{prefix}-events", "Agenda")
+        for i in range(1, count + 1):
+            get_or_create_child(BlogEntryPage, blog_index, f"article-{i}", f"Article {i}")
+            get_or_create_child(EventEntryPage, events_index, f"evenement-{i}", f"Évènement {i}")
+        return blog_index, events_index
+
+    def create_example_pages(self, parent_page: AbstractContentPage) -> None:
+        """
+        Creates copies of public pages of sites made with Sites Conformes, to check a change on
+        contents close to the production ones. See scripts/capture_example_pages.py.
+
+        Their content is reset each time the command is run.
+        """
+        index = get_or_create_content_page(
+            "example_pages",
+            title="Pages de sites existants",
+            body=[("subpageslist", None)],
+            parent_page=parent_page,
+        )
+        blog_index, events_index = self.get_or_create_entries(index, "example", count=4)
+        pages = {"blog_index": blog_index.pk, "events_index": events_index.pk, "parent": index.pk}
+
+        def resolve(value):
+            """Replaces the references of the fixture by the primary keys of the objects."""
+            if isinstance(value, list):
+                return [resolve(item) for item in value]
+            if not isinstance(value, dict):
+                return value
+            if value.keys() == {"size"}:
+                return self.get_or_create_placeholder(*value["size"]).pk
+            if value.keys() == {"ref"}:
+                return pages[value["ref"]]
+            return {key: resolve(item) for key, item in value.items()}
+
+        for slug, content in json.loads(EXAMPLE_PAGES_FILE.read_text()).items():
+            page = get_or_create_content_page(slug, title=content["title"], body=[], parent_page=index)
+            page.title = content["title"]
+            page.source_url = content["source_url"]
+            page.hero = json.dumps(resolve(content["hero"]))
+            page.body = json.dumps(resolve(content["body"]))
+            page.search_description = f"Copie de {content['source_url']}"
+            page.save()
+            self.stdout.write(self.style.SUCCESS(f"Page {slug} updated with id {page.id}"))
+
+    def get_or_create_placeholder(self, width: int, height: int):
+        """Grey image with the proportions of the original one."""
+        Image = get_image_model()
+        title = f"Image d’exemple {width} × {height}"
+        image = Image.objects.filter(title=title).first()
+        if not image:
+            scale = min(1, 1600 / max(width, height))
+            content = BytesIO()
+            PILImage.new("RGB", (round(width * scale) or 1, round(height * scale) or 1), "#cecece").save(
+                content, "PNG"
+            )
+            image = Image.objects.create(title=title, file=ImageFile(content, name=f"exemple-{width}x{height}.png"))
+        return image
+
+    def create_block_spacing_pages(self, parent_page: AbstractContentPage) -> None:
+        """
+        Creates the page where e2e/block-spacing.spec.ts measures the spacing between the blocks,
+        with a subpage for each header.
+
+        Unlike the other demo pages, their content is reset each time the command is run:
+        it has to match the measures recorded with the test.
+        """
+        slug = "block_spacing"
+        page = get_or_create_content_page(slug, title="Espacements des blocs", body=[], parent_page=parent_page)
+
+        blog_index, events_index = self.get_or_create_entries(page, "block-spacing", count=3)
+
+        content = SpacingPage(
+            Assets(
+                image=self.get_or_import_image(EXAMPLE_IMAGE_BANNER_PATH, EXAMPLE_IMAGE_BANNER_TITLE).pk,
+                pictogram=self.get_or_import_image(EXAMPLE_IMAGE_ERROR_PATH, EXAMPLE_IMAGE_ERROR_TITLE).pk,
+                blog_index=blog_index.pk,
+                events_index=events_index.pk,
+            )
+        )
+
+        description = "Page de test des espacements entre les blocs"
+        for name, hero in content.heroes().items():
+            hero_slug = f"block-spacing-{name.replace('_', '-')}"
+            hero_page = get_or_create_content_page(hero_slug, title=name, body=[], parent_page=page)
+            hero_page.hero = json.dumps([hero])
+            hero_page.body = json.dumps(content.hero_body())
+            hero_page.search_description = description
+            hero_page.save()
+
+        page.refresh_from_db()
+        page.body = json.dumps(content.body())
+        page.search_description = description
+        page.save()
+        self.stdout.write(self.style.SUCCESS(f"Page {slug} updated with id {page.id}"))
 
     def create_blog_index(self, home_page) -> BlogIndexPage:
         """

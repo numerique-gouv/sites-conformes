@@ -12,6 +12,8 @@ Two test classes:
   once (setUpTestData) then verifies that every demo page is renderable.
 """
 
+import json
+
 from django.core.management import call_command
 from django.test import SimpleTestCase
 from wagtail.models import Site
@@ -19,6 +21,7 @@ from wagtail.test.utils import WagtailPageTestCase
 
 from sites_conformes.core.blocks.core import HERO_STREAMFIELD_BLOCKS, STREAMFIELD_COMMON_BLOCKS
 from sites_conformes.core.blocks.utils import block_to_sample_dict
+from sites_conformes.core.management.commands.create_demo_pages import EXAMPLE_PAGES_FILE
 from sites_conformes.core.models import ContentPage
 from sites_conformes.menus.models import MainMenu
 
@@ -122,6 +125,84 @@ class CreateDemoPagesCommandTestCase(WagtailPageTestCase):
             "accordion_section",
         }
         self.assertEqual(block_types, expected)
+
+    # ------------------------------------------------------------------
+    # block_spacing page, measured by e2e/block-spacing.spec.ts
+    # ------------------------------------------------------------------
+
+    def test_block_spacing_page_is_renderable(self):
+        self.assertPageIsRenderable(ContentPage.objects.get(slug="block_spacing"))
+
+    def test_block_spacing_page_has_every_block(self):
+        """A block added to the pages has to be added to the spacing page too."""
+        page = ContentPage.objects.get(slug="block_spacing")
+        self.assertEqual({entry.block_type for entry in page.body}, {name for name, _ in STREAMFIELD_COMMON_BLOCKS})
+
+    def test_block_spacing_page_has_every_block_in_the_containers(self):
+        page = ContentPage.objects.get(slug="block_spacing")
+        for container, get_content in (
+            ("fullwidthbackground", lambda value: value["content"]),
+            ("multicolumns", lambda value: value["columns"][0].value["content"]),
+        ):
+            with self.subTest(container=container):
+                # The container with the most blocks is the one that holds all of them
+                contents = [
+                    get_content(entry.value)
+                    for entry in page.body
+                    if entry.block_type == container
+                    and (container != "multicolumns" or entry.value["columns"][0].block_type == "column")
+                ]
+                content = max(contents, key=len)
+                expected = set(content.stream_block.child_blocks)
+                # Same block and template as "imageandtext"
+                expected.discard("image_and_text")
+                # Rendered without the styles of the other containers: only measured in a column
+                if container == "fullwidthbackground":
+                    expected.discard("contact_card")
+                self.assertEqual({entry.block_type for entry in content}, expected)
+
+    def test_block_spacing_has_a_page_for_every_hero(self):
+        heroes = ContentPage.objects.get(slug="block_spacing").get_children().type(ContentPage).specific()
+        for page in heroes:
+            with self.subTest(page=page.slug):
+                self.assertPageIsRenderable(page)
+        self.assertEqual({page.hero[0].block_type for page in heroes}, {name for name, _ in HERO_STREAMFIELD_BLOCKS})
+
+    def test_block_spacing_page_is_reset_without_duplicates(self):
+        page = ContentPage.objects.get(slug="block_spacing")
+        count, body = page.get_descendant_count(), len(page.body)
+        page.body = []
+        page.save()
+        call_command("create_demo_pages", "--slug", "block_spacing", verbosity=0)
+        page = ContentPage.objects.get(slug="block_spacing")
+        self.assertEqual(page.get_descendant_count(), count)
+        self.assertEqual(len(page.body), body)
+
+    # ------------------------------------------------------------------
+    # example_pages, captured by scripts/capture_example_pages.py
+    # ------------------------------------------------------------------
+
+    def test_example_pages_are_renderable(self):
+        pages = ContentPage.objects.get(slug="example_pages").get_children().type(ContentPage).specific()
+        self.assertGreaterEqual(len(pages), 20)
+        for page in pages:
+            with self.subTest(page=page.slug):
+                self.assertTrue(page.body)
+                self.assertPageIsRenderable(page)
+
+    def test_example_pages_have_no_unknown_block(self):
+        """The blocks unknown to Sites Conformes are silently dropped when a page is loaded."""
+
+        def count(value):
+            if isinstance(value, dict):
+                return ("type" in value and "value" in value) + sum(map(count, value.values()))
+            return sum(map(count, value)) if isinstance(value, list) else 0
+
+        for slug, content in json.loads(EXAMPLE_PAGES_FILE.read_text()).items():
+            with self.subTest(page=slug):
+                page = ContentPage.objects.get(slug=slug)
+                self.assertEqual(count(page.body.get_prep_value()), count(content["body"]))
+                self.assertEqual(count(page.hero.get_prep_value()), count(content["hero"]))
 
     # ------------------------------------------------------------------
     # hero_blocks sub-pages

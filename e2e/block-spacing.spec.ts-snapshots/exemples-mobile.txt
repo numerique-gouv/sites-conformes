@@ -1,0 +1,229 @@
+# sites-accueil
+Après                      Avant                      Espace (px)  Anomalies
+1. hero-text-image         titre de la page           96
+titre de la page           2. full-width-background   40
+2. full-width-background   5. full-width-background   80
+5. full-width-background   8. full-width-background   80
+8. full-width-background   10. full-width-background  80
+10. full-width-background  12. full-width-background  80
+12. full-width-background  15. full-width-background  80
+15. full-width-background  18. multicolumns           120
+18. multicolumns           21. full-width-background  80
+21. full-width-background  23. full-width-background  80
+23. full-width-background  25. full-width-background  80
+25. full-width-background  29. full-width-background  80
+3. text                    4. item_grid               24
+6. text                    7. item_grid               24
+16. text                   17. item_grid              24
+26. text                   27. stepper                24
+27. stepper                28. link                   24
+
+# sites-exemples
+Après  Avant  Espace (px)  Anomalies
+
+# sites-accueil-template-landing-page
+Après                      Avant                      Espace (px)  Anomalies
+1. hero-text-wide-image    titre de la page           48
+titre de la page           2. full-width-background   120
+2. full-width-background   9. full-width-background   80
+9. full-width-background   12. full-width-background  80
+12. full-width-background  15. accordions             80
+15. accordions             16. full-width-background  80
+3. item_grid               5. item_grid               24
+5. item_grid               7. item_grid               110
+10. text                   11. item_grid              24
+13. text                   14. item_grid              24
+
+# sites-site-vitrine-dune-administration-dsfr
+Après                     Avant                     Espace (px)  Anomalies
+1. hero-text-wide-image   titre de la page          48
+titre de la page          2. full-width-background  80
+2. full-width-background  4. full-width-background  80
+4. full-width-background  7. full-width-background  80
+7. full-width-background  19. paragraph             80
+5. text                   6. item_grid              24
+8. text                   9. tabs                   24
+10. text                  11. quote                 24
+11. quote                 12. text_cta              24
+
+# sites-en-tetes-et-bandeaux-dappel-a-action-dsfr
+Après                     Avant                     Espace (px)  Anomalies
+1. hero-text-image        titre de la page          112
+titre de la page          2. paragraph              32
+2. paragraph              3. full-width-background  40
+3. full-width-background  5. full-width-background  40
+5. full-width-background  7. multicolumns           40
+
+# sites-blocs-simples-de-textes-et-dimages-dsfr
+Après                     Avant                     Espace (px)  Anomalies
+titre de la page          1. imageandtext           40
+1. imageandtext           2. full-width-background  40
+2. full-width-background  4. paragraph              40
+4. paragraph              5. image                  40
+5. image                  6. full-width-background  80
+
+# sites-page-de-contenu-avec-menu-lateral-dsfr
+Après             Avant                                   Espace (px)  Anomalies
+titre de la page  1. full-width-background-with-sidemenu  40
+
+# sites-exemples-de-cartes-dsfr
+Après                     Avant                     Espace (px)  Anomalies
+titre de la page          1. full-width-background  80
+1. full-width-background  4. full-width-background  80
+4. full-width-background  7. full-width-background  80
+2. text                   3. item_grid              24
+5. text                   6. item_grid              24
+8. text                   9. card                   24
+9. card                   10. card                  24
+10. card                  11. card                  24
+
+# sites-exemples-de-tuiles-dsfr
+Après                     Avant                     Espace (px)  Anomalies
+titre de la page          1. full-width-background  80
+1. full-width-background  4. full-width-background  120
+4. full-width-background  7. full-width-background  80
+2. text                   3. item_grid              24
+5. text                   6. item_grid              24
+8. text                   9. tile                   24
+9. tile                   10. tile                  24
+
+# sites-options-de-mise-en-valeur-de-textes-dsfr
+Après                      Avant                      Espace (px)  Anomalies
+titre de la page           1. paragraph               24
+1. paragraph               2. paragraph               24
+2. paragraph               3. alert                   24
+3. alert                   4. alert                   24
+4. alert                   5. alert                   24
+5. alert                   6. alert                   24
+6. alert                   7. full-width-background   80
+7. full-width-background   10. full-width-background  120
+10. full-width-background  13. full-width-background  120
+8. text                    9. callout                 24
+11. text                   12. highlight              24
+14. text                   15. quote                  24
+
+# sites-accordeons-dsfr
+Après             Avant          Espace (px)  Anomalies
+titre de la page  1. paragraph   24
+1. paragraph      2. accordions  24
+
+# sites-etapiers-dsfr
+Après             Avant         Espace (px)  Anomalies
+titre de la page  1. paragraph  24
+1. paragraph      2. stepper    24
+
+# sites-grilles-delements-dsfr
+Après                     Avant                     Espace (px)  Anomalies
+titre de la page          1. full-width-background  80
+1. full-width-background  3. full-width-background  80
+3. full-width-background  6. full-width-background  40
+4. text                   5. item_grid              24
+7. text                   8. item_grid              24
+
+# sites-api-dsfr
+Après             Avant           Espace (px)  Anomalies
+titre de la page  1. badges_list  24
+1. badges_list    2. paragraph    24
+
+# sites-creer-un-site-mode-demploi
+Après                      Avant                      Espace (px)  Anomalies
+1. hero-text-image         titre de la page           112
+titre de la page           2. full-width-background   80
+2. full-width-background   4. full-width-background   120
+4. full-width-background   6. full-width-background   120
+6. full-width-background   8. full-width-background   120
+8. full-width-background   11. full-width-background  120
+11. full-width-background  13. full-width-background  120
+13. full-width-background  16. full-width-background  80
+16. full-width-background  18. full-width-background  80
+18. full-width-background  21. full-width-background  120
+9. text                    10. callout                24
+14. text                   15. callout                24
+19. text                   20. callout                24
+22. text                   23. callout                24
+
+# sites-modifier-une-page
+Après                      Avant                      Espace (px)  Anomalies
+titre de la page           1. full-width-background   64
+1. full-width-background   3. full-width-background   64
+3. full-width-background   5. full-width-background   40
+5. full-width-background   7. full-width-background   80
+7. full-width-background   9. full-width-background   126
+9. full-width-background   11. full-width-background  40
+11. full-width-background  13. full-width-background  40
+13. full-width-background  15. tags_list              64
+
+# campus-numerique-accueil
+Après                      Avant                      Espace (px)  Anomalies
+1. old-hero                titre de la page           48
+titre de la page           2. full-width-background   64
+2. full-width-background   7. full-width-background   40
+7. full-width-background   10. full-width-background  40
+10. full-width-background  13. multicolumns           80
+13. multicolumns           14. full-width-background  80
+14. full-width-background  17. multicolumns           80
+17. multicolumns           18. full-width-background  80
+18. full-width-background  20. multicolumns           80
+20. multicolumns           22. multicolumns           80
+22. multicolumns           23. full-width-background  80
+3. text                    4. item_grid               24
+8. text                    9. item_grid               24
+11. text                   12. image                  40
+15. text                   16. item_grid              24
+24. accordions             25. item_grid              24
+
+# doctorat-accueil
+Après                      Avant                      Espace (px)  Anomalies
+titre de la page           1. full-width-background   24
+1. full-width-background   4. multicolumns            0            serré
+4. multicolumns            5. full-width-background   40
+5. full-width-background   9. full-width-background   120
+9. full-width-background   12. multicolumns           80
+12. multicolumns           13. card                   40
+13. card                   14. full-width-background  64
+14. full-width-background  16. full-width-background  40
+2. image                   3. item_grid               40
+6. text                    7. item_grid               24
+7. item_grid               8. buttons_list            24
+10. item_grid              11. buttons_list           24
+
+# inclusion-accueil
+Après                          Avant                      Espace (px)  Anomalies
+1. hero-text-background-image  titre de la page           48
+titre de la page               2. full-width-background   32
+2. full-width-background       4. full-width-background   80
+4. full-width-background       7. full-width-background   120
+7. full-width-background       10. full-width-background  112
+10. full-width-background      14. full-width-background  80
+14. full-width-background      17. blog_recent_entries    80
+17. blog_recent_entries        18. full-width-background  40
+5. text                        6. item_grid               24
+8. text                        9. item_grid               56
+11. text                       12. item_grid              24
+12. item_grid                  13. buttons_list           24
+15. imageandtext               16. buttons_list           40
+
+# numerique-accueil
+Après                     Avant                     Espace (px)  Anomalies
+titre de la page          1. full-width-background  40
+1. full-width-background  2. multicolumns           80
+2. multicolumns           4. multicolumns           120
+4. multicolumns           5. blog_recent_entries    80
+5. blog_recent_entries    6. multicolumns           80
+6. multicolumns           7. multicolumns           80
+7. multicolumns           8. paragraph              40
+8. paragraph              9. item_grid              24
+9. item_grid              10. multicolumns          80
+10. multicolumns          11. text_cta              80
+
+# tchap-accueil
+Après                     Avant                     Espace (px)  Anomalies
+titre de la page          1. multicolumns           40
+1. multicolumns           5. full-width-background  80
+5. full-width-background  7. item_grid              80
+7. item_grid              8. card                   24
+8. card                   9. card                   24
+9. card                   10. item_grid             24
+10. item_grid             11. callout               24
+11. callout               12. tile                  24
+2. text                   3. text_cta               24

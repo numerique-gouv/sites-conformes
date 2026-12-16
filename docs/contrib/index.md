@@ -21,6 +21,7 @@ maxdepth: 1
 installation-locale
 architecture
 guide-contribution
+tests-espacements
 publier-une-version
 traductions
 definition-of-done
