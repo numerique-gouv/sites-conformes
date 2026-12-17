@@ -18,6 +18,8 @@ from sites_conformes.core.constants import (
 from sites_conformes.core.validators import validate_query_string
 from sites_conformes.core.widgets import DsfrIconPickerWidget
 
+from .utils import PREVIEW_BUTTON, PREVIEW_LINK, RawPreviewMixin
+
 
 ## Icon Picker
 class IconPickerBlock(blocks.FieldBlock):
@@ -54,6 +56,9 @@ class AnchorBlock(blocks.StructBlock):
     class Meta:
         icon = "anchor"
         template = "sites_conformes_core/blocks/anchor.html"
+
+    # An anchor is not visible on the page
+    is_previewable = False
 
 
 ## Buttons & Links
@@ -198,6 +203,7 @@ class LinksVerticalListBlock(blocks.StreamBlock):
     link = LinkBlock(label=_("Link"))
 
     class Meta:
+        preview_value = [{"type": "link", "value": {**PREVIEW_LINK, "text": "Libellé du lien"}}]
         icon = "list-ul"
         template = "sites_conformes_core/blocks/links_vertical_list.html"
 
@@ -222,6 +228,7 @@ class ButtonsHorizontalListBlock(blocks.StreamBlock):
     button = ButtonBlock(label=_("Button"))
 
     class Meta:
+        preview_value = [{"type": "button", "value": PREVIEW_BUTTON}]
         icon = "list-ul"
         template = "sites_conformes_core/blocks/buttons_horizontal_list.html"
 
@@ -230,11 +237,12 @@ class ButtonsVerticalListBlock(blocks.StreamBlock):
     button = ButtonBlock(label=_("Button"))
 
     class Meta:
+        preview_value = [{"type": "button", "value": PREVIEW_BUTTON}]
         icon = "list-ul"
         template = "sites_conformes_core/blocks/buttons_vertical_list.html"
 
 
-class ButtonsListBlock(blocks.StructBlock):
+class ButtonsListBlock(RawPreviewMixin, blocks.StructBlock):
     position = blocks.ChoiceBlock(
         label=_("Buttons alignment"), choices=BUTTONS_ALIGN_CHOICES, default="", required=False
     )
@@ -245,11 +253,24 @@ class ButtonsListBlock(blocks.StructBlock):
     )
 
     class Meta:
+        preview_value = {
+            "buttons": [
+                {"type": "button", "value": PREVIEW_BUTTON},
+                {
+                    "type": "button",
+                    "value": {
+                        **PREVIEW_BUTTON,
+                        "text": "Bouton secondaire",
+                        "button_type": "fr-btn fr-btn--secondary",
+                    },
+                },
+            ]
+        }
         icon = "list-ul"
         template = "sites_conformes_core/blocks/buttons_list.html"
 
 
-class SingleLinkBlock(LinkBlock):
+class SingleLinkBlock(RawPreviewMixin, LinkBlock):
     icon = blocks.ChoiceBlock(
         label=_("Icon"),
         help_text=_("Only used for internal links."),
@@ -265,6 +286,7 @@ class SingleLinkBlock(LinkBlock):
     )
 
     class Meta:
+        preview_value = {**PREVIEW_LINK, "text": "Libellé du lien"}
         value_class = LinkStructValue
         icon = "link"
         template = "sites_conformes_core/blocks/link.html"

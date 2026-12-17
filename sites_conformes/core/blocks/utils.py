@@ -169,3 +169,42 @@ def help_text_with_details(summary, details, details_label=None):
         details_label,
         details,
     )
+
+
+# Sample contents for the block previews shown in the block picker of the admin
+PREVIEW_TEXT = (
+    "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt "
+    "ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>"
+)
+PREVIEW_MARKDOWN = "## Titre\n\nTexte avec de l’**emphase** et [un lien](https://www.systeme-de-design.gouv.fr/)."
+PREVIEW_HTML = "<p>Contenu en <strong>HTML</strong></p>"
+PREVIEW_LINK = {"link_type": "external_url", "external_url": "https://www.systeme-de-design.gouv.fr/"}
+PREVIEW_BUTTON = {**PREVIEW_LINK, "text": "Libellé du bouton", "button_type": "fr-btn"}
+PREVIEW_CARD = {
+    "title": "Titre de la carte",
+    "description": PREVIEW_TEXT,
+    "link": PREVIEW_LINK,
+    "top_detail_text": "Détail",
+}
+
+
+def with_preview(block, value):
+    """
+    Sets the preview value of a block built in place, e.g. a RichTextBlock.
+
+    Passed to the block constructor, the value would end up in the migrations of every StreamField using the block.
+    """
+    block.meta.preview_value = value
+    return block
+
+
+class RawPreviewMixin:
+    """
+    Reads `Meta.preview_value` as the JSON form stored in the database, not as a native value.
+
+    Wagtail normalizes a native preview value without filling the child blocks left out,
+    whereas `to_python` gives them their default: a preview value only lists what differs from the defaults.
+    """
+
+    def get_preview_value(self):
+        return self.to_python(self.meta.preview_value)

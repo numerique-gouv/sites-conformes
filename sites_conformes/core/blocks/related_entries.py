@@ -103,7 +103,29 @@ class BlogRecentEntriesStructValue(RecentEntriesStructValue):
         return _("See all posts")
 
 
-class BlogRecentEntriesBlock(blocks.StructBlock):
+class RecentEntriesPreviewMixin:
+    """
+    Previews the block with the first index page of the site, as there is nothing to list without one.
+    """
+
+    index_page_field = "index_page"
+
+    def _preview_index_page(self):
+        return self.child_blocks[self.index_page_field].target_model.objects.live().first()
+
+    @property
+    def is_previewable(self):
+        return self._preview_index_page() is not None
+
+    def get_preview_value(self):
+        value = self.get_default()
+        value[self.index_page_field] = self._preview_index_page()
+        return value
+
+
+class BlogRecentEntriesBlock(RecentEntriesPreviewMixin, blocks.StructBlock):
+    index_page_field = "blog"
+
     title = blocks.CharBlock(label=_("Title"), required=False)
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
@@ -170,7 +192,7 @@ class EventsRecentEntriesStructValue(RecentEntriesStructValue):
         return _("See all events")
 
 
-class EventsRecentEntriesBlock(blocks.StructBlock):
+class EventsRecentEntriesBlock(RecentEntriesPreviewMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"), required=False)
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
