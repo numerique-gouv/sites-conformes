@@ -95,6 +95,16 @@ class RecentEntriesStructValue(blocks.StructValue):
         return self.get("heading_tag") or "h2"
 
 
+class RecentEntriesTemplateMixin:
+    index_page_field = "index_page"
+
+    def get_template(self, value=None, context=None):
+        # The index page is empty in unsaved previews, and after the page it pointed to is deleted
+        if value is not None and not value.get(self.index_page_field):
+            return "sites_conformes_core/blocks/recent_entries_no_index_page.html"
+        return super().get_template(value, context=context)
+
+
 class BlogRecentEntriesStructValue(RecentEntriesStructValue):
     def see_all_button_label(self):
         text = self.get("see_all_button_text")
@@ -103,7 +113,9 @@ class BlogRecentEntriesStructValue(RecentEntriesStructValue):
         return _("See all posts")
 
 
-class BlogRecentEntriesBlock(blocks.StructBlock):
+class BlogRecentEntriesBlock(RecentEntriesTemplateMixin, blocks.StructBlock):
+    index_page_field = "blog"
+
     title = blocks.CharBlock(label=_("Title"), required=False)
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
@@ -170,7 +182,7 @@ class EventsRecentEntriesStructValue(RecentEntriesStructValue):
         return _("See all events")
 
 
-class EventsRecentEntriesBlock(blocks.StructBlock):
+class EventsRecentEntriesBlock(RecentEntriesTemplateMixin, blocks.StructBlock):
     title = blocks.CharBlock(label=_("Title"), required=False)
     heading_tag = blocks.ChoiceBlock(
         label=_("Heading level"),
