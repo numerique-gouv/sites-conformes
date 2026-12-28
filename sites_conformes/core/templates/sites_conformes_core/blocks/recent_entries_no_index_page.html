@@ -1,0 +1,11 @@
+{% load i18n %}
+
+{% if user.is_authenticated %}
+  <div class="fr-container fr-py-4w">
+    <div class="fr-alert fr-alert--warning fr-alert--sm">
+      <p>
+        {% translate "Select the blog or event calendar to use in this block. Until then, visitors do not see it." %}
+      </p>
+    </div>
+  </div>
+{% endif %}

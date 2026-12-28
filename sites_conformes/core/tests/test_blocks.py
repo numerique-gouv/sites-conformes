@@ -638,6 +638,33 @@ class RecentEntriesBlockTestMixin:
         self.assert_see_all_button_targets_index(button)
         self.assertNotIn("?", button["href"])  # type: ignore
 
+    def test_missing_index_page_shows_warning_to_logged_in_users_only(self):
+        index_page_field = "blog" if self.app_name == "blog" else "index_page"
+        content_page = self.create_page_with_recent_entries_block(
+            app_name=self.app_name,
+            show_filters=True,
+            **{index_page_field: None},
+        )
+        warning_class = "fr-alert--warning"
+
+        response = self.client.get(content_page.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, warning_class)
+
+        self.client.force_login(User.objects.create_user("recent-entries-test", "test@test.test", "pass"))
+        response = self.client.get(content_page.url)
+        self.assertContains(response, warning_class)
+
+    def test_deleted_index_page_does_not_break_the_page(self):
+        content_page = self.create_page_with_recent_entries_block(
+            app_name=self.app_name,
+            show_filters=True,
+        )
+        self.index_page.delete()
+
+        response = self.client.get(content_page.url)
+        self.assertEqual(response.status_code, 200)
+
     def test_see_all_button_uses_default_text(self):
         see_all_button_default_label = f"See all {self.entry_type}s"
 
