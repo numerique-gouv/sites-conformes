@@ -36,6 +36,21 @@ input[data-whf_name] {
     text-align: right !important;
 }
 
+.cmsfr-card__desc p {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.cmsfr-card__desc p,
+.cmsfr-card__desc ul,
+.cmsfr-card__desc ol {
+    margin: 0.75rem 0 0;
+}
+
+.cmsfr-card__desc > :first-child {
+    margin-top: 0;
+}
+
 .cmsfr-hero {
     background-size: cover;
     background-repeat: no-repeat;

@@ -149,7 +149,35 @@ class HorizontalCardBlockTestCase(WagtailPageTestCase):
         )
         self.assertInHTML("""<h3 class="fr-card__title">Sample card</h3>""", response.content.decode())
         self.assertInHTML(
-            """<p class="fr-card__desc" data-block-key="test">This is a sample card.</p>""", response.content.decode()
+            """<div class="fr-card__desc cmsfr-card__desc">
+              <p data-block-key="test">This is a sample card.</p>
+            </div>""",
+            response.content.decode(),
+        )
+
+    def test_card_description_can_contain_lists(self):
+        self.content_page.body = [
+            (
+                "card",
+                {
+                    "title": "Card with lists",
+                    "description": RichText(
+                        '<ul data-block-key="ul"><li data-block-key="a">Bullet</li></ul>'
+                        '<ol data-block-key="ol"><li data-block-key="b">Number</li></ol>'
+                    ),
+                },
+            )
+        ]
+        self.content_page.save()
+
+        response = self.client.get(self.content_page.url)
+
+        self.assertInHTML(
+            """<div class="fr-card__desc cmsfr-card__desc">
+              <ul data-block-key="ul"><li data-block-key="a">Bullet</li></ul>
+              <ol data-block-key="ol"><li data-block-key="b">Number</li></ol>
+            </div>""",
+            response.content.decode(),
         )
 
     def test_card_with_no_link_does_not_have_enlarge_class(self):

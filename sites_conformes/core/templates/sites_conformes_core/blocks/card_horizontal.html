@@ -17,7 +17,7 @@
         {% endif %}
       </{{ value.heading_tag | default:"h3" }}>
       {# djlint: on #}
-      {% if value.description %}{{ value.description | richtext_p_add_class:"fr-card__desc" }}{% endif %}
+      {% if value.description %}<div class="fr-card__desc cmsfr-card__desc">{{ value.description }}</div>{% endif %}
       {% if value.top_detail_badges_tags or value.top_detail_text %}
         <div class="fr-card__start">
           {% if value.top_detail_badges_tags %}
