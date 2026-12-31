@@ -15,7 +15,7 @@ from sites_conformes.core.blocks.utils import help_text_with_details
 from sites_conformes.core.constants import (
     HEADING_CHOICES,
     HORIZONTAL_CARD_IMAGE_RATIOS,
-    LIMITED_RICHTEXTFIELD_FEATURES,
+    LIMITED_RICHTEXTFIELD_FEATURES_WITH_LISTS,
     LIMITED_RICHTEXTFIELD_FEATURES_WITHOUT_LINKS,
 )
 
@@ -74,7 +74,9 @@ class CardBlock(blocks.StructBlock):
         default="h3",
         help_text=_("Adapt to the page layout. Defaults to heading 3."),
     )
-    description = blocks.RichTextBlock(label=_("Content"), features=LIMITED_RICHTEXTFIELD_FEATURES, required=False)
+    description = blocks.RichTextBlock(
+        label=_("Content"), features=LIMITED_RICHTEXTFIELD_FEATURES_WITH_LISTS, required=False
+    )
     image = CustomImageBlock(label=_("Image"), required=False)
     image_ratio = blocks.ChoiceBlock(
         label=_("Image ratio"),
